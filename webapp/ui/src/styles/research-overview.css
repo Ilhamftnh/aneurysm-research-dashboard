@@ -63,12 +63,10 @@
   display: flex; justify-content: center; align-items: flex-start; }
 
 .ro-brain { margin: 0; display: block; }
-.ro-brain video, .ro-brain img {
+.ro-brain img {
   width: 100%; max-width: 330px; height: auto; display: block;
   filter: drop-shadow(0 24px 30px rgba(96, 54, 46, .18));
 }
-@media (prefers-reduced-motion: reduce) { .ro-brain video { display: none; } }
-@media (prefers-reduced-motion: no-preference) { .ro-brain img.ro-brain-still { display: none; } }
 
 .ro-stage .ro-axis { position: absolute; left: 0; top: 34px; display: flex;
   flex-direction: column; align-items: flex-start; flex-wrap: nowrap; }
@@ -211,7 +209,7 @@
   .ro-stage { min-height: 0; flex-direction: column; align-items: center; gap: 14px; }
   .ro-axis, .ro-chip-float, .ro-tag-float { display: none; }
   .ro-glass, .ro-mini { position: static; width: 100%; }
-  .ro-brain video, .ro-brain img { max-width: 240px; margin: 0 auto; }
+  .ro-brain img { max-width: 240px; margin: 0 auto; }
 }
 
 
@@ -389,7 +387,7 @@
   .ro-config-note { order: 5; }
   .ro-stage { order: 6; }
   .ro-stage-note { order: 7; }
-  .ro-brain video, .ro-brain img { max-width: 170px; }
+  .ro-brain img { max-width: 170px; }
 }
 @media (max-width: 560px) {
   .ro-cmp { padding: 14px 14px 12px; }

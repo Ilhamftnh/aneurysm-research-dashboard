@@ -119,11 +119,7 @@ export function Overview() {
             {lead && row && <SensitivityScale baseline={lead.baseline} row={row} />}
 
             <figure className="ro-brain">
-              <video autoPlay muted loop playsInline poster="/static/app/anatomy/brain-poster.png"
-                     aria-label="Illustration: rotating model of the brain and cerebral arteries">
-                <source src="/static/app/anatomy/brain-alpha.webm" type="video/webm" />
-              </video>
-              <img className="ro-brain-still" src="/static/app/anatomy/brain-poster.png"
+              <img src="/static/app/anatomy/brain-poster.png"
                    alt="Illustration of the brain and cerebral arteries" />
             </figure>
 
