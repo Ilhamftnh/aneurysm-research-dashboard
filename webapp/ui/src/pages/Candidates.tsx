@@ -88,9 +88,9 @@ export function Candidates() {
                       { value: 'svm', label: 'SVM' }]} />
           <Segmented<Setting> label="Operating point" size="sm" value={setting}
             onChange={setSetting}
-            options={[{ value: 'conservative', label: 'Conservative' },
-                      { value: 'primary', label: 'Primary' },
-                      { value: 'aggressive', label: 'Aggressive' }]} />
+            options={[{ value: 'conservative', label: 'Conservative', hint: 'Gentle' },
+                      { value: 'primary', label: 'Primary', hint: 'Balanced' },
+                      { value: 'aggressive', label: 'Aggressive', hint: 'Strict' }]} />
           <Segmented<Kind> label="Kind" size="sm" value={kind} onChange={setKind}
             options={[{ value: 'all', label: 'All' },
                       { value: 'TP', label: 'Real' },
@@ -107,6 +107,10 @@ export function Candidates() {
                    onChange={e => setQ(e.target.value)} />
           </label>
         </div>
+
+        <p className="chart-cap" style={{ marginTop: 0, marginBottom: 14 }}>
+          Operating point: Conservative (gentle) → Primary (balanced) → Aggressive (strict).
+        </p>
 
         {discardedTp > 0 ? (
           <Note kind="warn">

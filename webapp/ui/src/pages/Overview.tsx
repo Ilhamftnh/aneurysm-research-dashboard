@@ -166,7 +166,7 @@ export function Overview() {
                 </select>
               </label>
             </div>
-            <a className="btn primary ro-cta" href="#studio">Open Scan Review <Icon name="chevron" size={15} /></a>
+            <a className="btn primary ro-cta" href="#aneurysms/aneurysm">View 3D illustration <Icon name="chevron" size={15} /></a>
           </div>
           <p id="ro-config-note" className="ro-config-note">
             Applies to the whole page. Primary was the planned main setting; Aggressive was not chosen in advance and is not a recommendation.

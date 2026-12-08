@@ -26,7 +26,7 @@ export const PRIMARY_LINKS: { id: Section; title: string; short: string;
 
 const ROUTES: Route[] = [
   { id: 'overview', title: 'Results', section: 'overview' },
-  { id: 'studio', title: 'Scan Review', section: 'studio', scoped: true },
+  { id: 'studio', title: 'Scan review', section: 'studio', scoped: true },
   { id: 'scan-guide', title: 'Aneurysms and scan views', section: 'scan-guide' },
   {
     id: 'dataset', title: 'Evidence', section: 'dataset',

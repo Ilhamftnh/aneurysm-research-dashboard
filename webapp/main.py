@@ -820,6 +820,8 @@ MEDIA = {".html": "text/html; charset=utf-8",
          # The anatomical reference model and its Draco decoder.
          ".glb": "model/gltf-binary",
          ".wasm": "application/wasm",
+         # The rotating anatomy stage's looping video track.
+         ".webm": "video/webm",
          # The model's attribution notice, which must stay beside it.
          ".md": "text/markdown; charset=utf-8"}
 
