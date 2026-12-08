@@ -1,0 +1,210 @@
+.shell {
+  --shell-rule: #E7E1DF;
+  --shell-ink: #191719;
+  --shell-muted: #6B6468;
+  --shell-accent: #9C5F55;
+  --shell-gutter: clamp(18px, 3vw, 44px);
+  /* One rounded white page container floating on the soft grey ground, as in
+     the agreed design. Everything — the bar and the content — lives inside
+     it, so the application reads as a single object rather than as chrome
+     plus a page. */
+  margin: clamp(10px, 1.5vw, 22px);
+  border-radius: clamp(18px, 1.8vw, 26px);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+  overflow: clip;
+}
+
+/* ---------------------------------------------------------- top bar
+ * Brand left, navigation pills centred, status right. The pills wrap to
+ * their own row below about 1040px and the bar stays one row tall.
+ */
+.topbar-nav {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px var(--shell-gutter);
+  background: var(--surface);
+  border-bottom: 1px solid var(--shell-rule);
+}
+
+.brand { display: flex; align-items: center; gap: 11px; flex: none;
+  color: var(--shell-ink); text-decoration: none; }
+.brand-mark {
+  width: 34px; height: 34px; flex: none;
+  display: grid; place-items: center;
+  border-radius: var(--r);
+  background: var(--shell-accent);
+  color: #fff;
+}
+.brand-text { display: grid; gap: 1px; line-height: 1.2; }
+.brand-text strong { font-size: .9rem; font-weight: 680; letter-spacing: -.015em; }
+.brand-text small { color: var(--shell-muted); font-size: .72rem; }
+
+.nav-pills { display: flex; gap: 8px; margin: 0 auto; flex-wrap: wrap;
+  justify-content: center; }
+.nav-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 17px;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  background: var(--surface-sunk);
+  color: var(--shell-muted);
+  font-size: .86rem; font-weight: 560;
+  text-decoration: none;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease),
+              transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+.nav-pill svg { flex-shrink: 0; }
+.nav-pill:hover { background: var(--rg-50); color: var(--shell-ink); }
+.nav-pill:not([aria-current]):hover { transform: translateY(-1px); box-shadow: var(--shadow-1); }
+.nav-pill:active { transform: translateY(0) scale(.98); }
+.nav-pill[aria-current] {
+  background: var(--ink-900);
+  border-color: var(--ink-900);
+  color: #fff;
+  font-weight: 640;
+  box-shadow: 0 6px 16px -9px rgba(29, 26, 26, .75);
+}
+.nav-pill[aria-current='location'] {
+  background: var(--rg-100);
+  border-color: var(--rg-200);
+  color: var(--rg-900);
+  box-shadow: none;
+}
+
+@media (max-width: 1040px) {
+  .topbar-nav { flex-wrap: wrap; }
+  .nav-pills { order: 3; width: 100%; margin: 0; justify-content: flex-start;
+    overflow-x: auto; flex-wrap: nowrap; }
+  .research-status { margin-left: auto; }
+}
+
+.main { min-width: 0; }
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px 18px;
+  min-height: 60px;
+  padding: 8px var(--shell-gutter);
+  border-bottom: 1px solid var(--shell-rule);
+  background: #fff;
+  color: var(--shell-ink);
+}
+
+.toolbar-title {
+  margin-right: auto;
+  font-size: .99rem;
+  font-weight: 660;
+}
+
+.research-status {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid #cddce3;
+  border-radius: 5px;
+  background: #F5F3F3;
+  color: #234651;
+  font-size: .77rem;
+  font-weight: 650;
+}
+
+.toolbar-dataset,
+.evidence-dataset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--shell-muted);
+  font-size: .82rem;
+  font-weight: 620;
+}
+
+.toolbar-dataset select,
+.evidence-dataset select {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 4px 7px;
+  border: 1px solid #a6bac3;
+  border-radius: 5px;
+  background: #fff;
+  color: var(--shell-ink);
+  font: inherit;
+  font-weight: 520;
+}
+
+.content {
+  max-width: 1500px;
+  margin-inline: auto;
+  padding: clamp(24px, 3vw, 40px) var(--shell-gutter) 64px;
+  scroll-margin-top: 62px;
+}
+
+.shell-skip { position: fixed; }
+.research-footer {
+  margin-top: 34px;
+  padding-top: 13px;
+  border-top: 1px solid var(--shell-rule);
+  color: var(--shell-muted);
+  font-size: .79rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 850px) {
+  .main { margin-left: 0; }
+  .toolbar { top: 0; }
+  .content { scroll-margin-top: 116px; }
+  .brand-text small { display: none; }
+}
+
+@media (max-width: 540px) {
+  .nav-pill { gap: 6px; padding: 8px 13px; font-size: .8rem; }
+  .toolbar { flex-wrap: wrap; min-height: 50px; gap: 6px 10px; }
+  .toolbar-title { font-size: .87rem; }
+  .research-status { font-size: .72rem; }
+  .toolbar-dataset { flex: 0 0 100%; }
+  .toolbar-dataset select { flex: 1 1 auto; min-height: 32px; }
+  .content { scroll-margin-top: 150px; }
+}
+
+@media (max-width: 1040px) {
+  /* The pill row scrolls sideways once it no longer fits. A hard-edged
+     cut reads as a broken layout rather than "more to scroll" - the fade
+     is the affordance that tells a thumb there's another tab past the
+     edge, and it costs nothing when every pill already fits. */
+  .nav-pills {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+    padding-right: 10px;
+  }
+}
+
+@media (max-width: 440px) {
+  .nav-pill { font-size: .77rem; white-space: nowrap; padding: 8px 11px; }
+  .nav-pill svg { display: none; }
+  .brand-text { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill { transition: none; }
+  .nav-pill:hover, .nav-pill:active { transform: none; }
+}
+
+/* Short pill labels on phones: whole words, never a clipped one. The long
+   label stays in the accessibility tree; the short one is visual only. */
+.pill-short { display: none; }
+@media (max-width: 640px) {
+  .nav-pill .pill-long { position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .nav-pill .pill-short { display: inline; }
+}

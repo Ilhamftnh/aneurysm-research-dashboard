@@ -1,0 +1,283 @@
+dataset,subject_id,lesion,label_quality,voxels,volume_mm3,diameter_mm,found_stage1,rf_keep_primary,rf_keep_aggressive,svm_keep_primary
+Royal Brisbane (external),brisbane_sub-000_ses-20190420,1,voxelwise,141,141.0,6.46,True,True,True,True
+Royal Brisbane (external),brisbane_sub-001_ses-20190607,1,voxelwise,76,76.0,5.26,True,True,True,True
+Royal Brisbane (external),brisbane_sub-002_ses-20200324,1,voxelwise,15,15.0,3.06,False,False,False,False
+Royal Brisbane (external),brisbane_sub-004_ses-20190201,1,voxelwise,20,20.0,3.37,True,True,True,True
+Royal Brisbane (external),brisbane_sub-006_ses-20180905,1,voxelwise,45,45.0,4.41,False,False,False,False
+Royal Brisbane (external),brisbane_sub-007_ses-20190926,1,voxelwise,2,2.0,1.56,True,True,True,True
+Royal Brisbane (external),brisbane_sub-008_ses-20180706,1,voxelwise,54,54.0,4.69,True,True,True,True
+Royal Brisbane (external),brisbane_sub-008_ses-20180706,2,voxelwise,33,33.0,3.98,True,True,True,True
+Royal Brisbane (external),brisbane_sub-009_ses-20160620,1,voxelwise,6486,6486.0,23.14,True,True,True,True
+Royal Brisbane (external),brisbane_sub-010_ses-20170814,1,voxelwise,255,255.0,7.87,True,True,True,True
+Royal Brisbane (external),brisbane_sub-012_ses-20180523,1,voxelwise,29,29.0,3.81,True,True,False,True
+Royal Brisbane (external),brisbane_sub-012_ses-20180523,2,voxelwise,11,11.0,2.76,False,False,False,False
+Royal Brisbane (external),brisbane_sub-012_ses-20180523,3,voxelwise,1,1.0,1.24,False,False,False,False
+Royal Brisbane (external),brisbane_sub-012_ses-20180523,4,voxelwise,1,1.0,1.24,False,False,False,False
+Royal Brisbane (external),brisbane_sub-013_ses-20170608,1,voxelwise,153,153.0,6.64,True,True,True,True
+Royal Brisbane (external),brisbane_sub-015_ses-20121216,1,voxelwise,6,6.0,2.25,True,True,True,True
+Royal Brisbane (external),brisbane_sub-015_ses-20121216,2,voxelwise,27,27.0,3.72,True,True,False,True
+Royal Brisbane (external),brisbane_sub-015_ses-20121216,3,voxelwise,14,14.0,2.99,True,True,True,True
+Royal Brisbane (external),brisbane_sub-016_ses-20170916,1,voxelwise,11,11.0,2.76,False,False,False,False
+Royal Brisbane (external),brisbane_sub-017_ses-20210330,1,voxelwise,447,447.0,9.49,True,True,True,True
+Royal Brisbane (external),brisbane_sub-018_ses-20210315,1,voxelwise,533,533.0,10.06,True,True,True,True
+Royal Brisbane (external),brisbane_sub-018_ses-20210315,2,voxelwise,11,11.0,2.76,False,False,False,False
+Royal Brisbane (external),brisbane_sub-020_ses-20201227,1,voxelwise,332,332.0,8.59,True,True,True,True
+Royal Brisbane (external),brisbane_sub-020_ses-20201227,2,voxelwise,9,9.0,2.58,False,False,False,False
+Royal Brisbane (external),brisbane_sub-021_ses-20210616,1,voxelwise,105,105.0,5.85,True,True,True,True
+Royal Brisbane (external),brisbane_sub-023_ses-20190313,1,voxelwise,180,180.0,7.01,True,True,True,True
+Royal Brisbane (external),brisbane_sub-024_ses-20190314,1,voxelwise,22,22.0,3.48,True,True,True,True
+Royal Brisbane (external),brisbane_sub-024_ses-20190314,2,voxelwise,1,1.0,1.24,False,False,False,False
+Royal Brisbane (external),brisbane_sub-025_ses-20190512,1,voxelwise,12,12.0,2.84,True,False,False,False
+Royal Brisbane (external),brisbane_sub-027_ses-20180628,1,voxelwise,34,34.0,4.02,False,False,False,False
+Royal Brisbane (external),brisbane_sub-028_ses-20190530,1,voxelwise,26,26.0,3.68,True,True,True,True
+Royal Brisbane (external),brisbane_sub-033_ses-20200204,1,voxelwise,16,16.0,3.13,True,True,True,True
+Royal Brisbane (external),brisbane_sub-034_ses-20200128,1,voxelwise,69,69.0,5.09,True,True,False,False
+Royal Brisbane (external),brisbane_sub-035_ses-20180628,1,voxelwise,5,5.0,2.12,False,False,False,False
+Royal Brisbane (external),brisbane_sub-035_ses-20180628,2,voxelwise,49,49.0,4.54,False,False,False,False
+Royal Brisbane (external),brisbane_sub-037_ses-20190319,1,voxelwise,37,37.0,4.13,True,True,False,True
+Royal Brisbane (external),brisbane_sub-037_ses-20190319,2,voxelwise,114,114.0,6.02,True,True,False,True
+Royal Brisbane (external),brisbane_sub-038_ses-20181016,1,voxelwise,29,29.0,3.81,True,True,True,True
+Royal Brisbane (external),brisbane_sub-039_ses-20160903,1,voxelwise,1,1.0,1.24,True,True,True,True
+Royal Brisbane (external),brisbane_sub-039_ses-20160903,2,voxelwise,61,61.0,4.88,False,False,False,False
+Royal Brisbane (external),brisbane_sub-039_ses-20180929,1,voxelwise,36,36.0,4.1,True,True,True,True
+Royal Brisbane (external),brisbane_sub-039_ses-20180929,2,voxelwise,80,80.0,5.35,True,True,True,True
+Royal Brisbane (external),brisbane_sub-040_ses-20210519,1,voxelwise,257,257.0,7.89,False,False,False,False
+Royal Brisbane (external),brisbane_sub-040_ses-20210519,2,voxelwise,2,2.0,1.56,False,False,False,False
+Royal Brisbane (external),brisbane_sub-040_ses-20210519,3,voxelwise,1,1.0,1.24,True,True,False,False
+Royal Brisbane (external),brisbane_sub-040_ses-20210519,4,voxelwise,1,1.0,1.24,False,False,False,False
+Royal Brisbane (external),brisbane_sub-040_ses-20210519,5,voxelwise,1,1.0,1.24,False,False,False,False
+Royal Brisbane (external),brisbane_sub-040_ses-20210519,6,voxelwise,2,2.0,1.56,False,False,False,False
+Royal Brisbane (external),brisbane_sub-040_ses-20210519,7,voxelwise,1,1.0,1.24,False,False,False,False
+Royal Brisbane (external),brisbane_sub-040_ses-20210519,8,voxelwise,1,1.0,1.24,False,False,False,False
+Royal Brisbane (external),brisbane_sub-041_ses-20210331,1,voxelwise,8,8.0,2.48,True,True,True,True
+Royal Brisbane (external),brisbane_sub-042_ses-20210422,1,voxelwise,886,886.0,11.92,True,True,True,True
+Royal Brisbane (external),brisbane_sub-043_ses-20210505,1,voxelwise,919,919.0,12.06,True,False,False,False
+Royal Brisbane (external),brisbane_sub-043_ses-20210505,2,voxelwise,1,1.0,1.24,False,False,False,False
+Royal Brisbane (external),brisbane_sub-043_ses-20210505,3,voxelwise,2,2.0,1.56,False,False,False,False
+Royal Brisbane (external),brisbane_sub-043_ses-20210505,4,voxelwise,1,1.0,1.24,False,False,False,False
+Royal Brisbane (external),brisbane_sub-044_ses-20201114,1,voxelwise,14,14.0,2.99,True,True,False,False
+Royal Brisbane (external),brisbane_sub-045_ses-20210420,1,voxelwise,6,6.0,2.25,False,False,False,False
+Royal Brisbane (external),brisbane_sub-048_ses-20210525,1,voxelwise,120,120.0,6.12,True,True,True,False
+Royal Brisbane (external),brisbane_sub-048_ses-20210525,2,voxelwise,28,28.0,3.77,True,False,False,False
+Royal Brisbane (external),brisbane_sub-049_ses-20210410,1,voxelwise,2,2.0,1.56,True,True,True,True
+Royal Brisbane (external),brisbane_sub-050_ses-20210715,1,voxelwise,317,317.0,8.46,True,True,True,True
+Royal Brisbane (external),brisbane_sub-051_ses-20210702,1,voxelwise,27,27.0,3.72,True,True,True,True
+Royal Brisbane (external),brisbane_sub-051_ses-20210702,2,voxelwise,41,41.0,4.28,True,True,True,True
+Royal Brisbane (external),brisbane_sub-051_ses-20210702,3,voxelwise,9,9.0,2.58,True,False,False,False
+Royal Brisbane (external),brisbane_sub-051_ses-20210702,4,voxelwise,50,50.0,4.57,True,False,False,True
+Royal Brisbane (external),brisbane_sub-054_ses-20120709,1,voxelwise,12,12.0,2.84,True,True,True,True
+Royal Brisbane (external),brisbane_sub-055_ses-20190131,1,voxelwise,89,89.0,5.54,True,True,True,True
+Royal Brisbane (external),brisbane_sub-057_ses-20210607,1,voxelwise,11,11.0,2.76,True,False,False,False
+Royal Brisbane (external),brisbane_sub-058_ses-20200915,1,voxelwise,47,47.0,4.48,True,True,False,True
+Royal Brisbane (external),brisbane_sub-059_ses-20210208,1,voxelwise,110,110.0,5.94,True,True,True,True
+Royal Brisbane (external),brisbane_sub-060_ses-20160205,1,voxelwise,87,87.0,5.5,True,True,True,True
+Royal Brisbane (external),brisbane_sub-061_ses-20210427,1,voxelwise,44,44.0,4.38,True,True,True,True
+Royal Brisbane (external),brisbane_sub-062_ses-20210623,1,voxelwise,41,41.0,4.28,False,False,False,False
+Royal Brisbane (external),brisbane_sub-062_ses-20210623,2,voxelwise,104,104.0,5.83,True,True,True,True
+Royal Brisbane (external),brisbane_sub-062_ses-20210623,3,voxelwise,1,1.0,1.24,False,False,False,False
+Royal Brisbane (external),brisbane_sub-062_ses-20210623,4,voxelwise,5,5.0,2.12,True,False,False,False
+Royal Brisbane (external),brisbane_sub-063_ses-20210628,1,voxelwise,100,100.0,5.76,False,False,False,False
+Royal Brisbane (external),brisbane_sub-063_ses-20210628,2,voxelwise,1,1.0,1.24,False,False,False,False
+Royal Brisbane (external),brisbane_sub-063_ses-20210628,3,voxelwise,1,1.0,1.24,False,False,False,False
+Royal Brisbane (external),brisbane_sub-065_ses-20190607,1,voxelwise,72,72.0,5.16,True,True,True,True
+Royal Brisbane (external),brisbane_sub-065_ses-20190607,2,voxelwise,1,1.0,1.24,False,False,False,False
+Royal Brisbane (external),brisbane_sub-067_ses-20200207,1,voxelwise,4,4.0,1.97,True,True,True,False
+Lausanne internal test,sub-013_ses-20101220,1,weak,115,115.0,6.03,True,True,True,True
+Lausanne internal test,sub-022_ses-20101011,1,weak,259,259.0,7.91,True,True,True,True
+Lausanne internal test,sub-052_ses-20100920,1,weak,27,27.0,3.72,True,True,True,True
+Lausanne internal test,sub-062_ses-20100601,1,weak,8,8.0,2.48,True,True,True,True
+Lausanne internal test,sub-062_ses-20100601,2,weak,24,24.0,3.58,True,True,True,True
+Lausanne internal test,sub-075_ses-20100502,1,weak,259,259.0,7.91,True,True,True,True
+Lausanne internal test,sub-104_ses-20100228,1,weak,288,288.0,8.19,True,True,True,True
+Lausanne internal test,sub-132_ses-20111218,1,weak,515,515.0,9.94,True,True,True,True
+Lausanne internal test,sub-148_ses-20111106,1,weak,35,35.0,4.06,True,True,True,True
+Lausanne internal test,sub-192_ses-20110930,1,weak,32,32.0,3.94,True,True,True,True
+Lausanne internal test,sub-192_ses-20110930,2,weak,111,111.0,5.96,True,True,True,True
+Lausanne internal test,sub-193_ses-20110927,1,weak,118,118.0,6.09,True,True,True,True
+Lausanne internal test,sub-216_ses-20110729,1,weak,2164,2164.0,16.05,True,True,True,True
+Lausanne internal test,sub-217_ses-20100819,1,weak,109,109.0,5.93,True,True,True,True
+Lausanne internal test,sub-217_ses-20110811,1,weak,28,28.0,3.77,True,True,True,True
+Lausanne internal test,sub-283_ses-20110505,1,weak,108,108.0,5.91,True,True,True,True
+Lausanne internal test,sub-310_ses-20110207,1,weak,28,28.0,3.77,True,False,False,False
+Lausanne internal test,sub-317_ses-20110228,1,weak,32,32.0,3.94,True,True,True,True
+Lausanne internal test,sub-329_ses-20110126,1,weak,116,116.0,6.05,True,True,True,True
+Lausanne internal test,sub-329_ses-20110823,1,weak,130,130.0,6.29,True,True,True,False
+Lausanne internal test,sub-350_ses-20121217,1,weak,1452,1452.0,14.05,True,True,True,True
+Lausanne internal test,sub-401_ses-20140127,1,weak,36,36.0,4.1,True,True,True,False
+Lausanne internal test,sub-402_ses-20140111,1,weak,4,4.0,1.97,True,True,True,True
+Lausanne internal test,sub-411_ses-20131109,1,weak,130,130.0,6.29,True,True,True,True
+Lausanne internal test,sub-412_ses-20131030,1,weak,115,115.0,6.03,True,True,True,True
+Lausanne internal test,sub-419_ses-20130912,1,weak,289,289.0,8.2,True,True,True,True
+Lausanne internal test,sub-420_ses-20130912,1,weak,116,116.0,6.05,True,True,True,True
+Lausanne internal test,sub-426_ses-20130713,1,weak,268,268.0,8.0,True,True,True,True
+Lausanne internal test,sub-428_ses-20130629,1,weak,116,116.0,6.05,True,True,True,True
+Lausanne internal test,sub-441_ses-20130101,1,weak,120,120.0,6.12,True,True,True,True
+Lausanne internal test,sub-451_ses-20141129,1,voxelwise,28,28.0,3.77,True,True,True,True
+Lausanne internal test,sub-458_ses-20140915,1,voxelwise,8,8.0,2.48,True,True,True,True
+Lausanne internal test,sub-458_ses-20140915,2,voxelwise,32,32.0,3.94,True,True,True,True
+Lausanne internal test,sub-459_ses-20140829,1,voxelwise,97,97.0,5.7,True,True,True,True
+Lausanne internal test,sub-467_ses-20140817,1,voxelwise,43,43.0,4.35,True,True,True,True
+Lausanne internal test,sub-470_ses-20140807,1,voxelwise,14,14.0,2.99,True,True,True,True
+Lausanne internal test,sub-473_ses-20140701,1,voxelwise,154,154.0,6.65,True,False,False,True
+Lausanne internal test,sub-480_ses-20140208,1,voxelwise,53,53.0,4.66,False,False,False,False
+Lausanne internal test,sub-480_ses-20140208,2,voxelwise,43,43.0,4.35,True,True,True,True
+Lausanne internal test,sub-484_ses-20140116,1,voxelwise,23,23.0,3.53,True,True,True,True
+Lausanne internal test,sub-491_ses-20151124,1,voxelwise,15,15.0,3.06,True,True,True,True
+Lausanne development (Stage 1 only),sub-026_ses-20101106,1,weak,28,28.0,3.77,False,,,
+Lausanne development (Stage 1 only),sub-034_ses-20101005,1,weak,35,35.0,4.06,True,,,
+Lausanne development (Stage 1 only),sub-043_ses-20101007,1,weak,38,38.0,4.17,True,,,
+Lausanne development (Stage 1 only),sub-051_ses-20100920,1,weak,95,95.0,5.66,True,,,
+Lausanne development (Stage 1 only),sub-066_ses-20100526,1,weak,118,118.0,6.09,True,,,
+Lausanne development (Stage 1 only),sub-074_ses-20100421,1,weak,1444,1444.0,14.02,True,,,
+Lausanne development (Stage 1 only),sub-074_ses-20101117,1,weak,1454,1454.0,14.06,True,,,
+Lausanne development (Stage 1 only),sub-076_ses-20100506,1,weak,109,109.0,5.93,False,,,
+Lausanne development (Stage 1 only),sub-081_ses-20100406,1,weak,892,892.0,11.94,True,,,
+Lausanne development (Stage 1 only),sub-099_ses-20100321,1,weak,268,268.0,8.0,True,,,
+Lausanne development (Stage 1 only),sub-101_ses-20100323,1,weak,122,122.0,6.15,False,,,
+Lausanne development (Stage 1 only),sub-103_ses-20100301,1,weak,2154,2154.0,16.02,True,,,
+Lausanne development (Stage 1 only),sub-106_ses-20100301,1,weak,118,118.0,6.09,False,,,
+Lausanne development (Stage 1 only),sub-120_ses-20100117,1,weak,28,28.0,3.77,False,,,
+Lausanne development (Stage 1 only),sub-120_ses-20100117,2,weak,38,38.0,4.17,False,,,
+Lausanne development (Stage 1 only),sub-121_ses-20100128,1,weak,112,112.0,5.98,False,,,
+Lausanne development (Stage 1 only),sub-121_ses-20100128,2,weak,103,103.0,5.82,True,,,
+Lausanne development (Stage 1 only),sub-125_ses-20100129,1,weak,37,37.0,4.13,True,,,
+Lausanne development (Stage 1 only),sub-126_ses-20100105,1,weak,38,38.0,4.17,False,,,
+Lausanne development (Stage 1 only),sub-126_ses-20100105,2,weak,34,34.0,4.02,True,,,
+Lausanne development (Stage 1 only),sub-127_ses-20100110,1,weak,118,118.0,6.09,True,,,
+Lausanne development (Stage 1 only),sub-129_ses-20120107,1,weak,116,116.0,6.05,True,,,
+Lausanne development (Stage 1 only),sub-130_ses-20111130,1,weak,32,32.0,3.94,True,,,
+Lausanne development (Stage 1 only),sub-131_ses-20120103,1,weak,7298,7298.0,24.07,False,,,
+Lausanne development (Stage 1 only),sub-140_ses-20111208,1,weak,112,112.0,5.98,True,,,
+Lausanne development (Stage 1 only),sub-141_ses-20111229,1,weak,31,31.0,3.9,True,,,
+Lausanne development (Stage 1 only),sub-147_ses-20111209,1,weak,3027,3027.0,17.95,True,,,
+Lausanne development (Stage 1 only),sub-153_ses-20111127,1,weak,32,32.0,3.94,True,,,
+Lausanne development (Stage 1 only),sub-157_ses-20111119,1,weak,118,118.0,6.09,True,,,
+Lausanne development (Stage 1 only),sub-163_ses-20111014,1,weak,122,122.0,6.15,True,,,
+Lausanne development (Stage 1 only),sub-163_ses-20111014,2,weak,40,40.0,4.24,False,,,
+Lausanne development (Stage 1 only),sub-170_ses-20100422,1,weak,256,256.0,7.88,True,,,
+Lausanne development (Stage 1 only),sub-170_ses-20100422,2,weak,31,31.0,3.9,True,,,
+Lausanne development (Stage 1 only),sub-170_ses-20111112,1,weak,265,265.0,7.97,True,,,
+Lausanne development (Stage 1 only),sub-170_ses-20111112,2,weak,35,35.0,4.06,False,,,
+Lausanne development (Stage 1 only),sub-191_ses-20111010,1,weak,34,34.0,4.02,True,,,
+Lausanne development (Stage 1 only),sub-194_ses-20110911,1,weak,118,118.0,6.09,True,,,
+Lausanne development (Stage 1 only),sub-195_ses-20111024,1,weak,34,34.0,4.02,True,,,
+Lausanne development (Stage 1 only),sub-200_ses-20110909,1,weak,114,114.0,6.02,False,,,
+Lausanne development (Stage 1 only),sub-203_ses-20110727,1,weak,35,35.0,4.06,True,,,
+Lausanne development (Stage 1 only),sub-207_ses-20110729,1,weak,34,34.0,4.02,False,,,
+Lausanne development (Stage 1 only),sub-208_ses-20110808,1,weak,114,114.0,6.02,True,,,
+Lausanne development (Stage 1 only),sub-211_ses-20110817,1,weak,4200,4200.0,20.02,True,,,
+Lausanne development (Stage 1 only),sub-220_ses-20110626,1,weak,116,116.0,6.05,True,,,
+Lausanne development (Stage 1 only),sub-225_ses-20100515,1,weak,110,110.0,5.94,True,,,
+Lausanne development (Stage 1 only),sub-225_ses-20110617,1,weak,104,104.0,5.83,True,,,
+Lausanne development (Stage 1 only),sub-231_ses-20110617,1,weak,106,106.0,5.87,True,,,
+Lausanne development (Stage 1 only),sub-234_ses-20110613,1,weak,28,28.0,3.77,True,,,
+Lausanne development (Stage 1 only),sub-234_ses-20111203,1,weak,32,32.0,3.94,True,,,
+Lausanne development (Stage 1 only),sub-235_ses-20110528,1,weak,28,28.0,3.77,False,,,
+Lausanne development (Stage 1 only),sub-247_ses-20110616,1,weak,99,99.0,5.74,True,,,
+Lausanne development (Stage 1 only),sub-254_ses-20110622,1,weak,127,127.0,6.24,True,,,
+Lausanne development (Stage 1 only),sub-258_ses-20110613,1,weak,272,272.0,8.04,True,,,
+Lausanne development (Stage 1 only),sub-259_ses-20110504,1,weak,4,4.0,1.97,False,,,
+Lausanne development (Stage 1 only),sub-263_ses-20110611,1,weak,28,28.0,3.77,False,,,
+Lausanne development (Stage 1 only),sub-274_ses-20110609,1,weak,276,276.0,8.08,True,,,
+Lausanne development (Stage 1 only),sub-289_ses-20110420,1,weak,38,38.0,4.17,True,,,
+Lausanne development (Stage 1 only),sub-303_ses-20110314,1,weak,274,274.0,8.06,True,,,
+Lausanne development (Stage 1 only),sub-307_ses-20110225,1,weak,122,122.0,6.15,True,,,
+Lausanne development (Stage 1 only),sub-309_ses-20110317,1,weak,34,34.0,4.02,True,,,
+Lausanne development (Stage 1 only),sub-311_ses-20100925,1,weak,34,34.0,4.02,True,,,
+Lausanne development (Stage 1 only),sub-311_ses-20110406,1,weak,37,37.0,4.13,True,,,
+Lausanne development (Stage 1 only),sub-315_ses-20100817,1,weak,116,116.0,6.05,True,,,
+Lausanne development (Stage 1 only),sub-315_ses-20110320,1,weak,113,113.0,6.0,True,,,
+Lausanne development (Stage 1 only),sub-325_ses-20100414,1,weak,30,30.0,3.86,True,,,
+Lausanne development (Stage 1 only),sub-325_ses-20110127,1,weak,115,115.0,6.03,True,,,
+Lausanne development (Stage 1 only),sub-327_ses-20101207,1,weak,263,263.0,7.95,True,,,
+Lausanne development (Stage 1 only),sub-327_ses-20101207,2,weak,34,34.0,4.02,False,,,
+Lausanne development (Stage 1 only),sub-327_ses-20101207,3,weak,104,104.0,5.83,True,,,
+Lausanne development (Stage 1 only),sub-327_ses-20101207,4,weak,130,130.0,6.29,True,,,
+Lausanne development (Stage 1 only),sub-327_ses-20110124,1,weak,273,273.0,8.05,True,,,
+Lausanne development (Stage 1 only),sub-327_ses-20110124,2,weak,34,34.0,4.02,False,,,
+Lausanne development (Stage 1 only),sub-327_ses-20110124,3,weak,121,121.0,6.14,True,,,
+Lausanne development (Stage 1 only),sub-327_ses-20110124,4,weak,34,34.0,4.02,False,,,
+Lausanne development (Stage 1 only),sub-327_ses-20110923,1,weak,269,269.0,8.01,True,,,
+Lausanne development (Stage 1 only),sub-327_ses-20110923,2,weak,34,34.0,4.02,False,,,
+Lausanne development (Stage 1 only),sub-327_ses-20110923,3,weak,122,122.0,6.15,True,,,
+Lausanne development (Stage 1 only),sub-328_ses-20110126,1,weak,23,23.0,3.53,True,,,
+Lausanne development (Stage 1 only),sub-330_ses-20110213,1,weak,28,28.0,3.77,True,,,
+Lausanne development (Stage 1 only),sub-331_ses-20110121,1,weak,38,38.0,4.17,False,,,
+Lausanne development (Stage 1 only),sub-332_ses-20110217,1,weak,116,116.0,6.05,True,,,
+Lausanne development (Stage 1 only),sub-333_ses-20110214,1,weak,108,108.0,5.91,True,,,
+Lausanne development (Stage 1 only),sub-335_ses-20110516,1,weak,4,4.0,1.97,False,,,
+Lausanne development (Stage 1 only),sub-336_ses-20110109,1,weak,2133,2133.0,15.97,True,,,
+Lausanne development (Stage 1 only),sub-340_ses-20121220,1,weak,28,28.0,3.77,True,,,
+Lausanne development (Stage 1 only),sub-341_ses-20121128,1,weak,118,118.0,6.09,True,,,
+Lausanne development (Stage 1 only),sub-343_ses-20121210,1,weak,34,34.0,4.02,False,,,
+Lausanne development (Stage 1 only),sub-403_ses-20131228,1,weak,4,4.0,1.97,True,,,
+Lausanne development (Stage 1 only),sub-404_ses-20131216,1,weak,888,888.0,11.93,True,,,
+Lausanne development (Stage 1 only),sub-404_ses-20131216,2,weak,270,270.0,8.02,False,,,
+Lausanne development (Stage 1 only),sub-405_ses-20131225,1,weak,38,38.0,4.17,True,,,
+Lausanne development (Stage 1 only),sub-405_ses-20131225,2,weak,108,108.0,5.91,True,,,
+Lausanne development (Stage 1 only),sub-407_ses-20131207,1,weak,31,31.0,3.9,False,,,
+Lausanne development (Stage 1 only),sub-408_ses-20131021,1,weak,278,278.0,8.1,True,,,
+Lausanne development (Stage 1 only),sub-409_ses-20131203,1,weak,3,3.0,1.79,True,,,
+Lausanne development (Stage 1 only),sub-410_ses-20131015,1,weak,926,926.0,12.09,True,,,
+Lausanne development (Stage 1 only),sub-413_ses-20131005,1,weak,34,34.0,4.02,True,,,
+Lausanne development (Stage 1 only),sub-415_ses-20131031,1,weak,110,110.0,5.94,True,,,
+Lausanne development (Stage 1 only),sub-416_ses-20131029,1,weak,36,36.0,4.1,False,,,
+Lausanne development (Stage 1 only),sub-416_ses-20131029,2,weak,268,268.0,8.0,True,,,
+Lausanne development (Stage 1 only),sub-417_ses-20130912,1,weak,1444,1444.0,14.02,True,,,
+Lausanne development (Stage 1 only),sub-418_ses-20130908,1,weak,137,137.0,6.4,True,,,
+Lausanne development (Stage 1 only),sub-421_ses-20130829,1,weak,112,112.0,5.98,True,,,
+Lausanne development (Stage 1 only),sub-423_ses-20130819,1,weak,124,124.0,6.19,True,,,
+Lausanne development (Stage 1 only),sub-424_ses-20130818,1,weak,102,102.0,5.8,True,,,
+Lausanne development (Stage 1 only),sub-425_ses-20130724,1,weak,30,30.0,3.86,True,,,
+Lausanne development (Stage 1 only),sub-427_ses-20130810,1,weak,100,100.0,5.76,True,,,
+Lausanne development (Stage 1 only),sub-429_ses-20130531,1,weak,32,32.0,3.94,False,,,
+Lausanne development (Stage 1 only),sub-430_ses-20130525,1,weak,267,267.0,7.99,True,,,
+Lausanne development (Stage 1 only),sub-430_ses-20130525,2,weak,259,259.0,7.91,True,,,
+Lausanne development (Stage 1 only),sub-431_ses-20130526,1,weak,120,120.0,6.12,True,,,
+Lausanne development (Stage 1 only),sub-432_ses-20130521,1,weak,290,290.0,8.21,True,,,
+Lausanne development (Stage 1 only),sub-433_ses-20130414,1,weak,115,115.0,6.03,True,,,
+Lausanne development (Stage 1 only),sub-433_ses-20130414,2,weak,28,28.0,3.77,False,,,
+Lausanne development (Stage 1 only),sub-434_ses-20130501,1,weak,122,122.0,6.15,True,,,
+Lausanne development (Stage 1 only),sub-435_ses-20130425,1,weak,259,259.0,7.91,False,,,
+Lausanne development (Stage 1 only),sub-436_ses-20130402,1,weak,28,28.0,3.77,True,,,
+Lausanne development (Stage 1 only),sub-437_ses-20130325,1,weak,31,31.0,3.9,False,,,
+Lausanne development (Stage 1 only),sub-438_ses-20130227,1,weak,903,903.0,11.99,True,,,
+Lausanne development (Stage 1 only),sub-439_ses-20130321,1,weak,266,266.0,7.98,True,,,
+Lausanne development (Stage 1 only),sub-439_ses-20130321,2,weak,36,36.0,4.1,False,,,
+Lausanne development (Stage 1 only),sub-440_ses-20130105,1,weak,106,106.0,5.87,True,,,
+Lausanne development (Stage 1 only),sub-450_ses-20141125,1,voxelwise,50,50.0,4.57,True,,,
+Lausanne development (Stage 1 only),sub-452_ses-20141127,1,voxelwise,194,194.0,7.18,True,,,
+Lausanne development (Stage 1 only),sub-452_ses-20141127,2,voxelwise,85,85.0,5.46,True,,,
+Lausanne development (Stage 1 only),sub-452_ses-20141127,3,voxelwise,27,27.0,3.72,True,,,
+Lausanne development (Stage 1 only),sub-453_ses-20141021,1,voxelwise,23,23.0,3.53,True,,,
+Lausanne development (Stage 1 only),sub-454_ses-20141123,1,voxelwise,144,144.0,6.5,True,,,
+Lausanne development (Stage 1 only),sub-455_ses-20141113,1,voxelwise,40,40.0,4.24,True,,,
+Lausanne development (Stage 1 only),sub-457_ses-20140823,1,voxelwise,308,308.0,8.38,True,,,
+Lausanne development (Stage 1 only),sub-457_ses-20140823,2,voxelwise,4,4.0,1.97,True,,,
+Lausanne development (Stage 1 only),sub-457_ses-20140823,3,voxelwise,1,1.0,1.24,False,,,
+Lausanne development (Stage 1 only),sub-460_ses-20140812,1,voxelwise,50,50.0,4.57,True,,,
+Lausanne development (Stage 1 only),sub-461_ses-20140802,1,voxelwise,52,52.0,4.63,True,,,
+Lausanne development (Stage 1 only),sub-462_ses-20140902,1,voxelwise,38,38.0,4.17,True,,,
+Lausanne development (Stage 1 only),sub-464_ses-20140724,1,voxelwise,60,60.0,4.86,True,,,
+Lausanne development (Stage 1 only),sub-464_ses-20140724,2,voxelwise,83,83.0,5.41,True,,,
+Lausanne development (Stage 1 only),sub-465_ses-20140729,1,voxelwise,16,16.0,3.13,False,,,
+Lausanne development (Stage 1 only),sub-466_ses-20140901,1,voxelwise,78,78.0,5.3,True,,,
+Lausanne development (Stage 1 only),sub-469_ses-20140705,1,voxelwise,68,68.0,5.06,True,,,
+Lausanne development (Stage 1 only),sub-471_ses-20140712,1,voxelwise,118,118.0,6.09,True,,,
+Lausanne development (Stage 1 only),sub-472_ses-20140705,1,voxelwise,7533,7533.0,24.32,False,,,
+Lausanne development (Stage 1 only),sub-474_ses-20140630,1,voxelwise,23,23.0,3.53,True,,,
+Lausanne development (Stage 1 only),sub-475_ses-20140503,1,voxelwise,27,27.0,3.72,True,,,
+Lausanne development (Stage 1 only),sub-476_ses-20140519,1,voxelwise,30,30.0,3.86,True,,,
+Lausanne development (Stage 1 only),sub-478_ses-20140513,1,voxelwise,27063,27063.0,37.25,True,,,
+Lausanne development (Stage 1 only),sub-479_ses-20140415,1,voxelwise,8,8.0,2.48,False,,,
+Lausanne development (Stage 1 only),sub-481_ses-20140201,1,voxelwise,6,6.0,2.25,False,,,
+Lausanne development (Stage 1 only),sub-481_ses-20140201,2,voxelwise,24,24.0,3.58,True,,,
+Lausanne development (Stage 1 only),sub-485_ses-20140131,1,voxelwise,15,15.0,3.06,True,,,
+Lausanne development (Stage 1 only),sub-486_ses-20140121,1,voxelwise,8,8.0,2.48,False,,,
+Lausanne development (Stage 1 only),sub-486_ses-20140121,2,voxelwise,25,25.0,3.63,True,,,
+Lausanne development (Stage 1 only),sub-487_ses-20140214,1,voxelwise,8,8.0,2.48,False,,,
+Lausanne development (Stage 1 only),sub-487_ses-20140214,2,voxelwise,23,23.0,3.53,True,,,
+Lausanne development (Stage 1 only),sub-488_ses-20140107,1,voxelwise,5,5.0,2.12,False,,,
+Lausanne development (Stage 1 only),sub-489_ses-20151226,1,voxelwise,37,37.0,4.13,True,,,
+Lausanne development (Stage 1 only),sub-490_ses-20151206,1,voxelwise,22,22.0,3.48,True,,,
+Lausanne development (Stage 1 only),sub-492_ses-20151228,1,voxelwise,5,5.0,2.12,False,,,

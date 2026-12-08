@@ -1,0 +1,237 @@
+{
+  "n_candidates": 6604,
+  "n_positive": 120,
+  "n_features_initial": 111,
+  "n_dropped_missing": 0,
+  "n_after_variance": 111,
+  "n_after_correlation": 79,
+  "n_dropped_correlated": 32,
+  "lasso_C": 0.010608183551394482,
+  "cv_folds": 5,
+  "selected": [
+    {
+      "feature": "location_prior",
+      "coef": 0.75286,
+      "stability": 1.0
+    },
+    {
+      "feature": "gldm_DependenceVariance",
+      "coef": 0.75257,
+      "stability": 1.0
+    },
+    {
+      "feature": "shape_Flatness",
+      "coef": 0.33546,
+      "stability": 1.0
+    },
+    {
+      "feature": "unet_mean_prob",
+      "coef": 0.23519,
+      "stability": 1.0
+    },
+    {
+      "feature": "shape_Sphericity",
+      "coef": 0.18184,
+      "stability": 0.8
+    },
+    {
+      "feature": "glcm_MCC",
+      "coef": -0.1403,
+      "stability": 0.8
+    },
+    {
+      "feature": "glszm_LargeAreaEmphasis",
+      "coef": 0.11459,
+      "stability": 0.8
+    },
+    {
+      "feature": "gldm_LargeDependenceEmphasis",
+      "coef": 0.1078,
+      "stability": 0.8
+    },
+    {
+      "feature": "firstorder_Minimum",
+      "coef": 0.04839,
+      "stability": 0.0
+    },
+    {
+      "feature": "glszm_LowGrayLevelZoneEmphasis",
+      "coef": 0.04516,
+      "stability": 0.4
+    },
+    {
+      "feature": "firstorder_Kurtosis",
+      "coef": 0.01882,
+      "stability": 0.6
+    },
+    {
+      "feature": "glcm_JointEnergy",
+      "coef": 0.00242,
+      "stability": 0.2
+    }
+  ],
+  "regularisation_path": [
+    {
+      "C": 0.001,
+      "n_features": 4
+    },
+    {
+      "C": 0.0012663801734674035,
+      "n_features": 5
+    },
+    {
+      "C": 0.001603718743751331,
+      "n_features": 4
+    },
+    {
+      "C": 0.002030917620904735,
+      "n_features": 5
+    },
+    {
+      "C": 0.0025719138090593446,
+      "n_features": 5
+    },
+    {
+      "C": 0.0032570206556597828,
+      "n_features": 6
+    },
+    {
+      "C": 0.004124626382901352,
+      "n_features": 8
+    },
+    {
+      "C": 0.0052233450742668434,
+      "n_features": 9
+    },
+    {
+      "C": 0.006614740641230145,
+      "n_features": 9
+    },
+    {
+      "C": 0.008376776400682916,
+      "n_features": 9
+    },
+    {
+      "C": 0.010608183551394482,
+      "n_features": 14
+    },
+    {
+      "C": 0.013433993325989001,
+      "n_features": 15
+    },
+    {
+      "C": 0.017012542798525893,
+      "n_features": 17
+    },
+    {
+      "C": 0.021544346900318832,
+      "n_features": 18
+    },
+    {
+      "C": 0.02728333376486768,
+      "n_features": 18
+    },
+    {
+      "C": 0.03455107294592218,
+      "n_features": 17
+    },
+    {
+      "C": 0.043754793750741844,
+      "n_features": 19
+    },
+    {
+      "C": 0.05541020330009492,
+      "n_features": 24
+    },
+    {
+      "C": 0.07017038286703826,
+      "n_features": 32
+    },
+    {
+      "C": 0.08886238162743403,
+      "n_features": 32
+    },
+    {
+      "C": 0.11253355826007645,
+      "n_features": 37
+    },
+    {
+      "C": 0.1425102670302998,
+      "n_features": 44
+    },
+    {
+      "C": 0.18047217668271703,
+      "n_features": 48
+    },
+    {
+      "C": 0.22854638641349906,
+      "n_features": 52
+    },
+    {
+      "C": 0.28942661247167517,
+      "n_features": 51
+    },
+    {
+      "C": 0.3665241237079626,
+      "n_features": 53
+    },
+    {
+      "C": 0.46415888336127775,
+      "n_features": 59
+    },
+    {
+      "C": 0.5878016072274912,
+      "n_features": 62
+    },
+    {
+      "C": 0.7443803013251689,
+      "n_features": 62
+    },
+    {
+      "C": 0.9426684551178854,
+      "n_features": 66
+    },
+    {
+      "C": 1.1937766417144358,
+      "n_features": 67
+    },
+    {
+      "C": 1.5117750706156616,
+      "n_features": 69
+    },
+    {
+      "C": 1.9144819761699576,
+      "n_features": 68
+    },
+    {
+      "C": 2.424462017082328,
+      "n_features": 71
+    },
+    {
+      "C": 3.07029062975785,
+      "n_features": 71
+    },
+    {
+      "C": 3.888155180308085,
+      "n_features": 73
+    },
+    {
+      "C": 4.923882631706737,
+      "n_features": 75
+    },
+    {
+      "C": 6.235507341273912,
+      "n_features": 75
+    },
+    {
+      "C": 7.896522868499725,
+      "n_features": 75
+    },
+    {
+      "C": 10.0,
+      "n_features": 74
+    }
+  ],
+  "n_events": 120,
+  "events_per_variable": 10.0
+}

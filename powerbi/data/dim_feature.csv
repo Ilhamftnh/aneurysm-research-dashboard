@@ -1,0 +1,12 @@
+Feature,Coefficient,Stability,Family,Direction,AbsCoefficient
+location_prior,0.753,1.0,Anatomical prior,Raises probability,0.753
+gldm_DependenceVariance,0.753,1.0,Texture (GLDM),Raises probability,0.753
+shape_Flatness,0.335,1.0,Shape,Raises probability,0.335
+unet_mean_prob,0.235,1.0,Detector confidence,Raises probability,0.235
+shape_Sphericity,0.182,0.8,Shape,Raises probability,0.182
+glcm_MCC,-0.14,0.8,Texture (GLCM),Lowers probability,0.14
+glszm_LargeAreaEmphasis,0.115,0.8,Texture (GLSZM),Raises probability,0.115
+gldm_LargeDependenceEmphasis,0.108,0.8,Texture (GLDM),Raises probability,0.108
+glszm_LowGrayLevelZoneEmphasis,0.045,0.4,Texture (GLSZM),Raises probability,0.045
+firstorder_Kurtosis,0.019,0.6,First order,Raises probability,0.019
+glcm_JointEnergy,0.002,0.2,Texture (GLCM),Raises probability,0.002

@@ -1,0 +1,144 @@
+/* Design tokens.
+ *
+ * The brief was a macOS-inspired research workstation: translucent
+ * navigation, layered surfaces, generous whitespace, restrained geometry.
+ * The constraint that shapes everything below is that this is a *medical*
+ * interface, so two rules override any aesthetic preference.
+ *
+ *   Glass is for navigation and floating controls only. Long-form scientific
+ *   text and charts sit on opaque surfaces. Translucency behind a number an
+ *   examiner is reading is a legibility cost with no information benefit,
+ *   and a figure that is hard to read is a figure that gets misread.
+ *
+ *   Anatomical colour and classification colour never share a hue. The
+ *   vessel is arterial red; the one saturated red in the application means
+ *   "a real aneurysm was discarded". If those shared a colour a reader could
+ *   not tell "this is tissue" from "this was rejected".
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ---- surfaces */
+  --bg:            #F3F6F8;
+  --bg-deep:       #E8EEF2;
+  --surface:       #FFFFFF;
+  --surface-sunk:  #F0F4F6;
+  --canvas:        #1A1F21;   /* slice imaging only - greyscale MR */
+  --canvas-deep:   #10171A;
+
+  /* ---- glass */
+  --glass:         rgba(255, 255, 255, 0.88);
+  --glass-strong:  rgba(255, 255, 255, 0.96);
+  --glass-border:  rgba(75, 101, 119, 0.14);
+  --glass-blur:    22px;
+  --glass-tint:    rgba(14, 94, 115, 0.045);
+
+  /* ---- text */
+  --text:          #182D39;
+  --text-2:        #3E5260;
+  --text-3:        #536778;
+  --text-on-dark:  #E6EDEF;
+  --text-on-dark-2:#9FAEB3;
+
+  /* ---- lines. One divider weight, used everywhere, so the interface has a
+     single hairline rather than four competing border styles. */
+  --divider:       rgba(67, 95, 115, 0.17);
+  --divider-firm:  rgba(67, 95, 115, 0.27);
+
+  /* ---- accent and intent */
+  --accent:        #0E5E73;
+  --accent-soft:   rgba(14, 94, 115, 0.08);
+  --accent-text:   #0B4C5E;
+  --ok:            #1E6B3C;
+  --warn:          #8A5200;
+  --bad:           #A32A1E;
+  --tint-ok:       rgba(30, 107, 60, 0.08);
+  --tint-warn:     rgba(138, 82, 0, 0.09);
+  --tint-bad:      rgba(163, 42, 30, 0.08);
+
+  /* A warm editorial accent for eyebrows and rules. It is a typographic
+     colour only - it never marks anatomy and never marks a classification,
+     so it cannot be confused with either. */
+  --sienna:        #8A5526;
+
+  /* ---- anatomy (never used for data series) */
+  --arterial:      #A35B52;
+  --arterial-deep: #7E443C;
+
+  /* ---- decision semantics (never used for anatomy) */
+  --d-tp-keep:     #1E6B3C;
+  --d-tp-drop:     #A32A1E;
+  --d-fp-keep:     #BD8B55;
+  --d-fp-drop:     #7D878C;
+
+  /* ---- series, Okabe-Ito, matching the thesis figures so a chart here and
+     the printed version of the same result cannot disagree */
+  --s-baseline:    #0072B2;
+  --s-threshold:   #E69F00;
+  --s-svm:         #009E73;
+  --s-rf:          #CC79A7;
+
+  /* ---- type */
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+          Roboto, system-ui, sans-serif;
+  /* Newsreader (SIL Open Font Licence), self-hosted via @fontsource. An
+     editorial serif for display sizes only - running interface text stays
+     sans, where it is faster to scan. Nothing proprietary is bundled. */
+  --serif: "Newsreader Variable", "Newsreader", Georgia, "Times New Roman",
+           serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+  /* ---- radius. Restrained: a 6px control and an 14px panel, nothing
+     rounder. Pill-shaped cards read as consumer software. */
+  --r-sm: 6px;
+  --r:    10px;
+  --r-lg: 14px;
+
+  /* ---- elevation. Two shadows only. Layering in this interface is carried
+     by blur and hairlines, not by drop shadows stacked on everything. */
+  /* Soft realism: shadows are long, warm and faint, as if one broad window
+     were lighting the page. A short dark shadow reads as a sticker; this
+     reads as an object resting on a surface. */
+  --shadow-1: 0 1px 1px rgba(74, 58, 42, 0.035),
+              0 3px 8px rgba(74, 58, 42, 0.045);
+  --shadow-2: 0 2px 4px rgba(74, 58, 42, 0.04),
+              0 10px 24px rgba(74, 58, 42, 0.06),
+              0 28px 60px rgba(74, 58, 42, 0.055);
+  /* The ambient occlusion an object casts into the ivory immediately
+     around it. Used as an inset or a wide, very soft halo, never a border. */
+  --contact:  0 18px 40px -22px rgba(74, 58, 42, 0.42);
+  --inner-lip: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+
+  /* ---- motion. Short, eased, and never in the examiner's way. */
+  --t-fast:  120ms;
+  --t-base:  200ms;
+  --t-slow:  340ms;
+  --ease:    cubic-bezier(0.32, 0.72, 0.28, 1);
+  --spring:  cubic-bezier(0.34, 1.26, 0.64, 1);
+
+  /* ---- layout */
+  --rail:          246px;
+  --rail-collapsed: 62px;
+  --gutter:        clamp(20px, 3.2vw, 46px);
+  --measure:       68ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 1ms; --t-base: 1ms; --t-slow: 1ms; }
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* backdrop-filter is well supported, but when it is not the glass surfaces
+   must not become unreadable washes. Fall back to near-opaque. */
+@supports not (backdrop-filter: blur(1px)) {
+  :root {
+    --glass: rgba(255, 255, 255, 0.96);
+    --glass-strong: rgba(255, 255, 255, 0.99);
+  }
+}

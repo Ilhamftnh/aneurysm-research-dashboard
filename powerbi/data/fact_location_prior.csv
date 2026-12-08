@@ -1,0 +1,5 @@
+Cohort,Label,n,median,q25,q75,mean,auc_prior_alone
+Internal test,True positive,40,0.5775,0.3784,0.8034,0.542,0.898
+Internal test,False positive,1862,0.0087,0.001,0.1145,0.109,0.898
+External,True positive,55,0.166,0.0717,0.3855,0.2515,0.794
+External,False positive,1023,0.0085,0.001,0.1011,0.0917,0.794

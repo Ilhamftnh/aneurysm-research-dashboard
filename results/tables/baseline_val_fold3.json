@@ -1,0 +1,15 @@
+{
+  "system": "Baseline (3D U-Net)",
+  "n_scans": 50,
+  "n_lesions": 42,
+  "sensitivity_pct": 76.19,
+  "specificity_pct": 0.0,
+  "precision_pct": 1.9,
+  "f1": 0.0371,
+  "fp_per_scan": 32.98,
+  "total_candidates": 1681,
+  "total_fp": 1649,
+  "total_ignored": 0,
+  "fold": 3,
+  "split": "val"
+}

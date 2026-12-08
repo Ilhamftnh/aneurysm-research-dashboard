@@ -1,0 +1,198 @@
+.shell {
+  --shell-rail: 204px;
+  --shell-rule: #d7e0e5;
+  --shell-ink: #182c36;
+  --shell-muted: #455d68;
+  --shell-accent: #15536b;
+  --shell-gutter: clamp(18px, 3vw, 44px);
+  min-height: 100%;
+  background: #f4f7f8;
+}
+
+.rail {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 35;
+  width: var(--shell-rail);
+  background: #fff;
+  border-inline-end: 1px solid var(--shell-rule);
+  overflow: auto;
+}
+
+.rail-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 74px;
+  margin: 0 16px;
+  color: var(--shell-ink);
+  text-decoration: none;
+}
+
+.rail-mark {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--shell-accent);
+  color: #fff;
+}
+
+.rail-id-text {
+  display: grid;
+  gap: 2px;
+  line-height: 1.25;
+}
+
+.rail-id-text strong { font-size: .875rem; }
+.rail-id-text small { color: var(--shell-muted); font-size: .75rem; }
+
+.rail-nav {
+  display: grid;
+  gap: 4px;
+  padding: 14px 12px;
+  border-top: 1px solid var(--shell-rule);
+}
+
+.rail-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 43px;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--shell-muted);
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: 570;
+}
+
+.rail-link svg { flex-shrink: 0; }
+.rail-link:hover { background: #f2f6f8; color: var(--shell-ink); }
+.rail-link[aria-current] {
+  background: #e7f1f5;
+  border-color: #c8dde5;
+  color: #10465a;
+  font-weight: 680;
+}
+
+.main { margin-left: var(--shell-rail); min-width: 0; }
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px 18px;
+  min-height: 60px;
+  padding: 8px var(--shell-gutter);
+  border-bottom: 1px solid var(--shell-rule);
+  background: #fff;
+  color: var(--shell-ink);
+}
+
+.toolbar-title {
+  margin-right: auto;
+  font-size: .99rem;
+  font-weight: 660;
+}
+
+.research-status {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid #cddce3;
+  border-radius: 5px;
+  background: #edf4f7;
+  color: #234651;
+  font-size: .77rem;
+  font-weight: 650;
+}
+
+.toolbar-dataset,
+.evidence-dataset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--shell-muted);
+  font-size: .82rem;
+  font-weight: 620;
+}
+
+.toolbar-dataset select,
+.evidence-dataset select {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 4px 7px;
+  border: 1px solid #a6bac3;
+  border-radius: 5px;
+  background: #fff;
+  color: var(--shell-ink);
+  font: inherit;
+  font-weight: 520;
+}
+
+.content {
+  max-width: 1500px;
+  margin-inline: auto;
+  padding: clamp(24px, 3vw, 40px) var(--shell-gutter) 64px;
+  scroll-margin-top: 62px;
+}
+
+.shell-skip { position: fixed; }
+.research-footer {
+  margin-top: 34px;
+  padding-top: 13px;
+  border-top: 1px solid var(--shell-rule);
+  color: var(--shell-muted);
+  font-size: .79rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 850px) {
+  .rail {
+    position: sticky;
+    inset: 0 0 auto;
+    width: auto;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--shell-rule);
+    overflow: visible;
+  }
+
+  .rail-id { display: none; }
+  .rail-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    padding: 5px var(--shell-gutter);
+    border-top: 0;
+  }
+  .rail-link { justify-content: center; }
+  .main { margin-left: 0; }
+  .toolbar { top: 54px; }
+  .content { scroll-margin-top: 116px; }
+}
+
+@media (max-width: 540px) {
+  .rail-link { gap: 5px; padding-inline: 4px; font-size: .8rem; }
+  .rail-link svg { width: 15px; height: 15px; }
+  .toolbar { flex-wrap: wrap; min-height: 50px; gap: 6px 10px; }
+  .toolbar-title { font-size: .87rem; }
+  .research-status { font-size: .72rem; }
+  .toolbar-dataset { flex: 0 0 100%; }
+  .toolbar-dataset select { flex: 1 1 auto; min-height: 32px; }
+  .content { scroll-margin-top: 150px; }
+}
+
+@media (max-width: 440px) {
+  .rail-nav { padding-inline: 8px; }
+  .rail-link { font-size: .77rem; white-space: nowrap; }
+  .rail-link svg { display: none; }
+}

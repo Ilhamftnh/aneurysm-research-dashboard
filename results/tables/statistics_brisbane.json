@@ -1,0 +1,136 @@
+{
+  "split": "brisbane",
+  "n_scans": 50,
+  "n_lesions": 83,
+  "bootstrap": {
+    "Baseline": {
+      "fp_per_scan": 20.46,
+      "fp_per_scan_ci95": [
+        18.92,
+        22.06
+      ],
+      "sensitivity_pct": 63.86,
+      "sensitivity_ci95": [
+        50.505,
+        79.167
+      ]
+    },
+    "Volume threshold": {
+      "fp_per_scan": 18.12,
+      "fp_per_scan_ci95": [
+        16.68,
+        19.66
+      ],
+      "sensitivity_pct": 63.86,
+      "sensitivity_ci95": [
+        50.505,
+        79.167
+      ]
+    },
+    "Hybrid-SVM": {
+      "fp_per_scan": 4.98,
+      "fp_per_scan_ci95": [
+        4.36,
+        5.58
+      ],
+      "sensitivity_pct": 50.6,
+      "sensitivity_ci95": [
+        36.841,
+        66.667
+      ]
+    },
+    "Hybrid-RF": {
+      "fp_per_scan": 5.88,
+      "fp_per_scan_ci95": [
+        5.24,
+        6.54
+      ],
+      "sensitivity_pct": 55.42,
+      "sensitivity_ci95": [
+        42.708,
+        70.667
+      ]
+    }
+  },
+  "wilcoxon": {
+    "Baseline vs Volume threshold": {
+      "n": 50,
+      "median_diff": 2.0,
+      "statistic": 0.0,
+      "p": 2.683837574095288e-09,
+      "rank_biserial": 1.0
+    },
+    "Baseline vs Hybrid-SVM": {
+      "n": 50,
+      "median_diff": 15.0,
+      "statistic": 0.0,
+      "p": 7.317755917006944e-10,
+      "rank_biserial": 1.0
+    },
+    "Baseline vs Hybrid-RF": {
+      "n": 50,
+      "median_diff": 13.0,
+      "statistic": 0.0,
+      "p": 7.137178938432486e-10,
+      "rank_biserial": 1.0
+    },
+    "Volume threshold vs Hybrid-SVM": {
+      "n": 50,
+      "median_diff": 12.5,
+      "statistic": 0.0,
+      "p": 7.231886985082028e-10,
+      "rank_biserial": 1.0
+    },
+    "Volume threshold vs Hybrid-RF": {
+      "n": 50,
+      "median_diff": 11.5,
+      "statistic": 0.0,
+      "p": 7.278010941716569e-10,
+      "rank_biserial": 1.0
+    },
+    "Hybrid-SVM vs Hybrid-RF": {
+      "n": 50,
+      "median_diff": -1.0,
+      "statistic": 223.0,
+      "p": 0.0012721916367742902,
+      "rank_biserial": -0.455
+    }
+  },
+  "mcnemar": {
+    "Baseline vs Volume threshold": {
+      "discordant": 0,
+      "p": 1.0,
+      "note": "no discordant lesions"
+    },
+    "Baseline vs Hybrid-SVM": {
+      "only_first": 11,
+      "only_second": 0,
+      "discordant": 11,
+      "p": 0.0009765625
+    },
+    "Baseline vs Hybrid-RF": {
+      "only_first": 7,
+      "only_second": 0,
+      "discordant": 7,
+      "p": 0.015625
+    },
+    "Volume threshold vs Hybrid-SVM": {
+      "only_first": 11,
+      "only_second": 0,
+      "discordant": 11,
+      "p": 0.0009765625
+    },
+    "Volume threshold vs Hybrid-RF": {
+      "only_first": 7,
+      "only_second": 0,
+      "discordant": 7,
+      "p": 0.015625
+    },
+    "Hybrid-SVM vs Hybrid-RF": {
+      "only_first": 1,
+      "only_second": 5,
+      "discordant": 6,
+      "p": 0.21875
+    }
+  }
+}

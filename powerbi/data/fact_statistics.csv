@@ -1,0 +1,41 @@
+Cohort,Test,Comparison,Metric,Value,CI_low,CI_high,p_value
+Internal test,Bootstrap 95% CI,Baseline,FP per scan,31.559,29.847,33.237,
+Internal test,Bootstrap 95% CI,Baseline,Sensitivity (%),97.56,92.308,100.0,
+Internal test,Bootstrap 95% CI,Volume threshold,FP per scan,27.644,26.017,29.271,
+Internal test,Bootstrap 95% CI,Volume threshold,Sensitivity (%),97.56,92.308,100.0,
+Internal test,Bootstrap 95% CI,Hybrid-SVM,FP per scan,7.525,6.864,8.17,
+Internal test,Bootstrap 95% CI,Hybrid-SVM,Sensitivity (%),90.24,80.488,97.727,
+Internal test,Bootstrap 95% CI,Hybrid-RF,FP per scan,8.407,7.712,9.085,
+Internal test,Bootstrap 95% CI,Hybrid-RF,Sensitivity (%),92.68,84.211,100.0,
+Internal test,Wilcoxon signed-rank,Baseline vs Volume threshold,FP per scan,4.0,,,4.335081859367376e-11
+Internal test,Wilcoxon signed-rank,Baseline vs Hybrid-SVM,FP per scan,24.0,,,2.3473885314469687e-11
+Internal test,Wilcoxon signed-rank,Baseline vs Hybrid-RF,FP per scan,22.0,,,2.3386270050550282e-11
+Internal test,Wilcoxon signed-rank,Volume threshold vs Hybrid-SVM,FP per scan,19.0,,,2.331791001067355e-11
+Internal test,Wilcoxon signed-rank,Volume threshold vs Hybrid-RF,FP per scan,18.0,,,2.3447188120125174e-11
+Internal test,Wilcoxon signed-rank,Hybrid-SVM vs Hybrid-RF,FP per scan,-1.0,,,0.0016089305022771473
+Internal test,Exact McNemar,Baseline vs Volume threshold,Lesion detection,,,,1.0
+Internal test,Exact McNemar,Baseline vs Hybrid-SVM,Lesion detection,,,,0.25
+Internal test,Exact McNemar,Baseline vs Hybrid-RF,Lesion detection,,,,0.5
+Internal test,Exact McNemar,Volume threshold vs Hybrid-SVM,Lesion detection,,,,0.25
+Internal test,Exact McNemar,Volume threshold vs Hybrid-RF,Lesion detection,,,,0.5
+Internal test,Exact McNemar,Hybrid-SVM vs Hybrid-RF,Lesion detection,,,,1.0
+External,Bootstrap 95% CI,Baseline,FP per scan,20.46,18.92,22.06,
+External,Bootstrap 95% CI,Baseline,Sensitivity (%),63.86,50.505,79.167,
+External,Bootstrap 95% CI,Volume threshold,FP per scan,18.12,16.68,19.66,
+External,Bootstrap 95% CI,Volume threshold,Sensitivity (%),63.86,50.505,79.167,
+External,Bootstrap 95% CI,Hybrid-SVM,FP per scan,4.98,4.36,5.58,
+External,Bootstrap 95% CI,Hybrid-SVM,Sensitivity (%),50.6,36.841,66.667,
+External,Bootstrap 95% CI,Hybrid-RF,FP per scan,5.88,5.24,6.54,
+External,Bootstrap 95% CI,Hybrid-RF,Sensitivity (%),55.42,42.708,70.667,
+External,Wilcoxon signed-rank,Baseline vs Volume threshold,FP per scan,2.0,,,2.683837574095288e-09
+External,Wilcoxon signed-rank,Baseline vs Hybrid-SVM,FP per scan,15.0,,,7.317755917006944e-10
+External,Wilcoxon signed-rank,Baseline vs Hybrid-RF,FP per scan,13.0,,,7.137178938432486e-10
+External,Wilcoxon signed-rank,Volume threshold vs Hybrid-SVM,FP per scan,12.5,,,7.231886985082028e-10
+External,Wilcoxon signed-rank,Volume threshold vs Hybrid-RF,FP per scan,11.5,,,7.278010941716569e-10
+External,Wilcoxon signed-rank,Hybrid-SVM vs Hybrid-RF,FP per scan,-1.0,,,0.0012721916367742902
+External,Exact McNemar,Baseline vs Volume threshold,Lesion detection,,,,1.0
+External,Exact McNemar,Baseline vs Hybrid-SVM,Lesion detection,,,,0.0009765625
+External,Exact McNemar,Baseline vs Hybrid-RF,Lesion detection,,,,0.015625
+External,Exact McNemar,Volume threshold vs Hybrid-SVM,Lesion detection,,,,0.0009765625
+External,Exact McNemar,Volume threshold vs Hybrid-RF,Lesion detection,,,,0.015625
+External,Exact McNemar,Hybrid-SVM vs Hybrid-RF,Lesion detection,,,,0.21875

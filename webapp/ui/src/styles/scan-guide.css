@@ -1,0 +1,200 @@
+.scan-guide {
+  --guide-border: #d1dde5;
+  --guide-paper: #fff;
+  --guide-tint: #FBF3F0;
+  display: grid;
+  gap: 28px;
+  max-width: 1120px;
+}
+
+.scan-guide h1, .scan-guide h2 {
+  color: var(--text);
+  font-family: var(--sans);
+  font-weight: 680;
+  letter-spacing: -.035em;
+}
+
+.scan-guide p { color: var(--text-2); }
+.guide-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+}
+.guide-intro h1 { font-size: clamp(1.8rem, 3.05vw, 2.8rem); }
+.guide-intro p { margin-top: 7px; }
+.guide-intro .btn { min-height: 42px; }
+
+.guide-aneurysm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, .42fr);
+  gap: 19px 32px;
+  align-items: center;
+  padding: clamp(17px, 2.2vw, 28px);
+  border: 1px solid var(--guide-border);
+  border-radius: var(--r);
+  background: var(--guide-paper);
+}
+.guide-aneurysm p { margin: 7px 0 11px; max-width: 68ch; }
+.guide-aneurysm a { font-weight: 630; font-size: .88rem; }
+.guide-artery-example { display: grid; gap: 3px; margin: 0; }
+.guide-artery-diagram {
+  position: relative;
+  display: block;
+  height: 74px;
+  border-radius: var(--r-sm);
+  background: #faf3f1;
+}
+.guide-artery-tube, .guide-artery-bulge {
+  position: absolute;
+  display: block;
+  background: #a74343;
+  border: 1px solid #863232;
+}
+.guide-artery-tube { inset: auto 13% 15px; height: 20px; border-radius: var(--r-lg); }
+.guide-artery-bulge {
+  bottom: 32px;
+  left: 52%;
+  width: 30px;
+  height: 26px;
+  transform: translateX(-50%);
+  border-radius: 48% 48% 30% 30%;
+  border-bottom: 0;
+}
+.guide-artery-example figcaption { color: var(--text-3); font-size: .76rem; text-align: center; }
+
+.guide-planes { min-width: 0; }
+.guide-planes > header p { margin: 5px 0 12px; }
+.guide-plane-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 13px;
+  padding: 0;
+  border: 0;
+}
+.guide-plane-options legend { padding: 0; margin: 0 0 7px; color: var(--text-2); font-size: .82rem; }
+.guide-plane-option { position: relative; display: flex; cursor: pointer; min-width: 0; }
+.guide-plane-option input { position: absolute; inset: 8px auto auto 8px; opacity: 0; }
+.guide-plane-option > span {
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 12px;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--r-sm);
+  background: var(--guide-paper);
+  line-height: 1.3;
+}
+.guide-plane-option small { color: var(--text-2); }
+.guide-plane-option input:checked + span {
+  color: var(--accent-text);
+  background: var(--guide-tint);
+  border-color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.guide-plane-option:hover > span { border-color: var(--accent); }
+.guide-plane-option input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+.guide-plane-option > span { transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease); }
+
+.guide-example {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(240px, .78fr);
+  background: var(--guide-paper);
+  border: 1px solid var(--guide-border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.guide-example-placeholder {
+  display: grid;
+  place-items: center;
+  min-height: 230px;
+  color: #e2edf3;
+  background: #111c24;
+}
+.guide-example-context {
+  padding: clamp(15px, 2.2vw, 28px);
+  border-left: 1px solid var(--guide-border);
+}
+.guide-plane-description { padding-bottom: 14px; border-bottom: 1px solid var(--guide-border); margin-bottom: 14px; }
+.guide-plane-description strong { display: block; color: var(--text); margin-bottom: 3px; }
+.guide-direction-list { margin: 8px 0 11px; }
+.guide-direction-list > div { display: grid; grid-template-columns: 50px 1fr; gap: 7px; margin: 4px 0; }
+.guide-direction-list dt { font-family: var(--mono); font-weight: 650; }
+.guide-direction-list dd { margin: 0; color: var(--text-2); }
+.guide-example-context p:last-child { font-size: .85rem; max-width: 44ch; }
+
+.guide-scan { margin: 0; min-width: 0; background: #0e1820; color: #f0f5f7; }
+.guide-scan figcaption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  background: #172730;
+}
+.guide-scan figcaption span { color: #D8C7C2; font-size: .78rem; }
+.guide-scan-stage { min-height: 300px; padding: 6px 10px; display: grid; place-items: center; }
+.guide-scan-slice { position: relative; max-width: 100%; background: #080d11; }
+.guide-scan-slice img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.guide-scan-slice img[hidden] { display: none; }
+.guide-image-status { position: absolute; inset: 0; display: grid; place-items: center; font-size: .84rem; }
+.guide-orientation {
+  position: absolute;
+  color: #fff;
+  background: #0e1b24;
+  border: 1px solid #78919f;
+  border-radius: 4px;
+  padding: 0 4px;
+  font: 700 .78rem/1.4 var(--mono);
+  text-decoration: none;
+}
+.guide-orientation-left { left: 4px; top: 50%; transform: translateY(-50%); }
+.guide-orientation-right { right: 4px; top: 50%; transform: translateY(-50%); }
+.guide-orientation-top { top: 4px; left: 50%; transform: translateX(-50%); }
+.guide-orientation-bottom { bottom: 4px; left: 50%; transform: translateX(-50%); }
+.guide-slice-control { padding: 0 14px 12px; }
+.guide-slice-control label { display: flex; justify-content: space-between; font-size: .85rem; }
+.guide-slice-control label span { font-family: var(--mono); }
+.guide-slice-control input { display: block; width: 100%; margin: 4px 0 6px; accent-color: #D49A8C; }
+.guide-slice-control input:focus-visible { outline-color: #D49A8C; }
+.guide-slice-control p { color: #D8C7C2; font-size: .78rem; }
+
+.guide-interpretation dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+  margin: 11px 0 0;
+}
+.guide-interpretation dl > div {
+  padding: 13px 15px;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--r-sm);
+  background: var(--guide-paper);
+}
+.guide-interpretation dt { font-weight: 680; }
+.guide-interpretation dd { margin: 3px 0 0; color: var(--text-2); font-size: .88rem; }
+.guide-references {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: -10px;
+  color: var(--text-2);
+  font-size: .82rem;
+}
+
+@media (max-width: 760px) {
+  .guide-example { grid-template-columns: minmax(0, 1fr); }
+  .guide-example-context { border-left: 0; }
+}
+
+@media (max-width: 570px) {
+  .scan-guide { gap: 23px; }
+  .guide-aneurysm, .guide-interpretation dl { grid-template-columns: minmax(0, 1fr); }
+  .guide-artery-example { max-width: 255px; }
+  .guide-plane-options { gap: 5px; }
+  .guide-plane-option > span { padding: 8px; }
+  .guide-scan-stage { min-height: 230px; }
+}

@@ -1,0 +1,5 @@
+System,Sensitivity (%),FP rejected (%),Precision (%),F1,FP/scan,Scan specificity (%),Time saved (s/scan)
+Baseline (3D U-Net),63.33,0.16,0.99,0.0194,39.71,0.0,0.0
+"Volume threshold (Ma 2020, 11 vox)",60.0,16.76,1.12,0.022,33.1,0.0,39.8
+Hybrid-SVM,60.0,51.91,1.92,0.0373,19.12,0.0,123.6
+Hybrid-RF,60.0,28.97,1.31,0.0256,28.25,0.0,68.9

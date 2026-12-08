@@ -1,0 +1,9 @@
+System,Setting,SystemSetting,IsReference
+Baseline,Reference,Baseline - Reference,1
+Volume threshold,Reference,Volume threshold - Reference,1
+Hybrid-SVM,Conservative,Hybrid-SVM - Conservative,0
+Hybrid-SVM,Primary,Hybrid-SVM - Primary,0
+Hybrid-SVM,Aggressive,Hybrid-SVM - Aggressive,0
+Hybrid-RF,Conservative,Hybrid-RF - Conservative,0
+Hybrid-RF,Primary,Hybrid-RF - Primary,0
+Hybrid-RF,Aggressive,Hybrid-RF - Aggressive,0

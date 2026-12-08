@@ -1,0 +1,15 @@
+{
+  "system": "Baseline (3D U-Net)",
+  "n_scans": 50,
+  "n_lesions": 83,
+  "sensitivity_pct": 63.86,
+  "specificity_pct": NaN,
+  "precision_pct": 4.93,
+  "f1": 0.0915,
+  "fp_per_scan": 20.46,
+  "total_candidates": 1078,
+  "total_fp": 1023,
+  "total_ignored": 0,
+  "fold": 0,
+  "split": "brisbane"
+}

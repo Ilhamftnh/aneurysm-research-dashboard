@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aneurysm FP-Reduction Research Console</title>
+<link rel="stylesheet" href="/static/css/app.css?v=__ASSET_V__">
+<link rel="stylesheet" href="/static/css/premium.css?v=__ASSET_V__">
+
+<!-- three.js is vendored under /static/vendor rather than loaded from a CDN.
+     Two reasons: the application has to run on a machine with no outbound
+     network during a viva, and a dashboard that reports research figures
+     should not silently change version between the day it was tested and the
+     day it is examined. OrbitControls imports the bare specifier "three", so
+     the map below is what lets an unbundled ES module resolve it. -->
+<script type="importmap">
+{"imports":{
+  "three": "/static/vendor/three/three.module.js",
+  "three/addons/controls/OrbitControls.js": "/static/vendor/three/OrbitControls.js"
+}}
+</script>
+</head>
+<body>
+
+<!-- Skip link. The sidebar carries twelve items, and a keyboard user should
+     not have to tab through all of them on every page change. -->
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="shell">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">FP</div>
+      <div>
+        <div class="brand-name">FP-Reduction Console</div>
+        <div class="brand-sub">TOF-MRA · Research prototype</div>
+      </div>
+    </div>
+
+    <nav id="nav" aria-label="Sections"></nav>
+
+    <div class="side-foot">
+      <div class="ctl">
+        <label for="dataset">Dataset</label>
+        <select id="dataset" aria-label="Dataset"></select>
+      </div>
+      <p class="tiny" id="model-status">Checking model artefacts…</p>
+      <p class="tiny warn-text">Research and educational use only. Not for
+        clinical diagnosis.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main" tabindex="-1">
+    <header class="topbar">
+      <div>
+        <h1 id="page-title">Loading…</h1>
+        <p class="sub" id="page-sub"></p>
+      </div>
+      <div class="topbar-right">
+        <span class="pill" id="pill-modality">TOF-MRA</span>
+        <span class="pill pill-amber" id="pill-status">Research prototype</span>
+      </div>
+    </header>
+
+    <div id="view" class="view" aria-live="polite"></div>
+
+    <footer class="foot">
+      <p id="disclaimer">Research prototype.</p>
+    </footer>
+  </main>
+
+</div>
+
+<!-- Diagnostics first, so a failure in any script below is reported on the
+     page rather than leaving the heading stuck on "Loading…" with the reason
+     visible only in a console the reader may never open. -->
+<script>
+(function () {
+  function fail(title, detail) {
+    // Latch the FIRST failure. A script that fails to parse reports its real
+    // SyntaxError during loading, and the readiness check that runs later
+    // only knows that a global is missing. Without this latch the later,
+    // vaguer message overwrites the one that names the actual fault, which is
+    // how a parse error ends up looking like a mystery.
+    if (window.__bootFailed) return;
+    window.__bootFailed = true;
+    var v = document.getElementById('view');
+    if (!v) return;
+    v.innerHTML =
+      '<div class="unavail"><b>' + title + '</b><br><br>' +
+      detail + '</div>';
+    var t = document.getElementById('page-title');
+    if (t) t.textContent = 'Startup failed';
+  }
+  window.__bootFail = fail;
+
+  // Capture phase. An `error` event fired on a <script> element does not
+  // bubble, so a bubble-phase listener on window never sees a script that
+  // failed to load. Capture sees both that and uncaught parse errors.
+  window.addEventListener('error', function (e) {
+    // A script that 404s or throws while parsing never defines its global,
+    // so without this the page simply sits on its initial markup.
+    var src = (e.filename || '').split('/').pop() || 'a script';
+    fail('The interface failed to start.',
+      'Error in <code>' + src + '</code>' +
+      (e.lineno ? ' at line ' + e.lineno : '') + ':<br><code>' +
+      String(e.message || 'unknown error').replace(/</g, '&lt;') +
+      '</code><br><br>If this names a file that could not be loaded, the ' +
+      'server is running but is not serving <code>/static/</code>. Check the ' +
+      'Network tab of the browser developer tools for a 404, and confirm ' +
+      'uvicorn was started from the repository root.');
+  }, true);
+})();
+</script>
+
+<script src="/static/js/charts.js?v=__ASSET_V__"></script>
+<script src="/static/js/core.js?v=__ASSET_V__"></script>
+<script src="/static/js/pages.js?v=__ASSET_V__"></script>
+<script src="/static/js/pages_edu.js?v=__ASSET_V__"></script>
+<script src="/static/js/pages_studio.js?v=__ASSET_V__"></script>
+<script src="/static/js/pages_evidence.js?v=__ASSET_V__"></script>
+
+<!-- The 3D scenes. A module script is deferred, so this has executed and
+     window.Scenes exists before DOMContentLoaded fires and App.start() runs.
+     If it fails to load, the pages that use it fall back to an explanation
+     and the rest of the application is unaffected. -->
+<script type="module" src="/static/js/3d/bootstrap.js?v=__ASSET_V__"></script>
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+  // Each script defines one global with `const`, which creates a binding in
+  // the global LEXICAL environment and NOT a property on `window`. So
+  // `window.App` is undefined even when `App` is perfectly defined, and
+  // testing for it reports a failure that is not happening. `typeof` on the
+  // bare identifier is the test that actually works: it returns "undefined"
+  // for an undeclared name instead of throwing, and sees the const binding
+  // when there is one.
+  var missing = [];
+  if (typeof Charts === 'undefined') missing.push('charts.js');
+  if (typeof App === 'undefined') missing.push('core.js');
+  if (typeof Pages === 'undefined') missing.push('pages.js');
+  // The page bundles all extend the same Pages object, so a parse failure in
+  // one of them leaves Pages defined but a route missing. Check for the
+  // renderers themselves rather than for a global.
+  if (typeof Pages !== 'undefined') {
+    if (!Pages.landing) missing.push('pages_edu.js');
+    if (!Pages.scan) missing.push('pages_studio.js');
+    if (!Pages.examiner) missing.push('pages_evidence.js');
+  }
+
+  if (missing.length) {
+    // Ask the server what it actually returned for each script, so the
+    // message distinguishes "never arrived" from "arrived and failed to
+    // parse" instead of leaving both to be guessed at.
+    var urls = missing.map(function (f) { return '/static/js/' + f; });
+    Promise.all(urls.map(function (u) {
+      return fetch(u).then(function (r) {
+        return u + ' → HTTP ' + r.status +
+          (r.ok ? ' (served, so it failed while parsing: the Console names '
+                + 'the error)' : ' (not served)');
+      }).catch(function (e) { return u + ' → request failed: ' + e.message; });
+    })).then(function (lines) {
+      window.__bootFail('The interface failed to start.',
+        'These scripts did not define their global: <code>' +
+        missing.join('</code>, <code>') + '</code>.<br><br><code>' +
+        lines.join('</code><br><code>') + '</code>');
+    });
+    return;
+  }
+  function report(err) {
+    window.__bootFail('The interface failed to start.',
+      '<code>' + String(err && err.message || err).replace(/</g, '&lt;') +
+      '</code><br><br>The full stack is in the browser console.');
+  }
+  try {
+    // start() is async, so a rejection would otherwise be swallowed and the
+    // page would sit on its initial markup with nothing to show for it.
+    var p = App.start();
+    if (p && typeof p.catch === 'function') p.catch(report);
+  } catch (err) {
+    report(err);
+  }
+});
+</script>
+</body>
+</html>

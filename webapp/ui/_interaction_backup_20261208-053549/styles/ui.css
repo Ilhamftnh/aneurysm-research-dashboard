@@ -1,0 +1,333 @@
+/* Styles for the shared primitives. */
+
+/* ------------------------------------------------------------ status */
+
+.loading { display: flex; align-items: center; gap: 10px;
+  color: var(--text-3); font-size: 0.88rem; padding: 26px 0; }
+.spin { width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--divider-firm); border-top-color: var(--accent);
+  animation: spin 760ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.unavail, .not-eval {
+  display: flex; gap: 11px; align-items: flex-start;
+  padding: 14px 16px; border-radius: var(--r);
+  font-size: 0.875rem; line-height: 1.55;
+}
+.unavail { background: var(--tint-warn); color: var(--text-2);
+  box-shadow: inset 0 0 0 1px rgba(138,82,0,.16); }
+.unavail svg { color: var(--warn); flex: 0 0 auto; margin-top: 2px; }
+.unavail strong { color: var(--text); }
+
+.not-eval { background: var(--surface-sunk); color: var(--text-2);
+  box-shadow: inset 0 0 0 1px var(--divider); align-items: center; }
+.not-eval .tag { flex: 0 0 auto; font-family: var(--mono); font-size: 0.62rem;
+  text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3);
+  padding: 3px 7px; border-radius: 4px; background: var(--bg-deep); }
+
+.note { padding: 13px 16px; border-radius: var(--r); font-size: 0.875rem;
+  line-height: 1.6; color: var(--text-2); max-width: var(--measure); }
+.note strong { color: var(--text); }
+.note.info { background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent); }
+.note.warn { background: var(--tint-warn);
+  box-shadow: inset 2px 0 0 var(--warn); }
+.note.bad  { background: var(--tint-bad);
+  box-shadow: inset 2px 0 0 var(--bad); }
+
+/* -------------------------------------------------------- disclosure */
+
+.disclosure { border-top: 1px solid var(--divider); }
+.disclosure + .disclosure { border-top: 1px solid var(--divider); }
+.disclosure > summary {
+  display: flex; align-items: center; gap: 9px;
+  padding: 13px 2px; cursor: pointer; list-style: none;
+  font-size: 0.88rem; color: var(--text-2);
+  transition: color var(--t-fast) var(--ease);
+}
+.disclosure > summary::-webkit-details-marker { display: none; }
+.disclosure > summary:hover { color: var(--text); }
+.disclosure > summary svg { color: var(--text-3); flex: 0 0 auto;
+  transition: transform var(--t-base) var(--ease); }
+.disclosure[open] > summary svg { transform: rotate(90deg); }
+.disclosure > summary .count { margin-left: auto; font-family: var(--mono);
+  font-size: 0.72rem; color: var(--text-3); }
+.disclosure-body { padding: 2px 0 20px; }
+
+/* ----------------------------------------------------------- explain */
+
+.explain { position: relative; display: inline-flex; align-items: center;
+  gap: 3px; white-space: nowrap; }
+.explain-btn {
+  display: inline-grid; place-items: center;
+  width: 17px; height: 17px; padding: 0;
+  background: transparent; border: 0; border-radius: 50%;
+  color: var(--text-3); cursor: pointer;
+  transition: color var(--t-fast) var(--ease),
+              background var(--t-fast) var(--ease);
+}
+.explain-btn:hover { color: var(--accent); background: var(--accent-soft); }
+
+.explain-pop {
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 70;
+  width: 320px; max-width: 80vw; padding: 14px 16px;
+  border-radius: var(--r); white-space: normal;
+  font-size: 0.8rem; line-height: 1.55; color: var(--text-2);
+  display: block;
+  animation: pop-in var(--t-base) var(--ease);
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(.985); }
+  to   { opacity: 1; transform: none; }
+}
+.explain-pop strong { display: block; color: var(--text); font-size: 0.86rem;
+  margin-bottom: 3px; }
+.explain-pop em { display: block; font-style: normal; color: var(--text);
+  margin-bottom: 9px; }
+.explain-pop dl { margin: 0; display: grid;
+  grid-template-columns: auto 1fr; gap: 3px 10px; }
+.explain-pop dt { font-family: var(--mono); font-size: 0.64rem;
+  text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3);
+  padding-top: 2px; }
+.explain-pop dd { margin: 0; }
+
+/* ------------------------------------------------------------ drawer */
+
+.drawer-scrim {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(24,30,32,.26);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--t-base) var(--ease);
+}
+.drawer-scrim.on { opacity: 1; pointer-events: auto; }
+
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 90;
+  width: min(560px, 94vw);
+  border-width: 0 0 0 1px; border-radius: 0;
+  background: var(--glass-strong);
+  display: flex; flex-direction: column;
+  transform: translateX(102%);
+  transition: transform var(--t-slow) var(--ease);
+}
+.drawer.on { transform: none; }
+.drawer > header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--divider);
+}
+.drawer > header button {
+  width: 30px; height: 30px; display: grid; place-items: center;
+  background: transparent; border: 0; border-radius: var(--r-sm);
+  color: var(--text-3); cursor: pointer;
+}
+.drawer > header button:hover { background: rgba(80,90,90,.08);
+  color: var(--text); }
+.drawer-body { flex: 1 1 auto; overflow-y: auto; padding: 20px; }
+
+/* --------------------------------------------------------- segmented */
+
+/* An inline GRID, not a flex row.
+ *
+ * The sliding thumb is one element positioned by `translateX(i * 100%)` of
+ * its own width, which only lands correctly if every segment is the same
+ * width. In an auto-width flex container `flex: 1 1 0` does NOT equalise
+ * them: the container is sized from its items' max-content contributions
+ * first, so "Headline" ends up wider than "Scan" and the thumb drifts off
+ * its label. Equal grid columns give the guarantee the thumb maths assumes. */
+.seg {
+  position: relative; display: inline-grid;
+  grid-auto-flow: column; grid-auto-columns: 1fr;
+  padding: 3px;
+  background: rgba(80,90,90,.07); border-radius: var(--r-sm);
+  box-shadow: inset 0 0 0 1px var(--divider);
+}
+.seg-thumb {
+  position: absolute; top: 3px; bottom: 3px; left: 3px;
+  background: var(--surface); border-radius: var(--r-sm);
+  box-shadow: var(--shadow-1), inset 0 0 0 1px rgba(255,255,255,.8);
+  transition: transform var(--t-base) var(--spring);
+}
+.seg button {
+  position: relative; z-index: 1; min-width: 0;
+  padding: 6px 14px; background: transparent; border: 0;
+  border-radius: var(--r-sm); cursor: pointer; white-space: nowrap;
+  font-size: 0.835rem; color: var(--text-3);
+  transition: color var(--t-fast) var(--ease);
+}
+.seg button:hover { color: var(--text-2); }
+.seg button.on { color: var(--text); font-weight: 560; }
+.seg-sm button { padding: 4px 10px; font-size: 0.775rem; }
+
+/* ------------------------------------------------------------ toggle */
+
+.toggle { display: inline-flex; align-items: center; gap: 9px;
+  cursor: pointer; font-size: 0.85rem; color: var(--text-2); }
+.toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+.toggle .track {
+  width: 36px; height: 21px; border-radius: var(--r); flex: 0 0 auto;
+  background: rgba(80,90,90,.22); position: relative;
+  transition: background var(--t-base) var(--ease);
+}
+.toggle .knob {
+  position: absolute; top: 2px; left: 2px; width: 17px; height: 17px;
+  border-radius: 50%; background: #fff; box-shadow: var(--shadow-1);
+  transition: transform var(--t-base) var(--spring);
+}
+.toggle input:checked + .track { background: var(--accent); }
+.toggle input:checked + .track .knob { transform: translateX(15px); }
+.toggle input:focus-visible + .track { outline: 2px solid var(--accent);
+  outline-offset: 2px; }
+
+/* ------------------------------------------------------------ slider */
+
+.slider { display: block; max-width: 420px; }
+.slider label { display: flex; justify-content: space-between; gap: 12px;
+  font-size: 0.8rem; color: var(--text-3); margin-bottom: 7px; }
+.slider label b { color: var(--text); }
+.slider input[type=range] {
+  width: 100%; height: 22px; appearance: none; background: transparent;
+  cursor: pointer;
+}
+.slider input[type=range]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px; background: rgba(80,90,90,.18);
+}
+.slider input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 17px; height: 17px; margin-top: -6.5px;
+  border-radius: 50%; background: #fff; box-shadow: var(--shadow-1),
+  inset 0 0 0 1px var(--divider-firm);
+}
+.slider input[type=range]::-moz-range-track {
+  height: 4px; border-radius: 2px; background: rgba(80,90,90,.18);
+}
+.slider input[type=range]::-moz-range-thumb {
+  width: 17px; height: 17px; border: 1px solid var(--divider-firm);
+  border-radius: 50%; background: #fff;
+}
+
+/* ------------------------------------------------------------ tables */
+
+.tbl { width: 100%; border-collapse: collapse; font-size: 0.845rem; }
+.tbl th, .tbl td { padding: 9px 12px; text-align: left;
+  border-bottom: 1px solid var(--divider); }
+.tbl thead th {
+  font-family: var(--mono); font-size: 0.64rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3);
+  border-bottom: 1px solid var(--divider-firm); white-space: nowrap;
+  position: sticky; top: 0; background: var(--surface); z-index: 2;
+}
+.tbl td.num, .tbl th.num { text-align: right; font-family: var(--mono);
+  font-variant-numeric: tabular-nums; }
+.tbl tbody tr { transition: background var(--t-fast) var(--ease); }
+.tbl tbody tr:hover { background: rgba(80,90,90,.035); }
+.tbl tbody tr:last-child td { border-bottom: 0; }
+.tbl-wrap { overflow: auto; border-radius: var(--r);
+  background: var(--surface); box-shadow: var(--shadow-1); }
+.tbl-wrap.tall { max-height: 560px; }
+
+/* ------------------------------------------------------------ pills */
+
+.pill { display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: var(--r-lg); font-size: 0.72rem;
+  font-family: var(--mono); letter-spacing: 0.02em; white-space: nowrap; }
+.pill.ok   { background: var(--tint-ok); color: var(--ok); }
+.pill.warn { background: var(--tint-warn); color: var(--warn); }
+.pill.bad  { background: var(--tint-bad); color: var(--bad); }
+.pill.mute { background: var(--bg-deep); color: var(--text-3); }
+
+code, .code { font-family: var(--mono); font-size: 0.86em;
+  background: var(--bg-deep); padding: 1px 5px; border-radius: 4px;
+  color: var(--text-2); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 11px 20px; border-radius: var(--r-pill); border: 0; cursor: pointer;
+  font-size: 0.875rem; font-weight: 580; text-decoration: none;
+  transition: background var(--t-fast) var(--ease),
+              transform var(--t-fast) var(--ease),
+              box-shadow var(--t-fast) var(--ease);
+}
+.btn.primary { background: var(--accent); color: #fff;
+  box-shadow: var(--shadow-1); }
+.btn.primary:hover { background: var(--rg-900); transform: translateY(-1px);
+  box-shadow: var(--shadow-2); }
+.btn.ghost { background: var(--surface); color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--divider-firm), var(--shadow-1); }
+.btn.ghost:hover { background: var(--surface-sunk); transform: translateY(-1px); }
+.btn.sm { padding: 7px 14px; font-size: 0.8rem; }
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover { transform: none; }
+}
+
+/* ------------------------------------------------------------- reveal
+ * Children arrive in sequence: each direct child is delayed a little more
+ * than the one above it, which is what makes a heading and its paragraph
+ * read as one gesture rather than two.
+ */
+.reveal > * { opacity: 0; }
+.reveal.is-in > * {
+  animation: reveal-in 620ms var(--ease) both;
+  animation-delay: calc(var(--reveal-delay, 0ms) + var(--i, 0ms));
+}
+.reveal.is-in > *:nth-child(1) { --i: 0ms; }
+.reveal.is-in > *:nth-child(2) { --i: 90ms; }
+.reveal.is-in > *:nth-child(3) { --i: 180ms; }
+.reveal.is-in > *:nth-child(4) { --i: 270ms; }
+@keyframes reveal-in {
+  from { opacity: 0; filter: blur(9px); transform: translateY(14px); }
+  to   { opacity: 1; filter: blur(0);   transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal > *, .reveal.is-in > * { opacity: 1; animation: none; filter: none;
+    transform: none; }
+}
+
+/* Visible to a screen reader, not on screen. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+
+/* ======================================================= shared shapes
+ * One definition per repeated shape, so a card, a circle, a badge and a
+ * pill are the same object on every page. Pages compose these; they do not
+ * redefine them.
+ */
+
+/* A grouped-content surface: pale, flat, no border. */
+.surface { background: var(--surface-sunk); border-radius: var(--r-lg); padding: 17px 19px; }
+
+/* A card: white, hairline, restrained shadow. */
+.card { background: var(--surface); border: 1px solid var(--divider);
+  border-radius: var(--r-lg); padding: 17px 19px; }
+
+/* A pill: navigation items, status labels, search fields, chips. */
+.pill-shape { display: inline-flex; align-items: center; gap: 8px;
+  border-radius: var(--r-pill); padding: 7px 15px; font-size: .74rem;
+  font-weight: 600; line-height: 1.3; }
+.badge, .chip-soft {
+  display: inline-flex; align-items: center; gap: 7px;
+  border-radius: var(--r-pill); padding: 6px 13px;
+  font-size: .72rem; font-weight: 600; white-space: nowrap;
+  background: var(--surface); border: 1px solid var(--divider); color: var(--text-2);
+}
+.chip-soft { background: var(--rg-50); border-color: var(--rg-200); color: var(--rg-900); }
+
+/* A circular control: icon buttons and avatars, one size. */
+.circle-btn {
+  width: 38px; height: 38px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--surface-sunk);
+  border: 0; color: var(--text-2); cursor: pointer;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.circle-btn:hover { background: var(--rg-50); color: var(--text); }
+.circle-btn.accent { background: var(--accent); color: #fff; }
+.circle-btn.accent:hover { background: var(--rg-900); }
+.circle-btn.sm { width: 30px; height: 30px; }
+
+/* Interaction states, applied once to everything that responds. */
+.btn:active, .circle-btn:active, .nav-pill:active { transform: translateY(0); }
+.btn[aria-disabled='true'], .btn:disabled { opacity: .5; cursor: not-allowed; }

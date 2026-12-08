@@ -1,0 +1,479 @@
+/* Additions for the 3D modules, the hero, and the examiner surfaces.
+ *
+ * This file extends app.css rather than replacing it. The existing token set
+ * is already restrained and already matches the thesis figures (Okabe-Ito for
+ * series colour), so introducing a second palette would have produced two
+ * visual languages in one application. What is added here is the vocabulary
+ * app.css does not have: an imaging canvas, anatomical colour that is
+ * explicitly NOT series colour, and the layout for a viewport beside a
+ * control column.
+ *
+ * Two rules hold throughout.
+ *
+ * Anatomical colour and classification colour never share a hue. The vessel
+ * is arterial red; a retained candidate is green; a rejected true positive is
+ * the one saturated red in the application. If anatomy and decision shared a
+ * colour a reader could not tell "this is a vessel" from "this was kept".
+ *
+ * Nothing is distinguished by colour alone. Every candidate state carries a
+ * shape or a text cue as well as a hue: true positives get a ring in the 3D
+ * view and a glyph in the tables, rejected rows get a strike treatment.
+ */
+
+:root {
+  /* Imaging and anatomy. Deliberately outside the series ramp. */
+  --canvas:        #192225;
+  --canvas-2:      #10171A;
+  --arterial:      #A35D52;
+  --arterial-deep: #7E443C;
+  --retained:      #667D70;
+  --caution:       #BD8B55;
+
+  /* Decision semantics, reusing app.css intent colours so a chart and a
+     marker agree. */
+  --d-tp-keep:     #1E6B3C;
+  --d-tp-drop:     #A32A1E;
+  --d-fp-keep:     #BD8B55;
+  --d-fp-drop:     #6B7479;
+
+  --hero-h: clamp(1.6rem, 2.2vw, 2.25rem);
+}
+
+/* ------------------------------------------------------------------ hero */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+  margin: 0 0 22px;
+}
+@media (max-width: 1080px) { .hero { grid-template-columns: 1fr; } }
+
+.hero-copy { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+.hero-eyebrow {
+  font-family: var(--mono); font-size: .715rem; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--text-mute);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.hero-eyebrow .dot {
+  width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+}
+
+/* The title is the approved research title, set at display size. A reader
+   who takes nothing else from the first screen should take this. */
+/* The approved research title, at a size that leaves room for the figures
+   on the same screen. An examiner who reads only the first screen has to get
+   the title AND the result; a title large enough to need nine lines gets
+   them only the title. */
+.hero h1 {
+  font-size: var(--hero-h); line-height: 1.17; letter-spacing: -.016em;
+  margin: 0; color: var(--text); font-weight: 620; text-wrap: balance;
+  max-width: 24ch;
+}
+.hero .plain {
+  font-size: .925rem; line-height: 1.55; color: var(--text-dim);
+  max-width: 58ch; margin: 0;
+}
+
+/* The one-sentence conclusion. Gain and cost in the same sentence, at the
+   same weight — the layout is what stops the sensitivity loss being buried,
+   so the rule is structural rather than editorial. */
+.hero-verdict {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 12px 15px; border-radius: 0 var(--r) var(--r) 0;
+  font-size: .885rem; line-height: 1.55; color: var(--text);
+}
+.hero-verdict b { font-family: var(--mono); font-weight: 600; }
+.hero-verdict .cost { color: var(--bad); }
+
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+.btn-primary, .btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 17px; border-radius: var(--r); font-size: .9rem;
+  font-weight: 560; text-decoration: none; border: 1px solid transparent;
+  transition: background var(--t-fast) var(--ease),
+              border-color var(--t-fast) var(--ease),
+              transform var(--t-fast) var(--ease);
+}
+.btn-primary { background: var(--navy); color: var(--on-navy); }
+.btn-primary:hover { background: var(--navy-2); transform: translateY(-1px); }
+.btn-ghost {
+  background: var(--panel); color: var(--text); border-color: var(--border-hi);
+}
+.btn-ghost:hover { background: var(--panel-2); transform: translateY(-1px); }
+.btn-primary:focus-visible, .btn-ghost:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+/* The headline comparison strip: four figures, baseline against proposed,
+   with the trade-off column given the same width as the gain columns. */
+.hero-figs {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px; background: var(--border); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden; margin: 0 0 20px;
+}
+@media (max-width: 720px) { .hero-figs { grid-template-columns: repeat(2, 1fr); } }
+.hero-fig { background: var(--panel); padding: 13px 15px; min-width: 0; }
+.hero-fig .k {
+  font-size: .685rem; text-transform: uppercase; letter-spacing: .055em;
+  color: var(--text-mute); font-family: var(--mono); display: block;
+  margin-bottom: 7px;
+}
+.hero-fig .pair {
+  display: flex; align-items: baseline; gap: 7px; font-family: var(--mono);
+  font-variant-numeric: tabular-nums; flex-wrap: wrap;
+}
+.hero-fig .from { font-size: .95rem; color: var(--text-mute);
+  white-space: nowrap; }
+.hero-fig .arrow { color: var(--border-hi); font-size: .8rem; }
+.hero-fig .to { font-size: 1.34rem; font-weight: 600; color: var(--text);
+  white-space: nowrap; }
+.hero-fig.cost .to { color: var(--bad); }
+.hero-fig.gain .to { color: var(--ok); }
+.hero-fig .n {
+  display: block; margin-top: 5px; font-size: .715rem; color: var(--text-mute);
+  line-height: 1.35;
+}
+
+/* ------------------------------------------------------------- viewports */
+
+.viewport {
+  position: relative; background: var(--canvas);
+  border: 1px solid var(--border); border-radius: var(--r);
+  overflow: hidden; min-height: 300px;
+}
+.viewport canvas { display: block; width: 100%; height: 100%; }
+.viewport.tall { height: clamp(360px, 54vh, 620px); }
+.viewport.hero-3d { height: 100%; min-height: 330px; }
+
+.vp-badge {
+  position: absolute; left: 10px; bottom: 10px; z-index: 3;
+  font-family: var(--mono); font-size: .67rem; letter-spacing: .035em;
+  color: #A9B6BB; background: rgba(16,23,26,.78);
+  border: 1px solid rgba(169,182,187,.22);
+  padding: 4px 8px; border-radius: 4px; pointer-events: none;
+  max-width: calc(100% - 20px);
+}
+.vp-badge b { color: #DCE4E6; font-weight: 600; }
+
+.vp-hint {
+  position: absolute; right: 10px; top: 10px; z-index: 3;
+  font-size: .67rem; color: #8E9CA2; font-family: var(--mono);
+  pointer-events: none;
+}
+
+.vp-fallback {
+  display: flex; align-items: center; justify-content: center;
+  height: 100%; padding: 28px; text-align: center; color: #BCC7CB;
+  font-size: .88rem; line-height: 1.55;
+}
+
+/* Anatomical callouts. The boxes are pinned to the gutters and an SVG leader
+   runs from each to the point it names — see the note in 3d/anatomy.js for
+   why they are not floated beside their anchors. Leaders sit under the boxes
+   so a line never crosses text. */
+.an-labels { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+
+.an-leaders {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+}
+.an-leaders path {
+  fill: none; stroke: rgba(196,210,215,.55); stroke-width: 1;
+  stroke-linejoin: round;
+}
+.an-leaders circle { fill: var(--caution); }
+
+.an-label {
+  position: absolute; z-index: 2;
+  background: rgba(16,23,26,.88); border: 1px solid rgba(190,205,210,.26);
+  border-radius: 5px; padding: 6px 9px; width: 196px;
+  color: #E4EBED; font-size: .735rem; line-height: 1.38;
+  backdrop-filter: blur(2px);
+}
+.an-label.left { border-left: 2px solid var(--caution); }
+.an-label.right { border-right: 2px solid var(--caution); }
+.an-label b {
+  display: block; font-size: .765rem; font-weight: 600; color: #FFF;
+  margin-bottom: 2px;
+}
+.an-label span { color: #AEBCC1; display: block; }
+
+/* Below the width where two 196px gutters would leave no anatomy visible,
+   the callouts are hidden and the panel beneath the viewport carries the
+   same information as text. */
+@media (max-width: 620px) {
+  .an-label, .an-leaders { display: none !important; }
+}
+
+/* -------------------------------------------------------------- controls */
+
+.ctl-stack { display: flex; flex-direction: column; gap: 15px; }
+.ctl-block {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 13px 14px;
+}
+/* The inspector lists recorded values beside their labels in a narrow
+   column, and a long coordinate triple pushed the numbers out of view. Fixed
+   layout with a wrapping label column keeps the value visible, which is the
+   part being inspected. */
+.ctl-block table { table-layout: fixed; width: 100%; }
+.ctl-block table td:first-child { width: 54%; word-break: break-word; }
+.ctl-block table td.num { font-family: var(--mono); font-size: .72rem;
+  word-break: break-all; white-space: normal; }
+
+.ctl-block > h4 {
+  margin: 0 0 9px; font-size: .695rem; text-transform: uppercase;
+  letter-spacing: .06em; color: var(--text-mute); font-family: var(--mono);
+  font-weight: 600;
+}
+.ctl-row { display: flex; gap: 7px; flex-wrap: wrap; }
+
+.seg {
+  display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border-hi);
+  border-radius: var(--r); overflow: hidden; background: var(--panel);
+  max-width: 100%;
+}
+.seg button {
+  appearance: none; border: 0; background: transparent; cursor: pointer;
+  padding: 7px 12px; font-size: .815rem; color: var(--text-dim);
+  font-family: inherit; border-right: 1px solid var(--border);
+  transition: background var(--t-fast) var(--ease);
+}
+.seg button:last-child { border-right: 0; }
+/* With wrapping on, the "last child" rule is not enough to keep the right
+   edge clean, and a wrapped row needs a divider above it. */
+@media (max-width: 760px) {
+  .seg { flex-direction: column; align-items: stretch; }
+  .seg button { border-right: 0; border-bottom: 1px solid var(--border);
+    text-align: left; }
+  .seg button:last-child { border-bottom: 0; }
+}
+.seg button:hover { background: var(--panel-2); }
+.seg button[aria-pressed="true"] {
+  background: var(--navy); color: var(--on-navy); font-weight: 560;
+}
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.chk { display: flex; align-items: center; gap: 8px; font-size: .845rem;
+  color: var(--text-dim); cursor: pointer; padding: 3px 0; }
+.chk input { accent-color: var(--accent); width: 15px; height: 15px; }
+
+.slider { display: block; }
+.slider label {
+  display: flex; justify-content: space-between; font-size: .775rem;
+  color: var(--text-mute); margin-bottom: 5px;
+}
+.slider label b { font-family: var(--mono); color: var(--text); }
+.slider input[type=range] { width: 100%; accent-color: var(--accent); }
+
+/* ------------------------------------------------- studio layout and legend */
+
+.studio-grid {
+  display: grid; gap: 16px;
+  grid-template-columns: 215px minmax(0, 1fr) 274px;
+}
+/* The two-column variant used by the anatomy page: controls, then viewport.
+   Declared as a class rather than an inline style so the media queries below
+   can still override it — an inline grid-template-columns wins against a
+   stylesheet rule, which collapsed the viewport to about 110px on a phone. */
+.studio-grid.two-col { grid-template-columns: 260px minmax(0, 1fr); }
+
+@media (max-width: 1240px) {
+  .studio-grid { grid-template-columns: 215px minmax(0, 1fr); }
+  .studio-grid .inspector { grid-column: 1 / -1; }
+}
+@media (max-width: 860px) {
+  .studio-grid,
+  .studio-grid.two-col { grid-template-columns: 1fr; }
+}
+
+.legend { display: flex; flex-wrap: wrap; gap: 11px; margin: 10px 0 0; }
+.legend .it {
+  display: inline-flex; align-items: center; gap: 6px; font-size: .765rem;
+  color: var(--text-dim);
+}
+.legend .sw {
+  width: 11px; height: 11px; border-radius: 50%; flex: 0 0 auto;
+  border: 1px solid rgba(0,0,0,.18);
+}
+.legend .sw.ring { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px currentColor; }
+.legend .it.dropped { opacity: .62; }
+.legend .it.dropped .sw { border-style: dashed; }
+
+/* Candidate rows. The glyph column, not the colour, is what identifies a
+   true positive; colour is confirmation. */
+tr.cand-tp td:first-child { box-shadow: inset 3px 0 0 var(--d-tp-keep); }
+tr.cand-tp-drop td:first-child { box-shadow: inset 3px 0 0 var(--d-tp-drop); }
+tr.cand-dropped { opacity: .64; }
+tr.cand-dropped td:nth-child(2) { text-decoration: line-through; }
+tr.cand-sel { background: var(--accent-soft) !important; }
+.glyph { font-family: var(--mono); font-weight: 700; }
+.glyph.tp { color: var(--d-tp-keep); }
+.glyph.tpd { color: var(--d-tp-drop); }
+.glyph.fp { color: var(--text-mute); }
+
+/* --------------------------------------------------- gain and loss panels */
+
+.ledger {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 4px 0 0;
+}
+@media (max-width: 860px) { .ledger { grid-template-columns: 1fr; } }
+.ledger > div {
+  border: 1px solid var(--border); border-radius: var(--r);
+  background: var(--panel); padding: 16px 17px;
+}
+/* Equal width, equal padding, equal type scale. The gain column is not
+   allowed to be larger than the cost column; that symmetry is the point of
+   the section and is enforced here rather than left to whoever edits it. */
+.ledger .side-gain { border-top: 3px solid var(--ok); }
+.ledger .side-cost { border-top: 3px solid var(--bad); }
+.ledger h3 { margin: 0 0 3px; font-size: 1.02rem; }
+.ledger .lede { margin: 0 0 13px; font-size: .845rem; color: var(--text-mute); }
+.ledger .big {
+  font-family: var(--mono); font-size: 2.0rem; font-weight: 600;
+  line-height: 1.04; font-variant-numeric: tabular-nums;
+}
+.ledger .side-gain .big { color: var(--ok); }
+.ledger .side-cost .big { color: var(--bad); }
+.ledger .unit { font-size: .8rem; color: var(--text-mute); display: block;
+  margin-top: 6px; line-height: 1.45; }
+.ledger ul { margin: 13px 0 0; padding-left: 17px; font-size: .845rem;
+  color: var(--text-dim); line-height: 1.6; }
+.ledger ul code { font-size: .92em; }
+
+/* ------------------------------------------------------- examiner surface */
+
+.ex-tools {
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  margin-bottom: 14px;
+}
+.ex-tools input[type=search] {
+  flex: 1 1 240px; min-width: 190px; padding: 8px 11px; font: inherit;
+  font-size: .875rem; border: 1px solid var(--border-hi);
+  border-radius: var(--r); background: var(--panel); color: var(--text);
+}
+.ex-tools input[type=search]:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+
+.qa { border: 1px solid var(--border); border-radius: var(--r);
+  background: var(--panel); margin-bottom: 9px; overflow: hidden; }
+.qa > summary {
+  cursor: pointer; padding: 12px 14px; display: flex; gap: 11px;
+  align-items: flex-start; font-size: .925rem; font-weight: 540;
+  list-style: none;
+}
+.qa > summary::-webkit-details-marker { display: none; }
+.qa > summary:hover { background: var(--panel-2); }
+.qa > summary:focus-visible { outline: 2px solid var(--accent);
+  outline-offset: -2px; }
+.qa[open] > summary { border-bottom: 1px solid var(--border); }
+.qa .ans { padding: 13px 14px; font-size: .89rem; line-height: 1.62;
+  color: var(--text-dim); }
+.qa .ans p { margin: 0 0 10px; }
+.qa .prov { margin: 11px 0 0; display: flex; flex-wrap: wrap; gap: 6px;
+  align-items: center; }
+.qa .prov .lab { font-size: .715rem; color: var(--text-mute);
+  text-transform: uppercase; letter-spacing: .05em; font-family: var(--mono); }
+.qa .prov code { font-size: .74rem; background: var(--panel-2);
+  border: 1px solid var(--border); padding: 2px 6px; border-radius: 3px; }
+
+/* Support classification travels with the answer, as a word rather than a
+   colour: "not evaluated" has to survive being printed in greyscale. */
+.sup { flex: 0 0 auto; font-family: var(--mono); font-size: .655rem;
+  text-transform: uppercase; letter-spacing: .055em; padding: 3px 7px;
+  border-radius: 3px; border: 1px solid; white-space: nowrap; margin-top: 1px; }
+.sup.directly { color: var(--ok); border-color: rgba(30,107,60,.4);
+  background: var(--tint-ok); }
+.sup.partially { color: var(--warn); border-color: rgba(138,82,0,.4);
+  background: var(--tint-warn); }
+.sup.not_evaluated { color: var(--text-mute); border-color: var(--border-hi);
+  background: var(--panel-2); }
+
+/* ---------------------------------------------------------- fact cards */
+
+.facts { display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); }
+.fact { border: 1px solid var(--border); border-radius: var(--r);
+  background: var(--panel); padding: 15px 16px; display: flex;
+  flex-direction: column; }
+.fact .v { font-family: var(--mono); font-size: 1.72rem; font-weight: 600;
+  color: var(--text); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.fact .ci { font-family: var(--mono); font-size: .72rem;
+  color: var(--text-mute); margin-top: 3px; }
+.fact .hd { font-size: .885rem; color: var(--text); margin: 9px 0 0;
+  line-height: 1.45; font-weight: 520; }
+.fact .ex { font-size: .825rem; color: var(--text-dim); margin: 9px 0 0;
+  line-height: 1.55; }
+.fact dl { margin: 12px 0 0; font-size: .765rem; line-height: 1.5; }
+.fact dt { color: var(--text-mute); font-family: var(--mono);
+  font-size: .68rem; text-transform: uppercase; letter-spacing: .05em;
+  margin-top: 7px; }
+.fact dd { margin: 2px 0 0; color: var(--text-dim); }
+.fact .caveat { margin: 12px 0 0; padding: 9px 11px; font-size: .79rem;
+  line-height: 1.5; background: var(--tint-warn);
+  border-left: 2px solid var(--warn); color: var(--text-dim);
+  border-radius: 0 3px 3px 0; }
+.fact .cite { margin-top: auto; padding-top: 12px; font-size: .745rem;
+  color: var(--text-mute); }
+.fact .cite a { color: var(--accent); }
+
+/* ------------------------------------------------------- state explainer */
+
+.state-note {
+  border: 1px solid var(--border); border-left: 3px solid var(--accent);
+  background: var(--panel); border-radius: 0 var(--r) var(--r) 0;
+  padding: 13px 15px; margin-top: 14px;
+}
+.state-note h4 { margin: 0 0 6px; font-size: .925rem; }
+.state-note p { margin: 0; font-size: .865rem; line-height: 1.6;
+  color: var(--text-dim); }
+.state-note .caution { margin-top: 10px; padding-top: 10px;
+  border-top: 1px dashed var(--border); font-size: .81rem;
+  color: var(--warn); }
+
+/* --------------------------------------------------------------- misc */
+
+.readiness-row { display: grid; grid-template-columns: 190px 128px 1fr;
+  gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border);
+  align-items: start; font-size: .865rem; }
+@media (max-width: 760px) {
+  .readiness-row { grid-template-columns: 1fr; gap: 4px; }
+}
+.readiness-row:last-child { border-bottom: 0; }
+.readiness-row .dim { font-weight: 560; }
+.readiness-row .note { color: var(--text-dim); line-height: 1.55; }
+.verdict { font-family: var(--mono); font-size: .72rem; padding: 3px 7px;
+  border-radius: 3px; border: 1px solid; display: inline-block; }
+.verdict.strong { color: var(--ok); border-color: rgba(30,107,60,.4);
+  background: var(--tint-ok); }
+.verdict.moderate { color: var(--warn); border-color: rgba(138,82,0,.4);
+  background: var(--tint-warn); }
+.verdict.weak { color: var(--bad); border-color: rgba(163,42,30,.4);
+  background: var(--tint-bad); }
+
+.slice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+@media (max-width: 760px) { .slice-grid { grid-template-columns: 1fr; } }
+.slice-pane { background: var(--canvas-2); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden; }
+.slice-pane h5 { margin: 0; padding: 7px 10px; font-size: .695rem;
+  font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em;
+  color: #A9B6BB; border-bottom: 1px solid rgba(169,182,187,.16);
+  display: flex; justify-content: space-between; }
+.slice-pane h5 b { color: #DCE4E6; }
+.slice-box { position: relative; aspect-ratio: 1; }
+.slice-box img { width: 100%; height: 100%; object-fit: contain;
+  display: block; }
+.slice-box .xhair { position: absolute; inset: 0; pointer-events: none; }
+.slice-pane .sl { padding: 7px 10px; }
+.slice-pane .sl input[type=range] { width: 100%; accent-color: var(--accent); }
+.slice-msg { padding: 18px; color: #AEBCC1; font-size: .8rem;
+  text-align: center; line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary, .btn-ghost { transition: none; }
+  .btn-primary:hover, .btn-ghost:hover { transform: none; }
+}

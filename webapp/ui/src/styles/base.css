@@ -1,0 +1,159 @@
+/* Base layer: reset, typography, and the small set of primitives that the
+ * whole application is built from.
+ *
+ * The previous console reached for a bordered card whenever two things sat
+ * near each other, which is how it ended up feeling cramped. The primitives
+ * here are deliberately thin: a section with space around it, a hairline, a
+ * figure. A card with a border and a shadow is available but is the
+ * exception, not the container of first resort.
+ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Display sizes are set in the serif; anything the eye scans rather than
+   reads - h3, h4, labels, controls - stays in the interface sans, where a
+   serif at 13px only costs legibility. */
+h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.015em; }
+h1, h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-optical-sizing: auto;
+  letter-spacing: -0.012em;
+}
+h1 { font-size: clamp(2.05rem, 2.9vw, 3rem); line-height: 1.1;
+     letter-spacing: -0.018em; }
+h2 { font-size: clamp(1.35rem, 1.8vw, 1.75rem); line-height: 1.22; }
+h3 { font-size: 1.06rem; line-height: 1.3; }
+h4 { font-size: 0.82rem; line-height: 1.35; }
+p  { margin: 0; }
+a  { color: var(--accent-text); text-decoration-color: var(--divider-firm);
+     text-underline-offset: 2px; }
+a:hover { text-decoration-color: currentColor; }
+
+/* Every figure is monospaced with tabular numerals, so columns align and a
+   value that changes does not reflow its neighbours. */
+.num, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* One focus treatment, applied once. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+:focus:not(:focus-visible) { outline: none; }
+
+button { font: inherit; color: inherit; }
+
+::selection { background: var(--accent-soft); }
+
+/* Scrollbars, macOS-style: present but quiet. */
+* { scrollbar-width: thin; scrollbar-color: rgba(80,90,90,.26) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background: rgba(80,90,90,.24); border-radius: var(--r-sm);
+  border: 3px solid transparent; background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover { background: rgba(80,90,90,.38);
+  background-clip: content-box; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* ------------------------------------------------------------ primitives */
+
+.eyebrow {
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--text-3);
+}
+
+.lede { font-size: 1.05rem; line-height: 1.62; color: var(--text-2);
+        max-width: var(--measure); }
+
+.prose { max-width: var(--measure); color: var(--text-2); line-height: 1.68; }
+.prose p + p { margin-top: 0.85em; }
+.prose strong { color: var(--text); font-weight: 600; }
+
+.prose, .lede, .act p, .story p, .explain p { text-align: left; }
+
+/* A section is space, not a box. This is the default container. */
+.section { margin: 0 0 clamp(34px, 4.4vw, 62px); }
+.section > header { margin-bottom: 18px; }
+.section > header h2 { margin-bottom: 5px; }
+
+/* A hairline rule, for when two sections need separating and a border on
+   each would be two lines where one will do. */
+.rule { height: 1px; background: var(--divider); border: 0; margin: 0; }
+
+/* The exception container. Used where content genuinely needs lifting off
+   the page: an inspector, a drawer, a result that must not be skimmed. */
+.panel {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--divider);
+  box-shadow: var(--shadow-1);
+}
+.panel.quiet { background: var(--surface-sunk); box-shadow: none;
+               border: 1px solid var(--divider); }
+.panel.pad { padding: clamp(18px, 2.2vw, 28px); }
+
+/* ---------------------------------------------------------------- glass */
+
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-2);
+}
+/* A faint cool tint over the glass. Pure white translucency against a warm
+   ground reads as a smudge; the tint gives it a material. */
+.glass.tinted { background-image: linear-gradient(
+  var(--glass-tint), var(--glass-tint)); }
+
+/* ---------------------------------------------------------- figures */
+
+.figure { display: flex; flex-direction: column; gap: 3px; }
+.figure .v {
+  font-family: var(--mono); font-variant-numeric: tabular-nums;
+  font-size: clamp(1.5rem, 2.2vw, 2.1rem); font-weight: 600;
+  line-height: 1.02; letter-spacing: -0.02em;
+}
+.figure .k { font-size: 0.78rem; color: var(--text-3); }
+.figure .n { font-size: 0.75rem; color: var(--text-3); line-height: 1.4; }
+.figure.gain .v { color: var(--ok); }
+.figure.cost .v { color: var(--bad); }
+
+.na { color: var(--text-3); font-style: italic; font-family: var(--sans);
+      font-size: 0.86em; }
+
+/* ----------------------------------------------------------- utilities */
+
+.row { display: flex; align-items: center; gap: 10px; }
+.row.wrap { flex-wrap: wrap; }
+.spread { display: flex; align-items: center; justify-content: space-between;
+          gap: 16px; }
+.stack { display: flex; flex-direction: column; }
+.grow { flex: 1 1 auto; min-width: 0; }
+
+.skip {
+  position: absolute; left: -9999px; top: 8px; z-index: 200;
+  background: var(--surface); padding: 10px 16px; border-radius: var(--r);
+  box-shadow: var(--shadow-2);
+}
+.skip:focus { left: 12px; }
+
+.vh {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}

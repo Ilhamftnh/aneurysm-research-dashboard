@@ -1,0 +1,32 @@
+{
+  "features": [
+    "location_prior",
+    "gldm_DependenceVariance",
+    "shape_Flatness",
+    "unet_mean_prob",
+    "shape_Sphericity",
+    "glcm_MCC",
+    "glszm_LargeAreaEmphasis",
+    "gldm_LargeDependenceEmphasis",
+    "glszm_LowGrayLevelZoneEmphasis",
+    "firstorder_Kurtosis",
+    "glcm_JointEnergy"
+  ],
+  "thresholds": {
+    "svm": {
+      "conservative (100% TP retained)": -2.2397553986276515,
+      "primary (95% TP retained)": -1.3739911314436057,
+      "aggressive (90% TP retained)": -1.2073442329259818
+    },
+    "rf": {
+      "conservative (100% TP retained)": 0.0,
+      "primary (95% TP retained)": 0.005903753756923557,
+      "aggressive (90% TP retained)": 0.015614605334550492
+    }
+  },
+  "retentions": {
+    "conservative (100% TP retained)": 1.0,
+    "primary (95% TP retained)": 0.954,
+    "aggressive (90% TP retained)": 0.907
+  }
+}
