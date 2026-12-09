@@ -51,7 +51,7 @@ export function MissBreakdown({ c, compact = false }:
           <span className="n num">{int(c.found)}</span>
           <span className="k">Found</span>
           <span className="d">
-            The AI flagged it and the filter kept it.
+            The detector flagged it and the filter kept it.
           </span>
           <span className="p num">{pct((c.found / c.annotated) * 100, 1)}</span>
         </li>
@@ -60,10 +60,10 @@ export function MissBreakdown({ c, compact = false }:
           <span className="n num">{int(c.lostAtFilter)}</span>
           <span className="k">Missed during filtering</span>
           <span className="d">
-            The first model <strong>did</strong> find {c.lostAtFilter === 1
-              ? 'this aneurysm' : 'these aneurysms'}, and the second model
-            then removed {c.lostAtFilter === 1 ? 'it' : 'them'} by mistake.
-            This is the cost of filtering.
+            The detector <strong>did</strong> find {c.lostAtFilter === 1
+              ? 'this aneurysm' : 'these aneurysms'}, and the filter then
+            threw {c.lostAtFilter === 1 ? 'it' : 'them'} away by mistake.
+            This is what filtering costs.
           </span>
           <span className="p num">
             {pct((c.lostAtFilter / c.annotated) * 100, 1)}</span>
@@ -73,8 +73,8 @@ export function MissBreakdown({ c, compact = false }:
           <span className="n num">{int(c.neverProposed)}</span>
           <span className="k">Missed during detection</span>
           <span className="d">
-            The AI missed {c.neverProposed === 1 ? 'this one' : 'these'} from
-            the beginning. The first model never flagged the region as
+            Missed from the very beginning. The detector never flagged{' '}
+            {c.neverProposed === 1 ? 'this region' : 'these regions'} as
             suspicious, so the filter never had a chance to look at{' '}
             {c.neverProposed === 1 ? 'it' : 'them'}. A better filter cannot
             fix this — only a better detector can.

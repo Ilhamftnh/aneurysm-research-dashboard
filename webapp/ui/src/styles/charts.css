@@ -10,6 +10,46 @@
   color: var(--text-3); max-width: var(--measure); }
 .chart-cap strong { color: var(--text-2); }
 
+/* ------------------------------------------------- dataset compare */
+
+/* Small multiples: one panel per measure, each with its own scale. The two
+   panels are never merged onto a shared axis — a count and a percentage do
+   not belong on one ruler. Every bar carries its value as text, so the chart
+   reads without colour, without hover and without estimating a length. */
+.dcmp { display: grid; gap: clamp(18px, 2.4vw, 30px);
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+.dcmp-panel { margin: 0; border: 1px solid var(--divider);
+  border-radius: var(--r-lg); padding: 16px 18px 14px; background: var(--surface); }
+.dcmp-panel figcaption { display: flex; align-items: baseline; gap: 10px;
+  flex-wrap: wrap; margin-bottom: 14px; }
+.dcmp-panel figcaption b { font-size: 0.95rem; font-weight: 650; }
+.dcmp-dir { font-size: 0.72rem; color: var(--text-3); border: 1px solid var(--divider);
+  border-radius: var(--r-pill); padding: 2px 9px; }
+
+.dcmp-group + .dcmp-group { margin-top: 14px; padding-top: 13px;
+  border-top: 1px solid var(--divider); }
+.dcmp-cohort { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 7px; }
+.dcmp-cohort b { font-size: 0.85rem; font-weight: 600; }
+.dcmp-cohort span { font-size: 0.69rem; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.06em; }
+
+.dcmp-row { display: grid; grid-template-columns: minmax(84px, 118px) minmax(0, 1fr) auto;
+  align-items: center; gap: 10px; padding: 3px 0; }
+.dcmp-k { font-size: 0.72rem; color: var(--text-2); line-height: 1.25; }
+.dcmp-track { height: 14px; border-radius: 4px; background: rgba(80, 90, 90, .07); }
+.dcmp-fill { display: block; height: 100%; border-radius: 4px;
+  transition: width var(--t-slow) var(--ease); }
+/* Detector and filter keep the colours they carry in every other chart on
+   the page; the row label repeats it in words. */
+.dcmp-row.base .dcmp-fill { background: var(--s-baseline); }
+.dcmp-row.filt .dcmp-fill { background: var(--accent); }
+.dcmp-v { font-family: var(--mono); font-variant-numeric: tabular-nums;
+  font-size: 0.76rem; color: var(--text); text-align: right; white-space: nowrap; }
+
+.dcmp-what { margin: 12px 0 0; font-size: 0.72rem; line-height: 1.55;
+  color: var(--text-3); }
+
 /* -------------------------------------------------------------- bars */
 
 .bars { display: flex; flex-direction: column; gap: 2px; }

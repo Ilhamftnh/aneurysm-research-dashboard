@@ -142,13 +142,15 @@
 }
 .ro-cta { flex: none; min-height: 48px; }
 
-/* ---- the 2x2 grid */
-.ro-hero-grid { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+/* ---- the result cards
+ * Two cards only: what the filtering removed, and what it cost. They stack
+ * and share the column height, so the chart and the flow grow into the room
+ * the candidate and scan-level cards used to take. */
+.ro-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr);
   gap: 14px; flex: 1; }
 .ro-k { display: flex; flex-direction: column; min-width: 0; border-radius: var(--r-lg);
   padding: 17px 19px; }
 .ro-k-main { background: var(--surface-sunk); }
-.ro-k-plain { background: var(--surface); border: 1px solid var(--divider); position: relative; }
 .ro-k-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .ro-k .k { font-size: .7rem; color: var(--text-3); font-weight: 600; }
 .ro-k .k.wide { font-size: .86rem; color: var(--text); font-weight: 650; line-height: 1.25; }
@@ -160,8 +162,6 @@
   border-radius: var(--r-pill); padding: 6px 14px; font-size: .72rem; font-weight: 600;
   color: var(--text-2); flex: none; white-space: nowrap; }
 .ro-k-chip.soft { background: var(--rg-50); border-color: var(--rg-200); color: var(--rg-900); }
-.ro-k-arrow { width: 30px; height: 30px; border-radius: 50%; background: var(--surface-sunk);
-  display: grid; place-items: center; flex: none; }
 .ro-k-note { font-size: .66rem; color: var(--text-3); line-height: 1.5; margin-top: auto;
   padding-top: 12px; }
 
@@ -175,14 +175,6 @@
 .ro-k-bars-n b { display: block; font-size: 1.15rem; font-weight: 700; letter-spacing: -.03em; }
 .ro-k-bars-n span { font-size: .62rem; color: var(--text-3); }
 
-.ro-k-rows { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 0; }
-.ro-k-rows div { display: flex; flex-direction: column; }
-.ro-k-rows dt { font-size: .65rem; color: var(--text-3); }
-.ro-k-rows dd { margin: 0; font-size: 1.28rem; font-weight: 700; letter-spacing: -.035em; }
-.ro-k-rows dd em { font-style: normal; font-size: .47em; font-weight: 600; color: var(--text-3);
-  margin-left: 6px; }
-.ro-k-fab { margin-top: auto; align-self: flex-end; width: 40px; height: 40px; border-radius: 50%;
-  background: var(--ro-accent); color: #fff; display: grid; place-items: center; }
 
 .ro-k-dark { background: var(--ink-900); color: var(--rg-100); justify-content: space-between;
   position: relative; overflow: hidden; }
@@ -276,8 +268,6 @@
 .ro-k-chip.warn { background: var(--tint-warn); border-color: rgba(138, 82, 0, .25); color: #5E3A05; }
 .ro-k-rows.stacked dd em { display: block; margin: 2px 0 0; font-size: .5em; }
 .ro-k-plain .ro-k-note { margin-top: 10px; padding-top: 0; }
-.ro-k-arrow { color: var(--text-2); transition: background var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast); }
-.ro-k-arrow:hover { background: var(--rg-100); transform: translateY(-1px); box-shadow: var(--shadow-1); }
 .ro-k-arrow:active { transform: none; }
 
 /* cost card: a three-step sequence */
@@ -289,6 +279,23 @@
 .ro-cost-flow b { display: block; color: #fff; font-size: 1.25rem; font-weight: 700; letter-spacing: -.03em; }
 .ro-cost-flow span { display: block; color: var(--rg-200); font-size: .62rem; line-height: 1.3; }
 .ro-k-tag { background: rgba(255, 120, 100, .2); }
+
+/* With only two cards in the column there is real height to spend: the bar
+ * chart stretches into it and the three cost steps centre in their band,
+ * instead of both sitting at their minimum with a gap underneath. */
+@media (min-width: 861px) {
+  .ro-hero-grid { grid-template-rows: minmax(0, 1.12fr) minmax(0, 1fr); }
+  .ro-k-main .ro-k-bars { flex: 1; min-height: 0; align-items: stretch; }
+  .ro-k-main .ro-bars-wrap { display: flex; align-items: flex-end; }
+  .ro-k-main .ro-bars { height: 100%; }
+  .ro-k-main .ro-k-bars-n { align-self: flex-end; }
+  .ro-k-dark .ro-cost-flow { flex: 1; margin: 4px 0 2px; }
+  .ro-k-dark .ro-cost-flow li { display: flex; flex-direction: column; justify-content: center;
+    padding: 12px 14px; }
+  /* the figures carry the taller band; at the old size they floated in it */
+  .ro-k-dark .ro-cost-flow b { font-size: 1.85rem; margin-bottom: 3px; }
+  .ro-k-dark .ro-cost-flow span { font-size: .66rem; }
+}
 
 .research-overview :is(a, button, select, [tabindex="0"]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 

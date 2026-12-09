@@ -1,4 +1,4 @@
-/* Horizontal bar chart of false positives per scan, across configurations.
+/* Horizontal bar chart of false alarms per scan, across configurations.
  *
  * Horizontal because the category labels are long ("Hybrid-SVM —
  * Conservative") and rotating them would make them harder to read than the
@@ -36,11 +36,11 @@ export function FpBarChart({ rows, selected, onSelect }: {
         const on = selected === r.label;
         const hot = hover === r.label;
         const name =
-          `${r.label}. ${fmt(v, 2)} false positives per scan, ` +
+          `${r.label}. ${fmt(v, 2)} false alarms per scan, ` +
           `sensitivity ${pct(r.sensitivity_pct)}, ` +
           `precision ${pct(r.precision_pct)}` +
           (r.fp_rejected_pct == null ? ', no filter applied'
-            : `, ${pct(r.fp_rejected_pct)} of false positives rejected`);
+            : `, ${pct(r.fp_rejected_pct)} of false alarms rejected`);
 
         return (
           <button key={r.label} type="button"
@@ -66,7 +66,7 @@ export function FpBarChart({ rows, selected, onSelect }: {
               <span className="bar-tip glass" role="presentation">
                 <strong>{r.label}</strong>
                 <span className="g">
-                  <span>FP / scan</span><b className="num">{fmt(v, 2)}</b>
+                  <span>False alarms / scan</span><b className="num">{fmt(v, 2)}</b>
                   <span>Sensitivity</span>
                   <b className="num">{pct(r.sensitivity_pct)}</b>
                   <span>Precision</span>
@@ -84,11 +84,6 @@ export function FpBarChart({ rows, selected, onSelect }: {
       <div className="bars-axis" aria-hidden="true">
         <span>0</span><span>{fmt(max / 2, 1)}</span><span>{fmt(max, 1)}</span>
       </div>
-      <p className="chart-cap">
-        False positives per scan. Lower is better — but read it beside the
-        sensitivity column, because the cheapest way to lower this number is
-        to stop detecting things.
-      </p>
     </div>
   );
 }

@@ -174,8 +174,6 @@ export function Overview() {
               : !row ? <article className="ro-k ro-k-main"><Unavailable reason="This configuration was not evaluated on the internal test set." /></article>
               : <>
                 <MainCard data={lead} row={row} name={leadName} series={series} hot={hot} setHot={setHot} />
-                <CandidateCard data={lead} row={row} />
-                <ScanCard row={row} />
                 <CostCard row={row} />
               </>}
           </div>
@@ -209,6 +207,8 @@ export function Overview() {
           <div><dt>Conservative, Primary, Aggressive</dt><dd>Second-stage thresholds fixed on development data before testing, from least to most strict.</dd></div>
         </dl>
         <div className="ro-context-links">
+          <a href="#candidates">Candidate explorer</a>
+          <a href="#performance">Full results by level</a>
           <a href="#dataset">Datasets and methods</a>
           <a href="#limitations">Study limitations</a>
         </div>
@@ -246,51 +246,9 @@ function MainCard({ data, row, name, series, hot, setHot }: {
   );
 }
 
-function CandidateCard({ data, row }: { data: Ready; row: MatrixRow }) {
-  const trueCand = data.baseline.candidate.tp;
-  return (
-    <article className="ro-k ro-k-plain">
-      <div className="ro-k-top">
-        <span className="k wide">Candidate regions</span>
-        <a className="ro-k-arrow" href="#candidates" aria-label="Open the candidate explorer"><Icon name="chevron" size={14} /></a>
-      </div>
-      <dl className="ro-k-rows stacked">
-        <div><dt>Marked by the first stage</dt>
-          <dd>{int(data.candidates)}<em>{int(trueCand)} on an annotated aneurysm · {int(data.fpProposed)} false alarms</em></dd></div>
-        <div><dt>Kept after filtering (flagged regions)</dt>
-          <dd>{int(row.candidates_retained)}<em>{int(row.candidate.tp)} on an annotated aneurysm · {int(row.candidate.fp)} false alarms</em></dd></div>
-      </dl>
-      <p className="ro-k-note">{int(data.scans)} internal test scans.</p>
-    </article>
-  );
-}
-
-function ScanCard({ row }: { row: MatrixRow }) {
-  const sc = row.scan;
-  return (
-    <article className="ro-k ro-k-plain">
-      <div className="ro-k-top">
-        <span className="k wide">Scan level</span>
-        {sc.control > 0 && (
-          <span className={'ro-k-chip' + (sc.tn === 0 ? ' warn' : '')}>
-            Specificity {pct(sc.specificity_pct, 1)} ({int(sc.tn)} of {int(sc.control)})
-          </span>
-        )}
-      </div>
-      <dl className="ro-k-rows">
-        <div><dt>Aneurysm scans with a flagged region</dt><dd>{int(sc.tp)}<em>of {int(sc.positive)}</em></dd></div>
-        <div><dt>Control scans with no flagged region</dt><dd>{int(sc.tn)}<em>of {int(sc.control)}</em></dd></div>
-      </dl>
-      {sc.control > 0 && sc.tn === 0 && (
-        <p className="ro-k-note">Every control scan still had at least one flagged region.</p>
-      )}
-      <a className="ro-k-fab" href="#performance" aria-label="Open full results by level"><Icon name="chevron" size={15} /></a>
-    </article>
-  );
-}
-
 function CostCard({ row }: { row: MatrixRow }) {
   const L = row.lesion;
+  const sc = row.scan;
   const found = L.annotated - L.never_proposed;
   return (
     <article className="ro-k ro-k-dark" aria-labelledby="ro-cost-l">
@@ -303,7 +261,13 @@ function CostCard({ row }: { row: MatrixRow }) {
         <li><b>{int(found)}</b><span>found by the first stage</span></li>
         <li><b>{int(L.tp)}</b><span>kept after filtering</span></li>
       </ol>
-      <p>Sensitivity {pct(L.sensitivity_pct, 1)} ({int(L.tp)} of {int(L.annotated)}).</p>
+      <p>
+        Sensitivity {pct(L.sensitivity_pct, 1)} ({int(L.tp)} of {int(L.annotated)}).
+        {sc.control > 0 && (
+          <> Scan level: {int(sc.tn)} of {int(sc.control)} control scans cleared
+            (specificity {pct(sc.specificity_pct, 1)}).</>
+        )}
+      </p>
     </article>
   );
 }

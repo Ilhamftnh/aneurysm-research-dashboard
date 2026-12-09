@@ -1,4 +1,4 @@
-/* Sensitivity against false positives per scan.
+/* Sensitivity against false alarms per scan.
  *
  * Points are NOT joined. A line between them would read as an FROC curve,
  * which is a claim about a continuous threshold sweep. Only three locked
@@ -43,7 +43,7 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
       <svg viewBox={`0 0 ${W} ${H}`} className="scatter"
            role="img"
            aria-label={
-             'Scatter plot of lesion sensitivity against false positives per ' +
+             'Scatter plot of lesion sensitivity against false alarms per ' +
              'scan for each recorded operating point. The points are not ' +
              'joined, because only three locked thresholds exist per ' +
              'classifier and a curve through them would imply a measured ' +
@@ -64,7 +64,7 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
         <line x1={PAD.l} x2={W - PAD.r} y1={H - PAD.b} y2={H - PAD.b}
               className="axis" />
         <text x={(W + PAD.l) / 2} y={H - 10} className="axis-label mid">
-          False positives per scan →
+          False alarms per scan →
         </text>
         <text transform={`rotate(-90 16 ${H / 2})`} x={16} y={H / 2}
               className="axis-label mid">Lesion sensitivity →</text>
@@ -84,7 +84,7 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
                tabIndex={0} role="button"
                aria-label={
                  `${r.label}: ${pct(r.sensitivity_pct)} sensitivity at ` +
-                 `${fmt(r.fp_per_scan, 2)} false positives per scan`}
+                 `${fmt(r.fp_per_scan, 2)} false alarms per scan`}
                onMouseEnter={() => setHover(r)}
                onMouseLeave={() => setHover(null)}
                onFocus={() => setHover(r)}
@@ -124,11 +124,9 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
       )}
 
       <p className="chart-cap">
-        Fewer false positives is desirable, but reducing them can also make
-        the model miss additional aneurysms — which is why both axes are
-        shown together. <strong>The points are deliberately not joined:</strong>{' '}
-        only three locked thresholds exist per classifier, so a curve through
-        them would imply a threshold sweep that was never measured.
+        <strong>The points are deliberately not joined:</strong> only three
+        locked thresholds exist per classifier, so a curve drawn through them
+        would imply a threshold sweep that was never measured.
       </p>
     </div>
   );

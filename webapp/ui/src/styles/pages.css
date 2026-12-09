@@ -503,6 +503,78 @@
   .vtools.bl .seg button.on { color: var(--text); }
   .vkey { position: static; margin-top: 10px; color: var(--text-3); }
 }
+/* ------------------------------------------------ model comparison */
+
+/* Dashboard shape: a compact heading, a row of summary cards, the main
+   comparisons two-up, then the detailed sections underneath. The cards are
+   the shared .card; nothing here introduces a second card style. */
+.mc-head { margin-bottom: clamp(16px, 2vw, 22px); }
+.mc-head h2 { margin-bottom: 7px; }
+
+.mc-kpis { list-style: none; margin: 0; padding: 0; display: grid;
+  gap: clamp(12px, 1.4vw, 16px);
+  grid-template-columns: repeat(auto-fit, minmax(218px, 1fr)); }
+.mc-kpis li { display: flex; flex-direction: column; gap: 5px; }
+.mc-k { margin: 0; font-size: 0.68rem; font-weight: 600; color: var(--text-3);
+  letter-spacing: 0.05em; text-transform: uppercase; }
+.mc-v { margin: 0; font-size: 1.28rem; font-weight: 650; line-height: 1.22;
+  letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.mc-v .was { color: var(--text-3); font-weight: 500; }
+.mc-s { margin: auto 0 0; padding-top: 2px; font-size: 0.73rem;
+  line-height: 1.45; color: var(--text-2); }
+/* Direction is carried by the arrow and the words, never by colour alone. */
+.mc-s.gain { color: var(--ok); }
+.mc-s.cost { color: var(--bad); }
+
+.mc-grid { display: grid; gap: clamp(14px, 1.8vw, 20px);
+  grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mc-wide { grid-column: 1 / -1; }
+@media (max-width: 1000px) {
+  .mc-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.mc-chart { display: flex; flex-direction: column;
+  padding: clamp(16px, 1.8vw, 20px); }
+.mc-chart-h { margin-bottom: 14px; }
+.mc-chart-h h3 { font-size: 0.98rem; font-weight: 650; margin-bottom: 5px; }
+.mc-chart-h p { margin: 0; font-size: 0.76rem; line-height: 1.55;
+  color: var(--text-3); max-width: 64ch; }
+/* Captions sit on the floor of the card so two cards in a row line up. */
+.mc-chart .chart-cap { margin-top: auto; padding-top: 12px; }
+/* The label column is sized for a full-width chart; in a half-width card it
+   would leave the bars no room. */
+.mc-chart .bar-row { grid-template-columns: 148px minmax(0, 1fr) 52px;
+  gap: 10px; }
+@media (max-width: 560px) {
+  .mc-chart .bar-row { grid-template-columns: 104px minmax(0, 1fr) 46px;
+    gap: 8px; }
+}
+
+/* -------------------------------------------------------- findings */
+
+/* The answer before the evidence: three plain sentences a first-time reader
+   can leave with, whether or not they read a single chart below. The third
+   card is reserved for whatever the honest limitation is on the dataset in
+   view, so the good news can never fill the row on its own. */
+.findings { list-style: none; margin: 0; padding: 0; display: grid;
+  gap: clamp(14px, 1.8vw, 20px);
+  grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); }
+.findings li { background: var(--surface); border: 1px solid var(--divider);
+  border-top: 3px solid var(--divider-firm); border-radius: var(--r-lg);
+  padding: 17px 19px 19px; }
+.findings li.good { border-top-color: var(--ok); }
+.findings li.cost { border-top-color: var(--bad); }
+.findings li.limit { border-top-color: var(--warn); }
+.findings .f-num { display: block; font-family: var(--mono); font-size: 1.12rem;
+  font-weight: 600; letter-spacing: -0.02em; line-height: 1.2;
+  color: var(--text-3); margin-bottom: 9px; }
+.findings li.good .f-num { color: var(--ok); }
+.findings li.cost .f-num { color: var(--bad); }
+.findings li.limit .f-num { color: var(--warn); }
+.findings h3 { font-size: 0.98rem; font-weight: 650; line-height: 1.3;
+  margin: 0 0 7px; }
+.findings p { margin: 0; font-size: 0.85rem; line-height: 1.65;
+  color: var(--text-2); }
+
 /* ----------------------------------------------------------- ledger */
 
 /* Equal width, equal padding, equal type scale. The gain column is not
