@@ -544,9 +544,13 @@
    would leave the bars no room. */
 .mc-chart .bar-row { grid-template-columns: 148px minmax(0, 1fr) 52px;
   gap: 10px; }
+/* The axis is positioned by margin to sit under the bar track, so it has to
+   follow the columns above. Left unchanged it collapsed to "015.831.6". */
+.mc-chart .bars-axis { margin-left: 168px; margin-right: 72px; }
 @media (max-width: 560px) {
   .mc-chart .bar-row { grid-template-columns: 104px minmax(0, 1fr) 46px;
     gap: 8px; }
+  .mc-chart .bars-axis { margin-left: 120px; margin-right: 62px; }
 }
 
 /* -------------------------------------------------------- findings */

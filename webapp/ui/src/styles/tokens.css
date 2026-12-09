@@ -109,6 +109,18 @@
 
   /* ---- series, Okabe-Ito, matching the thesis figures so a chart here and
      the printed version of the same result cannot disagree */
+  /* Model comparison: one colour per configuration. Hue names the
+     classifier, lightness names the threshold (conservative → aggressive).
+     Kept in the Overview page's warm register. */
+  --k-detector:    #4A4446;
+  --k-threshold:   #8A5200;
+  --k-svm-1:       #9CA9B0;
+  --k-svm-2:       #6B7C84;
+  --k-svm-3:       #42545C;
+  --k-rf-1:        #E0A897;
+  --k-rf-2:        #C0786A;
+  --k-rf-3:        #8A4A3D;
+
   --s-baseline:    #0072B2;
   --s-threshold:   #E69F00;
   --s-svm:         #009E73;

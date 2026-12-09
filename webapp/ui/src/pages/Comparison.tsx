@@ -121,7 +121,7 @@ export function Comparison() {
     && r.fp_rejected_pct != null && r.fp_rejected_pct < 0.05);
 
   return (
-    <>
+    <div className="mc-page">
       {/* ------------------------------------------- heading and summary */}
       <RevealSection className="section tight">
         <header className="mc-head">
@@ -153,8 +153,12 @@ export function Comparison() {
             <p className="mc-v">{row.model}</p>
             <p className="mc-s">
               {row.setting}
-              {lockedCount > 0 ? ` — one of ${lockedCount} thresholds `
-                + 'locked before testing' : ''}
+              {row.family === 'svm' || row.family === 'rf'
+                ? ` — one of ${lockedCount} filter thresholds locked before `
+                  + 'testing'
+                : row.family === 'baseline'
+                  ? ' — the detector with no filter applied'
+                  : ' — a published heuristic, reimplemented for comparison'}
             </p>
           </li>
 
@@ -481,6 +485,6 @@ export function Comparison() {
           system.
         </p>
       </RevealSection>
-    </>
+    </div>
   );
 }

@@ -12,13 +12,7 @@
  */
 import { useState } from 'react';
 import { fmt, pct, type MatrixRow } from '../api';
-
-const FAMILY_COLOUR: Record<string, string> = {
-  baseline: 'var(--s-baseline)',
-  'prior-art': 'var(--s-threshold)',
-  svm: 'var(--s-svm)',
-  rf: 'var(--s-rf)',
-};
+import { seriesColour } from './series';
 
 export function FpBarChart({ rows, selected, onSelect }: {
   rows: MatrixRow[];
@@ -58,7 +52,7 @@ export function FpBarChart({ rows, selected, onSelect }: {
             <span className="bar-track">
               <span className="bar-fill"
                     style={{ width: `${w}%`,
-                             background: FAMILY_COLOUR[r.family] }} />
+                             background: seriesColour(r) }} />
             </span>
             <span className="bar-value num">{fmt(v, 2)}</span>
 

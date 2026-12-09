@@ -2,8 +2,11 @@
  *
  * Clean axes, one hairline grid, no chart junk. Series colour is Okabe-Ito
  * and matches the thesis figures, so a chart here and the printed version of
- * the same result cannot disagree. No gradient fills anywhere: a gradient on
- * a bar implies a value changing along its length.
+ * the same result cannot disagree. The Model comparison page overrides the
+ * series tokens on .mc-page to follow the Overview palette; the figures it
+ * shows are labelled in text, so the two cannot disagree there either.
+ * No gradient fills anywhere: a gradient on a bar implies a value changing
+ * along its length.
  */
 
 .chart-cap { margin: 14px 0 0; font-size: 0.8rem; line-height: 1.6;
@@ -42,7 +45,7 @@
   transition: width var(--t-slow) var(--ease); }
 /* Detector and filter keep the colours they carry in every other chart on
    the page; the row label repeats it in words. */
-.dcmp-row.base .dcmp-fill { background: var(--s-baseline); }
+.dcmp-row.base .dcmp-fill { background: var(--k-detector); }
 .dcmp-row.filt .dcmp-fill { background: var(--accent); }
 .dcmp-v { font-family: var(--mono); font-variant-numeric: tabular-nums;
   font-size: 0.76rem; color: var(--text); text-align: right; white-space: nowrap; }
@@ -107,6 +110,25 @@
 .scatter .axis-label { font-size: 11px; fill: var(--text-3); }
 .scatter .hint { font-size: 10.5px; fill: var(--text-3);
   font-style: italic; }
+.scatter .grid.faint { stroke: var(--divider); opacity: .55; }
+/* Below about a tablet the SVG would scale its own text down with it — at
+   390px the point labels render near 4px, which is no label at all. Hold a
+   legible width and let the chart scroll sideways instead of shrinking; the
+   geometry and the collision solve stay exactly as computed. */
+@media (max-width: 760px) {
+  .scatter-wrap { overflow-x: auto; }
+  .scatter-wrap > .scatter { min-width: 600px; }
+}
+/* The baseline reference: present, but never louder than the data. */
+.scatter .ref { stroke: var(--divider-firm); stroke-width: 1;
+  stroke-dasharray: 5 4; }
+.scatter .ref-l { font-size: 10px; fill: var(--text-3); }
+/* Point labels. Drawn under the markers in source order so a marker is
+   never hidden by someone else's text. */
+.scatter .pt-l { font-size: 10.5px; fill: var(--text-2);
+  pointer-events: none; }
+.scatter .pt-l.on { fill: var(--text); font-weight: 650; }
+.scatter .pt:hover .pt-l, .scatter .pt.hot .pt-l { fill: var(--text); }
 .scatter .ring { fill: none; stroke: var(--surface); stroke-width: 2; }
 .scatter .pt { cursor: pointer; }
 .scatter .pt circle:first-child {
