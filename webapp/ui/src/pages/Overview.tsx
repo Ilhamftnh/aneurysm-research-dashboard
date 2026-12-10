@@ -275,7 +275,11 @@ export function Overview() {
           </p>
         </header>
         <Comparison results={results} pick={pick} />
-        <p className="ro-next"><a href="#comparison">All systems and settings: Model comparison <Icon name="chevron" size={13} /></a></p>
+        <p className="ro-next">
+          <a className="btn primary" href="#comparison">
+            All systems and settings: Model comparison <Icon name="chevron" size={15} />
+          </a>
+        </p>
       </section>
 
       {/* ------------------------------------------------------- 5. glossary */}
