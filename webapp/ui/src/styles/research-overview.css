@@ -111,7 +111,7 @@
 .ro-actionbar-box > b { font-size: .88rem; font-weight: 650; flex: none; }
 .ro-actionbar-select { flex: 1; min-width: 0; }
 .ro-actionbar-select select {
-  width: 100%; min-height: 40px; border: 0; border-radius: var(--r-pill);
+  width: 100%; min-height: 44px; border: 0; border-radius: var(--r-pill);
   background: var(--surface); color: var(--text); font: inherit; font-size: .84rem;
   padding: 0 16px;
   /* A long option name (e.g. "Fewest false alarms per scan") can outgrow
@@ -120,7 +120,17 @@
      anything is missing. */
   text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
 }
-.ro-cta { flex: none; min-height: 48px; }
+/* The page's primary action, so it carries more weight than the shared .btn
+   size. Scoped here rather than put on .btn.primary, which Scan review,
+   Learn, Methods & evidence and Model comparison all share — those would
+   have grown with it.
+   Written .btn.ro-cta, not .ro-cta: .btn carries the same specificity and
+   ui.css is bundled after this file, so a single class loses padding and
+   font-size to it and only the properties .btn does not set survive.
+   box-sizing is border-box globally, so min-height is the real height and
+   the padding only sets the floor. */
+.btn.ro-cta { flex: none; min-height: 60px; padding: 16px 28px;
+  font-size: 1rem; font-weight: 620; gap: 9px; }
 
 /* ---- the result cards
  * Two cards only: what the filtering removed, and what it cost. They stack
@@ -177,7 +187,7 @@
 @media (max-width: 860px) {
   .ro-hero-grid { grid-template-columns: 1fr; }
   .ro-actionbar { flex-direction: column; align-items: stretch; }
-  .ro-cta { justify-content: center; }
+  .btn.ro-cta { justify-content: center; }
   .ro-stage { min-height: 0; flex-direction: column; align-items: center; gap: 14px; }
   .ro-axis, .ro-chip-float, .ro-tag-float { display: none; }
   .ro-glass, .ro-mini { position: static; width: 100%; }
