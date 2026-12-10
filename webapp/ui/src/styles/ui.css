@@ -350,3 +350,32 @@ code, .code { font-family: var(--mono); font-size: 0.86em;
 @media (prefers-reduced-motion: reduce) {
   .btn:active, .circle-btn:active, .nav-pill:active { transform: none; }
 }
+
+/* ------------------------------------------------------------ cursor glow
+ * The panel under the pointer carries a soft light where the cursor is,
+ * driven by ui/cursorGlow.ts, which sets --gx and --gy on it.
+ *
+ * Painted as a background-image on purpose. That layer sits above the
+ * panel's own background colour and below everything in it, so no scan
+ * slice, chart or illustration is ever tinted by the decoration. A
+ * pseudo-element would have to sit behind the content instead, which means
+ * position and isolation on every panel in the application.
+ *
+ * There is no fade: background-image does not transition, and the
+ * alternatives either need @property (where losing support loses the whole
+ * gradient) or the pseudo-element above. The light tracks a moving cursor
+ * continuously, so the only hard edge is the moment it leaves a panel, and
+ * at this strength that reads as the light simply passing off the edge.
+ */
+[data-lit] {
+  background-image: radial-gradient(
+    circle var(--glow-size, 250px) at var(--gx, 50%) var(--gy, 50%),
+    var(--glow-tint, rgba(239, 205, 194, 0.34)), transparent 72%);
+}
+/* A warm tint vanishes on the one dark panel, so that one is lit with
+   light instead. */
+.ro-k-dark[data-lit] { --glow-tint: rgba(255, 238, 232, 0.085); --glow-size: 300px; }
+/* On a small tile a 250px light is a flat wash rather than a highlight. */
+.note[data-lit],
+.mc-kpis li[data-lit],
+.ro-headline li[data-lit] { --glow-size: 180px; }

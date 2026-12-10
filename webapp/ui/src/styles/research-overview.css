@@ -339,11 +339,9 @@
 .ro-terms dd { margin: 2px 0 0; font-size: .8rem; color: var(--text-2); line-height: 1.45; }
 /* Where to go next: four cards rather than four pills, so each destination
    can say what is on it instead of only naming itself.
-   The hover reveal is a soft accent wash rising from the bottom edge. It is
-   the one idea worth keeping from a photo-grid component that had no photos
-   to show here; the colour drain and the cursor-tracked spotlight that came
-   with it are left out on purpose. This is a navigation block at the foot of
-   a results page, not a gallery, and the page is already busy enough. */
+   Hover is a 2px lift, a warmer border and the chevron taking the accent.
+   The light that follows the cursor across these cards is the shared glow
+   in ui.css, which every panel in the application gets. */
 .ro-next-grid { display: grid; gap: 10px; margin-top: 16px;
   grid-template-columns: repeat(auto-fit, minmax(212px, 1fr)); }
 .ro-next-card {
@@ -363,15 +361,12 @@
   color: var(--text-2); }
 .ro-next-card svg { color: var(--text-3); margin-top: 1px;
   transition: transform var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
-/* Behind the text, in front of the card's own background: a negative
-   z-index inside the card's own stacking context, which `isolation` pins
-   here so it cannot fall behind the page. */
-.ro-next-wash { position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(118% 74% at 50% 100%, var(--rg-100), transparent 70%);
-  opacity: 0; transition: opacity var(--t-slow) var(--ease); }
+/* The wash these cards used to carry is now the shared cursor glow in
+   ui.css, which lights whichever panel the pointer is over. The lift, the
+   warmer border and the chevron stay here: they are this card's own hover,
+   and they transition, which the glow cannot. */
 .ro-next-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2);
   border-color: var(--rg-200); }
-.ro-next-card:hover .ro-next-wash { opacity: 1; }
 .ro-next-card:hover svg { transform: translateX(2px); color: var(--accent); }
 /* Four across on a wide page, two by two on a tablet. Left to auto-fit the
    middle band lands on three and an orphan, which reads as a mistake — and

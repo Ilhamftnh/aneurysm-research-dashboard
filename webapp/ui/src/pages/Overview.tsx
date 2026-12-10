@@ -298,7 +298,6 @@ export function Overview() {
               <span className="ro-next-k">{n.title}</span>
               <Icon name="chevron" size={14} />
               <span className="ro-next-d">{n.desc}</span>
-              <span className="ro-next-wash" aria-hidden="true" />
             </a>
           ))}
         </nav>
