@@ -28,26 +28,6 @@
 .ro-hero-left { min-width: 0; }
 .ro-hero-right { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 
-.ro-hero-head { display: flex; align-items: flex-start; gap: 26px; flex-wrap: wrap; }
-.ro-hero-head h1 {
-  font-family: var(--sans);
-  font-size: clamp(1.9rem, 3vw, 2.6rem);
-  font-weight: 700;
-  letter-spacing: -.045em;
-  line-height: 1.04;
-}
-.ro-hero-head h1 span { display: block; font-weight: 300; color: var(--text-2); }
-.ro-summary-line {
-  margin: 12px 0 0;
-  padding: 13px 15px;
-  border-left: 3px solid var(--ro-accent);
-  border-radius: 0 var(--r-sm) var(--r-sm) 0;
-  background: var(--surface-sunk);
-  color: var(--ro-ink);
-  font-size: .9rem;
-  line-height: 1.55;
-  font-weight: 550;
-}
 
 .ro-ring { position: relative; width: 180px; height: 180px; flex: none; }
 .ro-ring-v { position: absolute; inset: 0; display: flex; flex-direction: column;
@@ -214,12 +194,8 @@
      meets AA as text rather than only as a large graphic */
   --ro-watermelon: #D43C54;
   font-variant-numeric: tabular-nums; }
-.ro-hero-head h1 { font-family: var(--sans); flex: 1 1 260px; max-width: 36ch;
-  font-size: clamp(1.12rem, 1.55vw, 1.5rem); line-height: 1.22; letter-spacing: -.02em; }
-/* the label is two lines inside a 70px opening, so it needs the room */
 .ro-scope { margin-top: 8px; font-size: .74rem; color: var(--text-3); max-width: 52ch; line-height: 1.45; }
 .ro-config-note { font-size: .72rem; color: var(--text-3); line-height: 1.4; margin-top: -4px; }
-.ro-hero-head { align-items: center; }
 .ro-ring-arc { animation: none; transition: stroke-dashoffset 900ms var(--ease); }
 
 /* labelled sensitivity scale: ticks left of the line, markers right */
@@ -384,8 +360,6 @@
   .ro-hero { display: flex; flex-direction: column; }
   .ro-hero-left { display: contents; }
   .ro-hero-right { display: contents; }
-  .ro-hero-head { order: 1; }
-  .ro-scope { order: 2; }
   /* The result cards read before the configuration bar and its CTA: a
      mobile reader should see what the numbers say before being asked to
      open Scan Review, not the other way around. */
@@ -403,4 +377,110 @@
   .ro-cmp-grid, .ro-cmp-axis { left: 0; }
   .ro-cmp-grid { top: 70px; }
   .ro-cmp-unit { padding-left: 0; margin-top: 22px; }
+}
+
+
+/* ==================================================================== lede
+ * The page opens with one sentence and three figures instead of four charts.
+ * Readers of the earlier version reported not knowing where to look: four
+ * visualisations, a control with eight options and a cost card all sat above
+ * the fold with no plain statement of the result anywhere. A finding in
+ * words gives the eye somewhere to land before any chart appears.
+ */
+.ro-lede { margin-bottom: clamp(24px, 3vw, 34px); }
+.ro-lede h1 {
+  font-family: var(--sans);
+  font-size: clamp(1.3rem, 2.1vw, 1.85rem);
+  font-weight: 700; letter-spacing: -.03em; line-height: 1.16;
+  max-width: 32ch;
+}
+.ro-lede-main {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(20px, 3vw, 44px); align-items: center;
+  margin-top: clamp(14px, 1.8vw, 20px);
+}
+.ro-finding {
+  font-size: clamp(1rem, 1.3vw, 1.18rem);
+  line-height: 1.6; color: var(--text); max-width: 58ch; font-weight: 450;
+}
+
+/* Three figures: the gain, the cost and the limit, in that order. Equal
+   cards on one hairline grid, so no single figure outranks the others by
+   size — the earlier version showed the same percentage three times at
+   three different weights. */
+.ro-headline {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px; background: var(--divider);
+  border: 1px solid var(--divider); border-radius: var(--r-lg);
+  overflow: hidden; list-style: none;
+  /* the ol's own inline padding would otherwise show the grid colour as a
+     bare strip down the left */
+  padding: 0;
+  margin: clamp(18px, 2.4vw, 26px) 0 0;
+}
+.ro-headline li { background: var(--surface); padding: 16px 18px 17px; min-width: 0; }
+.ro-headline .k { display: block; font-size: .68rem; font-weight: 650;
+  color: var(--text-3); letter-spacing: .02em; }
+.ro-headline .v { display: block; margin: 7px 0 8px; font-size: 1.6rem; font-weight: 700;
+  letter-spacing: -.04em; line-height: 1.05; color: var(--text); }
+.ro-headline .v i { font-style: normal; color: var(--text-3); font-weight: 400; margin: 0 3px; }
+.ro-headline .v em { font-style: normal; font-size: .45em; font-weight: 600;
+  color: var(--text-3); margin-left: 5px; letter-spacing: 0; }
+.ro-headline .n { display: block; font-size: .72rem; line-height: 1.5; color: var(--text-2); }
+/* The limit figure. Marked by a rule and by its wording, never by colour
+   alone. */
+.ro-headline li.warn { box-shadow: inset 3px 0 0 var(--ro-watermelon); }
+
+/* ====================================================== what it trades off
+ * The two plain definitions are the API's own metrics[] strings, so this
+ * block cannot drift from the thesis. Only the framing is written here.
+ */
+.ro-why { margin-top: clamp(26px, 3vw, 38px); padding-top: 24px;
+  border-top: 1px solid var(--divider); scroll-margin-top: 80px; }
+.ro-why-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ro-why-grid article { background: var(--surface-sunk); border-radius: var(--r-lg);
+  padding: 18px 20px; min-width: 0; }
+.ro-why-grid h3 { font-size: .95rem; font-weight: 700; letter-spacing: -.02em; }
+.ro-why-plain { margin-top: 8px; font-size: .88rem; line-height: 1.55; color: var(--text); }
+.ro-why-note { margin-top: 10px; padding-left: 11px; border-left: 2px solid var(--ro-accent);
+  font-size: .8rem; line-height: 1.5; color: var(--text-2); }
+.ro-why-foot { margin-top: 14px; font-size: .8rem; line-height: 1.55;
+  color: var(--text-2); max-width: 84ch; }
+
+/* ------------------------------------------------- inline term definitions
+ * Five terms appear before the glossary at the foot of the page, so they are
+ * explained where they are first used. Hover and keyboard focus both open
+ * the bubble; the same text sits on the element's aria-label, so a screen
+ * reader never depends on it and the bubble itself stays aria-hidden.
+ */
+.ro-term { position: relative; border-bottom: 1px dotted var(--text-3); cursor: help;
+  outline-offset: 3px; font-style: normal; }
+.ro-term-pop {
+  /* opens downward: every term sits in a note under its figure, so opening
+     upward covered the number the note was explaining */
+  position: absolute; top: calc(100% + 7px); left: 0; z-index: 30;
+  width: 18rem; max-width: 72vw;
+  background: var(--ink-900); color: var(--rg-100);
+  padding: 10px 12px; border-radius: var(--r);
+  font-size: .74rem; line-height: 1.5; font-weight: 400; letter-spacing: 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .22);
+  opacity: 0; visibility: hidden; transform: translateY(-3px); pointer-events: none;
+  transition: opacity 140ms var(--ease), transform 140ms var(--ease), visibility 140ms;
+}
+/* :focus as well as :focus-visible — the term is only reachable by Tab, so
+   any focus on it is deliberate and should open the definition. */
+.ro-term:hover .ro-term-pop,
+.ro-term:focus .ro-term-pop,
+.ro-term:focus-visible .ro-term-pop { opacity: 1; visibility: visible; transform: none; }
+
+@media (max-width: 1000px) {
+  .ro-headline { grid-template-columns: 1fr; }
+  .ro-why-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .ro-lede-main { grid-template-columns: 1fr; justify-items: start; }
+  .ro-lede h1 { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ro-term-pop { transition: none; }
 }
