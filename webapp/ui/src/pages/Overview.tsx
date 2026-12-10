@@ -76,6 +76,23 @@ function readResults(response: Maybe<Matrix>): Maybe<Results> {
 
 const plural = (n: number, one: string, many = one + 's') => (n === 1 ? one : many);
 
+/* Where to go next, and what is actually on each page.
+ *
+ * These were four bare pills. A title alone does not tell a reader whether a
+ * page is worth opening — "Full results by level" could be anything — so
+ * each one now carries a line describing what it holds. The wording is taken
+ * from what those pages actually do, not from their route titles. */
+const NEXT: { href: string; title: string; desc: string }[] = [
+  { href: '#candidates', title: 'Candidate explorer',
+    desc: 'Every flagged region in the cohort, one row each, filterable by model and setting.' },
+  { href: '#performance', title: 'Full results by level',
+    desc: 'Every recorded figure and column, at candidate, aneurysm, scan and patient level, with each denominator.' },
+  { href: '#dataset', title: 'Datasets and methods',
+    desc: 'The two cohorts broken down by patient, scan, aneurysm and candidate.' },
+  { href: '#limitations', title: 'Study limitations',
+    desc: 'Examiner questions, each marked by how far these results support it — directly, partially or not at all.' },
+];
+
 /* ------------------------------------------------------- inline glossary */
 
 /* The full list still lives in the Terms section at the foot of the page.
@@ -275,12 +292,16 @@ export function Overview() {
           <div><dt>Specificity (scan level)</dt><dd>Control scans with no flagged region, divided by all control scans. Undefined when a dataset has no control scans.</dd></div>
           <div><dt>Conservative, Primary, Aggressive</dt><dd>Second-stage thresholds fixed on development data before testing, from least to most strict.</dd></div>
         </dl>
-        <div className="ro-context-links">
-          <a href="#candidates">Candidate explorer</a>
-          <a href="#performance">Full results by level</a>
-          <a href="#dataset">Datasets and methods</a>
-          <a href="#limitations">Study limitations</a>
-        </div>
+        <nav className="ro-next-grid" aria-label="Where to go next">
+          {NEXT.map(n => (
+            <a className="ro-next-card" key={n.href} href={n.href}>
+              <span className="ro-next-k">{n.title}</span>
+              <Icon name="chevron" size={14} />
+              <span className="ro-next-d">{n.desc}</span>
+              <span className="ro-next-wash" aria-hidden="true" />
+            </a>
+          ))}
+        </nav>
       </section>
     </div>
   );

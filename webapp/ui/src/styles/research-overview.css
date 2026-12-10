@@ -337,11 +337,54 @@
 .ro-terms div { padding: 8px 0; border-bottom: 1px solid var(--divider); }
 .ro-terms dt { font-weight: 700; font-size: .84rem; }
 .ro-terms dd { margin: 2px 0 0; font-size: .8rem; color: var(--text-2); line-height: 1.45; }
-.ro-context-links { display: flex; gap: 8px; margin-top: 14px; }
-.ro-context-links a { padding: 8px 13px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--divider);
-  color: var(--accent-text); font-weight: 650; font-size: .8rem; text-decoration: none;
-  transition: transform var(--t-fast), box-shadow var(--t-fast), background var(--t-fast); }
-.ro-context-links a:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); background: var(--rg-50); }
+/* Where to go next: four cards rather than four pills, so each destination
+   can say what is on it instead of only naming itself.
+   The hover reveal is a soft accent wash rising from the bottom edge. It is
+   the one idea worth keeping from a photo-grid component that had no photos
+   to show here; the colour drain and the cursor-tracked spotlight that came
+   with it are left out on purpose. This is a navigation block at the foot of
+   a results page, not a gallery, and the page is already busy enough. */
+.ro-next-grid { display: grid; gap: 10px; margin-top: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(212px, 1fr)); }
+.ro-next-card {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start; gap: 5px 10px;
+  padding: 15px 16px; border-radius: var(--r-lg);
+  background: var(--surface); border: 1px solid var(--divider);
+  color: var(--text); text-decoration: none;
+  transition: transform var(--t-fast) var(--ease),
+              box-shadow var(--t-fast) var(--ease),
+              border-color var(--t-fast) var(--ease);
+}
+.ro-next-k { font-size: .86rem; font-weight: 650; letter-spacing: -.01em;
+  color: var(--accent-text); }
+.ro-next-d { grid-column: 1 / -1; font-size: .72rem; line-height: 1.5;
+  color: var(--text-2); }
+.ro-next-card svg { color: var(--text-3); margin-top: 1px;
+  transition: transform var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
+/* Behind the text, in front of the card's own background: a negative
+   z-index inside the card's own stacking context, which `isolation` pins
+   here so it cannot fall behind the page. */
+.ro-next-wash { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(118% 74% at 50% 100%, var(--rg-100), transparent 70%);
+  opacity: 0; transition: opacity var(--t-slow) var(--ease); }
+.ro-next-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2);
+  border-color: var(--rg-200); }
+.ro-next-card:hover .ro-next-wash { opacity: 1; }
+.ro-next-card:hover svg { transform: translateX(2px); color: var(--accent); }
+/* Four across on a wide page, two by two on a tablet. Left to auto-fit the
+   middle band lands on three and an orphan, which reads as a mistake — and
+   the fourth card is not less important than the other three. */
+@media (max-width: 1000px) {
+  .ro-next-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .ro-next-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ro-next-card:hover, .ro-next-card:hover svg { transform: none; }
+}
 
 /* reveal: 8px rise, 60ms stagger, once */
 .research-overview .reveal { --reveal-step: 60ms; }
