@@ -24,6 +24,7 @@ import { api, fmt, int, pct, type Matrix, type MatrixRow, type MetricDef, type M
 import { DATASETS } from '../shell/routes';
 import { Icon } from '../shell/Icon';
 import { Disclosure, Loading, Unavailable } from '../ui/primitives';
+import { HeroFigure } from '../three/HeroFigure';
 import { useReveal, useTween, usePrefersReducedMotion } from '../ui/motion';
 import '../styles/research-overview.css';
 
@@ -156,6 +157,7 @@ export function Overview() {
           : <>
             <div className="ro-lede-main">
               <p className="ro-finding">{findingText(lead, row, leadName)}</p>
+              <HeroFigure />
               <Ring value={row.fp_rejected_pct} />
             </div>
             <Headline data={lead} row={row} />

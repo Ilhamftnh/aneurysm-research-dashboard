@@ -395,8 +395,9 @@
   max-width: 32ch;
 }
 .ro-lede-main {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto;
-  gap: clamp(20px, 3vw, 44px); align-items: center;
+  /* finding | figure | ring */
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: clamp(16px, 2.2vw, 34px); align-items: center;
   margin-top: clamp(14px, 1.8vw, 20px);
 }
 .ro-finding {
@@ -483,4 +484,36 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ro-term-pop { transition: none; }
+}
+
+
+/* ------------------------------------------------------- the hero figure
+ * A glass bust with the brain inside it, built in three/HeroBust.ts. It sits
+ * between the finding and the ring: decorative, so it is skipped by the
+ * accessibility tree until it has something to show, and dropped entirely
+ * where there is no WebGL.
+ *
+ * The box reserves its size before the canvas exists, so nothing reflows
+ * when the model arrives 2 MB later.
+ */
+.ro-figure { margin: 0; flex: none; width: 236px;
+  opacity: 0; transition: opacity 900ms var(--ease); }
+.ro-figure.is-in { opacity: 1; }
+.ro-figure-host { width: 100%; height: 268px; }
+.ro-figure figcaption { margin-top: 2px; text-align: center;
+  font-size: .6rem; line-height: 1.35; color: var(--text-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ro-figure { transition: none; }
+}
+@media (max-width: 1180px) {
+  .ro-figure { width: 196px; }
+  .ro-figure-host { height: 226px; }
+}
+/* Stacked: the result comes before the decoration, so a reader scrolling on
+   a phone meets the finding and the ring first and the figure after. */
+@media (max-width: 860px) {
+  .ro-lede-main { grid-template-columns: 1fr; }
+  .ro-figure { order: 3; width: 100%; max-width: 260px; margin: 0 auto; }
+  .ro-figure-host { height: 250px; }
 }
