@@ -586,15 +586,25 @@
 .ro-fig-tilt { transform-style: preserve-3d;
   transition: transform 340ms var(--ease); }
 .ro-fig-spin { transform-style: preserve-3d;
-  animation: ro-bust-turn 22s cubic-bezier(.45, 0, .55, 1) infinite; }
+  animation: ro-bust-turn 10s cubic-bezier(.4, .08, .6, .92) infinite; }
 .ro-fig-spin img { display: block; width: 100%; height: auto;
   /* a cut-out with no shadow sits on the page rather than in it */
   filter: drop-shadow(0 16px 26px rgba(74, 58, 42, .16)); }
 
+/* The yaw alone was close to invisible: eleven degrees over a twenty-two
+   second there-and-back is about a third of a degree a second, which reads
+   as a still picture. Three changes together, rather than just a wider
+   angle, because the angle is capped by the image being flat.
+   Faster, so the sweep is ten seconds and not twenty-two. Eased closer to
+   a sine, so it keeps moving instead of crawling at both ends — which is
+   where it spends most of its time under the old curve. And carrying a
+   small sideways shift, because a head turning really does traverse as
+   well as rotate; the translation is what the eye actually catches, and it
+   buys visible motion without spending degrees this image does not have. */
 @keyframes ro-bust-turn {
-  0%   { transform: rotateY(-11deg); }
-  50%  { transform: rotateY(11deg); }
-  100% { transform: rotateY(-11deg); }
+  0%   { transform: rotateY(-14deg) translateX(-7px); }
+  50%  { transform: rotateY(14deg) translateX(7px); }
+  100% { transform: rotateY(-14deg) translateX(-7px); }
 }
 
 @media (max-width: 1180px) {

@@ -36,8 +36,11 @@ const LABEL = 'Illustration of a human head and shoulders in side profile, '
 
 /* How far the cursor tilts it, in degrees, at the edges of the box. Small:
    the plane has to stay close to face-on to keep reading as solid. */
+/* Kept small so the worst case — the cursor at a corner while the keyframe
+   is at the end of its sweep — stays at twenty degrees, where the plane is
+   still reading as a solid. */
 const TILT_X = 5;
-const TILT_Y = 7;
+const TILT_Y = 6;
 
 export function HeroFigure() {
   const host = useRef<HTMLDivElement>(null);
