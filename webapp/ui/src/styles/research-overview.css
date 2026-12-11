@@ -576,7 +576,7 @@
  * roughly twenty a plane stops reading as a solid and starts reading as a
  * card being turned over.
  */
-.ro-figure { margin: 0; flex: none; width: 250px;
+.ro-figure { margin: 0; flex: none; width: 340px;
   opacity: 0; transition: opacity 700ms var(--ease); }
 .ro-figure.is-in { opacity: 1; }
 .ro-figure figcaption { margin-top: 4px; text-align: center;
@@ -598,11 +598,11 @@
 }
 
 @media (max-width: 1180px) {
-  .ro-figure { width: 208px; }
+  .ro-figure { width: 272px; }
 }
 /* Stacked: the result comes before the decoration, so a reader scrolling on
    a phone meets the finding and the ring first and the figure after. */
 @media (max-width: 860px) {
   .ro-lede-main { grid-template-columns: 1fr; }
-  .ro-figure { order: 3; width: 100%; max-width: 272px; margin: 0 auto; }
+  .ro-figure { order: 3; width: 100%; max-width: 330px; margin: 0 auto; }
 }
