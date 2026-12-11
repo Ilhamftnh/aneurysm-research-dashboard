@@ -564,47 +564,34 @@
 
 
 /* ------------------------------------------------------- the hero figure
- * The anatomical illustration, turning slowly in CSS 3D. Driven by
- * three/HeroFigure.tsx, which adds the cursor tilt on the middle element.
+ * Two layers in one square: the supplied illustration, which paints at
+ * once, and the WebGL bust behind it, which arrives a couple of seconds
+ * later and crossfades in. See three/HeroFigure.tsx for why the swap
+ * happens at all — the short version is that a flat image cannot turn past
+ * ninety degrees and the model turns a full hundred and eighty.
  *
- * Three nested transforms: perspective here, the cursor tilt on .ro-fig-tilt
- * from an inline style, the keyframe yaw on .ro-fig-spin. One element could
- * not carry all three, because a keyframe and an inline style cannot both
- * write transform.
- *
- * The yaw stays inside about eleven degrees. It is a flat image, so past
- * roughly twenty a plane stops reading as a solid and starts reading as a
- * card being turned over.
+ * The poster keeps the box's height, so the canvas can be absolutely
+ * positioned over it and nothing reflows when the model arrives.
  */
-.ro-figure { margin: 0; flex: none; width: 340px;
-  opacity: 0; transition: opacity 700ms var(--ease); }
-.ro-figure.is-in { opacity: 1; }
+.ro-figure { margin: 0; flex: none; width: 340px; }
 .ro-figure figcaption { margin-top: 4px; text-align: center;
   font-size: .6rem; line-height: 1.35; color: var(--text-3); }
 
-.ro-fig3d { perspective: 1150px; perspective-origin: 50% 42%; }
-.ro-fig-tilt { transform-style: preserve-3d;
-  transition: transform 340ms var(--ease); }
-.ro-fig-spin { transform-style: preserve-3d;
-  animation: ro-bust-turn 10s cubic-bezier(.4, .08, .6, .92) infinite; }
-.ro-fig-spin img { display: block; width: 100%; height: auto;
-  /* a cut-out with no shadow sits on the page rather than in it */
-  filter: drop-shadow(0 16px 26px rgba(74, 58, 42, .16)); }
+.ro-fig-stack { position: relative; }
+.ro-fig-poster { display: block; width: 100%; height: auto;
+  filter: drop-shadow(0 16px 26px rgba(74, 58, 42, .16));
+  transition: opacity 900ms var(--ease); }
+.ro-fig-host { position: absolute; inset: 0; opacity: 0;
+  transition: opacity 900ms var(--ease); }
+.ro-fig-host canvas { display: block; width: 100%; height: 100%; }
+/* The handover. Both layers are the same figure, so a plain crossfade
+   reads as the picture resolving rather than as one thing replacing
+   another. */
+.ro-figure.is-live .ro-fig-poster { opacity: 0; }
+.ro-figure.is-live .ro-fig-host { opacity: 1; }
 
-/* The yaw alone was close to invisible: eleven degrees over a twenty-two
-   second there-and-back is about a third of a degree a second, which reads
-   as a still picture. Three changes together, rather than just a wider
-   angle, because the angle is capped by the image being flat.
-   Faster, so the sweep is ten seconds and not twenty-two. Eased closer to
-   a sine, so it keeps moving instead of crawling at both ends — which is
-   where it spends most of its time under the old curve. And carrying a
-   small sideways shift, because a head turning really does traverse as
-   well as rotate; the translation is what the eye actually catches, and it
-   buys visible motion without spending degrees this image does not have. */
-@keyframes ro-bust-turn {
-  0%   { transform: rotateY(-14deg) translateX(-7px); }
-  50%  { transform: rotateY(14deg) translateX(7px); }
-  100% { transform: rotateY(-14deg) translateX(-7px); }
+@media (prefers-reduced-motion: reduce) {
+  .ro-fig-poster, .ro-fig-host { transition: none; }
 }
 
 @media (max-width: 1180px) {
