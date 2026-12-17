@@ -378,4 +378,4 @@ code, .code { font-family: var(--mono); font-size: 0.86em;
 /* On a small tile a 250px light is a flat wash rather than a highlight. */
 .note[data-lit],
 .mc-kpis li[data-lit],
-.ro-headline li[data-lit] { --glow-size: 180px; }
+.ro-kpis > li[data-lit] { --glow-size: 190px; }

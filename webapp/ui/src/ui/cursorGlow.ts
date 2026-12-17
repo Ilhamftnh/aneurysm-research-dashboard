@@ -36,7 +36,7 @@ const PANELS = [
      reveal of their own in research-overview.css, and running a cursor
      light over that was two effects arguing. */
   '.ro-next-card',
-  '.ro-headline li',
+  '.ro-kpis > li',
   '.ro-why-grid article',
   '.ro-cmp',
   '.mc-kpis li',

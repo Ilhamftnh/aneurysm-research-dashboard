@@ -330,34 +330,115 @@ function findingText(data: Ready, row: MatrixRow, name: string) {
     + `${int(L.tp)} of the ${int(L.annotated)} aneurysms those scans contained.`;
 }
 
-/* Three figures: the gain, the cost, and the limit. The third is the one a
-   first-time reader otherwise meets as a bare "specificity 0.0%" further
-   down and reads as a broken system. */
+/* The KPI row, after the reference mockup: four cards on one line — the
+   reading load, the reduction, the aneurysms found and the aneurysms missed
+   — with the healthy-scan card kept as a full-width strip beneath them.
+   That last one is the figure a first-time reader otherwise meets as a bare
+   "specificity 0.0%" further down and reads as a broken system, so it keeps
+   its own sentence rather than being squeezed into a fifth column.
+
+   Setting names are the row's own (Conservative, Primary, Aggressive), which
+   are Chapter 4's. The mockup's "strict" and "balanced" appear nowhere in
+   the manuscript, and the pre-registration argument needs a setting called
+   Primary to point at.
+
+   Every figure here comes off the matrix row; nothing is typed in. */
 function Headline({ data, row }: { data: Ready; row: MatrixRow }) {
   const L = row.lesion;
   const sc = row.scan;
-  const dropped = L.lost_to_filter;
+  const base = data.baseline;
+  const missed = Math.max(0, L.annotated - L.tp);
+  const removed = fpRemoved(row, base) ?? 0;
+  const delta = (base.fp_per_scan ?? 0) - (row.fp_per_scan ?? 0);
+  const removedShare = data.fpProposed ? removed / data.fpProposed : 0;
+
+  /* The planned setting is shown alongside whenever the reader is looking at
+     another setting of the same classifier, so the comparison the thesis
+     makes is always on screen. */
+  const planned = (row.family === 'rf' || row.family === 'svm') && row.setting !== 'Primary'
+    ? data.filters.find(r => r.family === row.family && r.setting === 'Primary') ?? null
+    : null;
+  const steps = [
+    { key: 'base', label: 'Detector alone', v: base.fp_per_scan },
+    ...(planned ? [{ key: 'mid', label: planned.setting, v: planned.fp_per_scan }] : []),
+    { key: 'on', label: row.family === 'prior-art' ? 'Volume rule' : row.setting, v: row.fp_per_scan },
+  ];
+  const top = Math.max(1, ...steps.map(st => st.v ?? 0));
+
+  /* One square per annotated aneurysm. Found is solid, removed by the filter
+     is hatched, never found is hollow: three shapes, so the split survives
+     greyscale and colour-blindness rather than living in the colour alone. */
+  const squares = [
+    ...Array.from({ length: L.tp }, () => 'found'),
+    ...Array.from({ length: L.lost_to_filter }, () => 'lost'),
+    ...Array.from({ length: L.never_proposed }, () => 'never'),
+  ];
+  const gridLabel = `${int(L.tp)} of ${int(L.annotated)} annotated aneurysms found; `
+    + `${int(L.lost_to_filter)} removed by the filter; `
+    + `${int(L.never_proposed)} never found by the first stage.`;
+
   return (
-    <ol className="ro-headline">
+    <ul className="ro-kpis">
       <li>
-        <span className="k">False alarms on an average scan</span>
-        <b className="v">{fmt(data.baseline.fp_per_scan)} <i>→</i> {fmt(row.fp_per_scan)}</b>
+        <div className="ro-kpi-h">
+          <span className="k">False alarms per scan</span>
+          {delta > 0 && <span className="ro-kpi-chip">−{fmt(delta)}</span>}
+        </div>
+        <b className="v">{fmt(row.fp_per_scan)}</b>
+        <div className="ro-kpi-steps">
+          {steps.map(st => (
+            <div key={st.key} className={'ro-kpi-step ' + st.key}>
+              <span className="l">{st.label}</span>
+              <span className="t"><i style={{ width: `${Math.max(3, ((st.v ?? 0) / top) * 100)}%` }} /></span>
+              <span className="x">{fmt(st.v)}</span>
+            </div>
+          ))}
+        </div>
         <span className="n">
-          A <Term k="false alarm">false alarm</Term> is a region flagged that is not an
-          aneurysm. This is the pile a radiologist has to look through.
+          A <Term k="false alarm">false alarm</Term> is a flagged region that is not an aneurysm.
         </span>
       </li>
+
       <li>
-        <span className="k">Aneurysms found</span>
-        <b className="v">{int(data.baseline.lesion.tp)} <i>→</i> {int(L.tp)}<em>of {int(L.annotated)}</em></b>
+        <div className="ro-kpi-h">
+          <span className="k">False alarms removed</span>
+          <span className="ro-kpi-chip">{pct(row.fp_rejected_pct, 1)}</span>
+        </div>
+        <b className="v">{int(removed)}<em>of {int(data.fpProposed)}</em></b>
+        <span className="ro-kpi-bar" aria-hidden="true">
+          <i style={{ width: `${(removedShare * 100).toFixed(1)}%` }} />
+        </span>
+        <span className="n">{int(row.candidate.fp)} still reach the reader.</span>
+      </li>
+
+      <li>
+        <div className="ro-kpi-h">
+          <span className="k">Aneurysms found</span>
+          <span className="ro-kpi-chip">{pct(L.sensitivity_pct, 1)}</span>
+        </div>
+        <b className="v">{int(L.tp)}<em>of {int(L.annotated)}</em></b>
+        <span className="ro-kpi-dots" role="img" aria-label={gridLabel}>
+          {squares.map((kind, i) => <i key={i} className={kind} />)}
+        </span>
+        <span className="n">Each square is one annotated aneurysm.</span>
+      </li>
+
+      <li className={missed > 0 ? 'miss' : undefined}>
+        <div className="ro-kpi-h">
+          <span className="k">Aneurysms missed</span>
+          <span className="ro-kpi-chip">{int(missed)} total</span>
+        </div>
+        <b className="v">{int(missed)}<em>of {int(L.annotated)}</em></b>
+        <span className="ro-kpi-dots small" aria-hidden="true">
+          {squares.filter(k => k !== 'found').map((kind, i) => <i key={i} className={kind} />)}
+        </span>
         <span className="n">
-          {dropped > 0
-            ? <>The filter dropped {int(dropped)} {plural(dropped, 'aneurysm')} the detector had
-                already found. That is the price of the reduction on the left.</>
-            : <>The filter dropped no aneurysm the detector had already found.</>}
+          {int(L.lost_to_filter)} removed by the filter · {int(L.never_proposed)} never
+          found by the first stage, which no filter can recover.
         </span>
       </li>
-      <li className={sc.control > 0 && sc.tn === 0 ? 'warn' : undefined}>
+
+      <li className={'ro-kpi-spec' + (sc.control > 0 && sc.tn === 0 ? ' warn' : '')}>
         <span className="k">Healthy scans left unflagged</span>
         <b className="v">{sc.control > 0 ? <>{int(sc.tn)}<em>of {int(sc.control)}</em></> : <>n/a</>}</b>
         <span className="n">
@@ -370,7 +451,7 @@ function Headline({ data, row }: { data: Ready; row: MatrixRow }) {
                   (<Term k="specificity">specificity</Term> {pct(sc.specificity_pct, 1)}).</>}
         </span>
       </li>
-    </ol>
+    </ul>
   );
 }
 
