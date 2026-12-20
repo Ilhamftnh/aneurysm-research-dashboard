@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sidebar } from './shell/Sidebar';
-import { DATASETS, DEFAULT_ROUTE, byId, parseHash } from './shell/routes';
+import { DEFAULT_ROUTE, byId, parseHash } from './shell/routes';
 import { DatasetCtx } from './ui/primitives';
 import type { Dataset } from './api';
 import { PAGES } from './pages';
@@ -42,23 +42,10 @@ export function App() {
 
       <div className="shell">
         <Sidebar route={route} />
+        {/* No page toolbar. Its two jobs moved: the dataset control is in the
+            rail, where the cohort stays in view on every page, and the page
+            title is the page's own h1 rather than a second copy above it. */}
         <div className="main">
-          <div className="toolbar" role="region" aria-label="Page and dataset">
-            <p className="toolbar-title">{current.title}</p>
-            {current.scoped && (
-              <label className="toolbar-dataset">
-                <span>Dataset</span>
-                <select value={dataset} onChange={event => setDataset(event.target.value as Dataset)}>
-                  {DATASETS.map(item => (
-                    <option key={item.key} value={item.key}>
-                      {item.name} ({item.detail.toLowerCase()})
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-          </div>
-
           <main className="content" id="main" tabIndex={-1} ref={content}>
             <div className="page" key={route}>
               {!OWN_H1.has(route) && (

@@ -274,7 +274,7 @@ export function Comparison() {
       {/* -------------------------------------------- detailed results */}
       <RevealSection className="section">
         <header>
-          <h2>What it gained, and what it cost</h2>
+          <h2>Gain and cost</h2>
           <p className="prose">
             <strong>{row.label}</strong> against the detector on its own. The
             two columns are the same size on purpose. The gain is counted in
@@ -382,7 +382,7 @@ export function Comparison() {
 
       <RevealSection className="section">
         <header>
-          <h2>Why each missed aneurysm was missed</h2>
+          <h2>Stage at which each aneurysm was missed</h2>
           <p className="prose">
             An aneurysm can be missed in two ways, and the remedy differs.
             Counting them together hides which stage is responsible.

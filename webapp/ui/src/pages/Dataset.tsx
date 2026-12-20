@@ -196,7 +196,7 @@ export function DatasetPage({ sub }: { sub?: string | null }) {
       </RevealSection>
 
       <RevealSection aria-labelledby="evidence-composition-heading">
-        <h2 id="evidence-composition-heading">What’s in each dataset?</h2>
+        <h2 id="evidence-composition-heading">Cohort composition</h2>
         <div className="evidence-controls">
           <label className="evidence-dataset">
             <span>Dataset</span>
@@ -233,15 +233,15 @@ export function DatasetPage({ sub }: { sub?: string | null }) {
             <li>Brisbane contributed 50 of 61 scans with markings. Some scans were excluded because the images and markings did not line up or had different numbers of slices.</li>
           </ul>
         </Disclosure>
-        <LinkCards links={EVIDENCE_LINKS} label="The evidence behind these pages" />
+        <LinkCards links={EVIDENCE_LINKS} label="Evidence behind these pages" />
       </RevealSection>
 
       <RevealSection aria-labelledby="evidence-reference-heading">
         <h2 id="evidence-reference-heading">Reference material</h2>
-        <h3 className="evidence-sub">How the system was built and checked</h3>
-        <LinkCards links={BUILD_LINKS} label="How the system was built and checked" />
-        <h3 className="evidence-sub">Background on aneurysms</h3>
-        <LinkCards links={LEARN_LINKS} label="Background on aneurysms" />
+        <h3 className="evidence-sub">Development and audit</h3>
+        <LinkCards links={BUILD_LINKS} label="Development and audit" />
+        <h3 className="evidence-sub">Background material</h3>
+        <LinkCards links={LEARN_LINKS} label="Background material" />
       </RevealSection>
     </div>
   );

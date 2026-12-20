@@ -68,27 +68,28 @@ const STEPS: Step[] = [
          'labelled.',
   },
   {
-    id: 'healthy', short: 'Healthy', stage: 'aneurysm', mode: 'normal',
-    title: 'A healthy artery',
-    body: <>Close up, one artery divides into two. The wall is smooth and
-      even all the way round, and blood passes the branch point without
-      pooling. Branch points matter because flowing blood strikes the wall
-      there head-on.</>,
-    look: 'Follow the moving dots: that is the direction of blood flow.',
-    alt: 'Close-up of one artery dividing into two branches, with a smooth ' +
-         'wall of even thickness and dots showing blood flowing through.',
-  },
-  {
     id: 'aneurysm', short: 'Aneurysm', stage: 'aneurysm', mode: 'unruptured',
-    title: 'An aneurysm: a bulge in the wall',
-    body: <>The same artery, the same view. One weakened patch of wall has
-      ballooned outward into a pouch, joined to the artery by a narrower
+    title: 'An aneurysm: a bulge in the arterial wall',
+    body: <>Close up at one of those branch points, a weakened patch of wall
+      has ballooned outward into a pouch, joined to the artery by a narrower
       neck. In this illustration it is about 5.6&nbsp;mm across. The wall is
       still intact. Most aneurysms like this cause no symptoms and are found
-      by chance on a scan done for another reason.</>,
-    look: 'Compare with the healthy view: only the bulge has changed.',
-    alt: 'The same artery with a rounded pouch bulging from the wall at the ' +
-         'branch point, labelled dome, neck and parent artery.',
+      by chance on a scan taken for another reason.</>,
+    look: 'The pouch is the aneurysm; the vessel it grows from is the parent artery.',
+    alt: 'Close-up of one artery dividing into two, with a rounded pouch ' +
+         'bulging from the wall at the branch point, labelled dome, neck ' +
+         'and parent artery.',
+  },
+  {
+    id: 'healthy', short: 'Healthy', stage: 'aneurysm', mode: 'normal',
+    title: 'The same artery without one',
+    body: <>The wall is smooth and even all the way round, and blood passes
+      the branch point without pooling. Branch points matter because flowing
+      blood strikes the wall there head-on, which is why aneurysms form at
+      them rather than along a straight vessel.</>,
+    look: 'Only the bulge has gone; follow the moving dots for the direction of flow.',
+    alt: 'The same artery dividing into two branches, with a smooth wall of ' +
+         'even thickness and dots showing blood flowing through.',
   },
   {
     id: 'rupture', short: 'Rupture', stage: 'aneurysm', mode: 'rupture',
@@ -407,7 +408,7 @@ export function Aneurysms({ sub }: { sub?: string | null }) {
 
       <section className="section after">
         <header>
-          <h2>So what is a false alarm, exactly?</h2>
+          <h2>What counts as a false positive</h2>
         </header>
         <p className="lede">
           A place the AI marked as possibly an aneurysm, where the reference
