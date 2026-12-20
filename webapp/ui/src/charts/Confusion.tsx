@@ -24,35 +24,46 @@ export function ConfusionMatrix({ cells, unit, note, specificity }: {
 
   return (
     <div className="cm">
-      <div className="cm-grid" role="table"
-           aria-label={`Confusion matrix at ${unit} level`}>
-        <span className="cm-corner" />
-        <span className="cm-h">Actually positive</span>
-        <span className="cm-h">Actually negative</span>
-
-        <span className="cm-rh">Flagged</span>
-        <span className="cm-cell tp">
-          <b className="num">{int(tp)}</b><em>true positive</em>
-        </span>
-        <span className="cm-cell fp">
-          <b className="num">{int(fp)}</b><em>false positive</em>
-        </span>
-
-        <span className="cm-rh">Not flagged</span>
-        <span className="cm-cell fn">
-          <b className="num">{int(fn)}</b><em>false negative</em>
-        </span>
-        {tn_defined ? (
-          <span className="cm-cell tn">
-            <b className="num">{int(tn)}</b><em>true negative</em>
-          </span>
-        ) : (
-          <span className="cm-cell undef">
-            <b aria-hidden="true">—</b>
-            <em>undefined at this level</em>
-          </span>
-        )}
-      </div>
+      {/* A real table, not a grid of spans with role="table" on the wrapper:
+          a screen reader needs rows and cells to read a matrix, and a flat
+          grid gives it neither. The CSS lays the table out on a grid. */}
+      <table className="cm-grid">
+        <caption className="vh">Confusion matrix at {unit} level</caption>
+        <thead>
+          <tr>
+            <td className="cm-corner" />
+            <th scope="col" className="cm-h">Actually positive</th>
+            <th scope="col" className="cm-h">Actually negative</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" className="cm-rh">Flagged</th>
+            <td className="cm-cell tp">
+              <b className="num">{int(tp)}</b><em>true positive</em>
+            </td>
+            <td className="cm-cell fp">
+              <b className="num">{int(fp)}</b><em>false positive</em>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row" className="cm-rh">Not flagged</th>
+            <td className="cm-cell fn">
+              <b className="num">{int(fn)}</b><em>false negative</em>
+            </td>
+            {tn_defined ? (
+              <td className="cm-cell tn">
+                <b className="num">{int(tn)}</b><em>true negative</em>
+              </td>
+            ) : (
+              <td className="cm-cell undef">
+                <b aria-hidden="true">—</b>
+                <em>undefined at this level</em>
+              </td>
+            )}
+          </tr>
+        </tbody>
+      </table>
 
       <dl className="cm-derived">
         <div><dt>Sensitivity</dt><dd className="num">{pct(sens)}</dd></div>

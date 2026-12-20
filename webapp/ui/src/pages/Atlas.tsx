@@ -266,7 +266,7 @@ export function Atlas() {
           used under CC BY-SA 4.0 — and it is not reconstructed from anyone's
           TOF-MRA scan. No number anywhere in this dashboard is derived from
           it. To see real arteries from a real volume, open the{' '}
-          <a href="#studio">Scan Studio</a>.
+          <a href="#studio">Scan review</a>.
           {ready ? (
             <> It is carrying {ready.arteries} artery meshes and{' '}
               {ready.tissue} brain structures.</>

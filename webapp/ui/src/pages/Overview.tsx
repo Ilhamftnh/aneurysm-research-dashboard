@@ -175,7 +175,7 @@ export function Overview() {
             <div className="ro-lede-main">
               <p className="ro-finding">{findingText(lead, row, leadName)}</p>
               <HeroFigure />
-              <Ring value={row.fp_rejected_pct} />
+              <Ring value={row.fp_rejected_pct} caption={`${systemName(row)} · ${leadName} ${CONTEXT.internal.role.toLowerCase()}`} />
             </div>
             <Headline data={lead} row={row} />
           </>}
@@ -194,73 +194,50 @@ export function Overview() {
         <TradeOff lead={lead} row={row} />
       </section>
 
-      {/* ------------------------------------------- 3. the figures themselves */}
-      <section className="ro-hero" aria-labelledby="ro-detail-title">
-        <h2 id="ro-detail-title" className="vh">Results in detail</h2>
-        <div className="ro-hero-left">
-          <div className="ro-stage">
-            {lead && row && <SensitivityScale baseline={lead.baseline} row={row} />}
-
-            <figure className="ro-brain">
-              <img src="/static/app/anatomy/brain-poster.png"
-                   alt="Illustration of the brain and cerebral arteries" />
-            </figure>
-
-            <span className="ro-chip-float"><i />Cerebral arteries (illustration)</span>
-
-            {lead && (
-              <aside className="ro-glass" aria-label="Dataset shown">
-                <small>{CONTEXT.internal.role}</small>
-                <b>{leadName}</b>
-                <p>{int(lead.scans)} scans · {int(lead.lesions)} annotated aneurysms</p>
-              </aside>
-            )}
-
-            {lead && row && (
-              <div className="ro-mini">
-                <span className="k">False alarms per scan</span>
-                <b>{fmt(row.fp_per_scan)}<em>{systemName(row)}</em></b>
-                <Lollipop rows={series} selected={row} hot={hot} setHot={setHot} />
-                <span className="n">Baseline {fmt(lead.baseline.fp_per_scan)}. One stem per system, {series.length} in total. Lower is better.</span>
-              </div>
-            )}
-
-            {lead && row && (
-              <span className="ro-tag-float">{int(row.lesion.tp)} of {int(row.lesion.annotated)} found ({pct(row.lesion.sensitivity_pct, 1)})</span>
-            )}
-          </div>
-          <p className="ro-stage-note">Anatomical illustration, not a participant scan. No detections are shown on it.</p>
-        </div>
-
-        <div className="ro-hero-right">
-          <div className="ro-actionbar">
-            <div className="ro-actionbar-box">
-              <b id="ro-config-l">Showing</b>
-              <label className="ro-actionbar-select">
-                <span className="vh">Filter configuration shown on this page</span>
-                <select value={choice} onChange={e => setChoice(e.target.value)}
-                        disabled={!options.length} aria-describedby="ro-config-note">
-                  <option value="lowest">Fewest false alarms per scan</option>
-                  {options.map(o => <option key={rowKey(o)} value={rowKey(o)}>{systemName(o)}</option>)}
-                </select>
-              </label>
-            </div>
-            <a className="btn primary ro-cta" href="#aneurysms/aneurysm">View 3D illustration <Icon name="chevron" size={15} /></a>
-          </div>
-          <p id="ro-config-note" className="ro-config-note">
-            Changing this updates every figure on the page. Primary was the setting planned in
-            advance; Conservative and Aggressive were fixed on development data alongside it.
+      {/* ------------------------------------------- 3. every other setting
+          The cards above report one configuration. This section exists to
+          show the others and let the reader change which one the whole page
+          reports, so it holds only what is not already said above: the
+          picker, the eight systems side by side, and what the filtering
+          cost in aneurysms. An earlier version repeated the headline figure,
+          the sensitivity and the false-alarm rate here a second and third
+          time beside a decorative anatomical render. */}
+      <section id="ro-detail" className="ro-detail" aria-labelledby="ro-detail-title">
+        <header className="ro-section-head">
+          <h2 id="ro-detail-title">The other settings, and what this one cost</h2>
+          <p>
+            Eight systems were recorded on this dataset. Change the setting here and every
+            figure on the page follows it.
           </p>
+        </header>
 
-          <div className="ro-hero-grid reveal" ref={heroGrid}>
-            {!internal ? <article className="ro-k ro-k-main"><Loading what="internal test results" /></article>
-              : !lead ? <article className="ro-k ro-k-main"><Unavailable reason={(internal as { reason: string }).reason} /></article>
-              : !row ? <article className="ro-k ro-k-main"><Unavailable reason="This configuration was not evaluated on the internal test set." /></article>
-              : <>
-                <MainCard data={lead} row={row} name={leadName} series={series} hot={hot} setHot={setHot} />
-                <CostCard row={row} />
-              </>}
+        <div className="ro-actionbar">
+          <div className="ro-actionbar-box">
+            <b id="ro-config-l">Showing</b>
+            <label className="ro-actionbar-select">
+              <span className="vh">Filter configuration shown on this page</span>
+              <select value={choice} onChange={e => setChoice(e.target.value)}
+                      disabled={!options.length} aria-describedby="ro-config-note">
+                <option value="lowest">Fewest false alarms per scan</option>
+                {options.map(o => <option key={rowKey(o)} value={rowKey(o)}>{systemName(o)}</option>)}
+              </select>
+            </label>
           </div>
+          <a className="btn primary ro-cta" href="#aneurysms/aneurysm">View 3D illustration <Icon name="chevron" size={15} /></a>
+        </div>
+        <p id="ro-config-note" className="ro-config-note">
+          Primary was the setting planned in advance; Conservative and Aggressive were fixed on
+          development data alongside it.
+        </p>
+
+        <div className="ro-hero-grid reveal" ref={heroGrid}>
+          {!internal ? <article className="ro-k ro-k-main"><Loading what="internal test results" /></article>
+            : !lead ? <article className="ro-k ro-k-main"><Unavailable reason={(internal as { reason: string }).reason} /></article>
+            : !row ? <article className="ro-k ro-k-main"><Unavailable reason="This configuration was not evaluated on the internal test set." /></article>
+            : <>
+              <SystemsCard data={lead} row={row} name={leadName} series={series} hot={hot} setHot={setHot} />
+              <CostCard row={row} />
+            </>}
         </div>
       </section>
 
@@ -316,6 +293,15 @@ export function Overview() {
    it cannot fall out of step with the table. "About N in 10" keeps the
    proportion readable without implying more precision than a rounded
    percentage carries. */
+/* "its Aggressive setting", or just the system's name where there is no
+   setting to name. Used in the opening sentence so the headline figure is
+   never quoted without the configuration it belongs to. */
+function settingPhrase(row: MatrixRow) {
+  if (row.family === 'prior-art') return 'the volume rule';
+  if (row.family === 'rf' || row.family === 'svm') return `its ${row.setting} setting`;
+  return systemName(row);
+}
+
 function findingText(data: Ready, row: MatrixRow, name: string) {
   const before = data.baseline.fp_per_scan;
   const after = row.fp_per_scan;
@@ -324,7 +310,7 @@ function findingText(data: Ready, row: MatrixRow, name: string) {
   const L = row.lesion;
   return `On ${int(data.scans)} TOF-MRA ${plural(data.scans, 'scan')} from ${name}, `
     + `the detector on its own marked about ${Math.round(before ?? 0)} false alarms on an `
-    + `average scan. Adding the radiomics filter removed `
+    + `average scan. Adding the radiomics filter at ${settingPhrase(row)} removed `
     + (inTen != null ? `about ${inTen} in every 10 of them` : 'a large share of them')
     + `, bringing the average down to ${fmt(after)} — and it still found `
     + `${int(L.tp)} of the ${int(L.annotated)} aneurysms those scans contained.`;
@@ -504,28 +490,31 @@ function TradeOff({ lead, row }: { lead: Ready | null; row: MatrixRow | null }) 
 
 /* ================================================================ cards */
 
-function MainCard({ data, row, name, series, hot, setHot }: {
+/* The eight recorded systems on one scale, with the selected one picked
+   out. The headline share, the false-alarm rate and the sensitivity all
+   appear in the KPI row above, so none of them is repeated here as a
+   display figure: what this card adds is where the chosen setting sits
+   among the others. */
+function SystemsCard({ data, row, name, series, hot, setHot }: {
   data: Ready; row: MatrixRow; name: string; series: MatrixRow[];
   hot: string | null; setHot: (k: string | null) => void;
 }) {
-  const removed = useTween(row.fp_rejected_pct);
   return (
     <article className="ro-k ro-k-main" aria-labelledby="ro-main-l">
       <div className="ro-k-top">
         <div>
-          <span className="k" id="ro-main-l">{systemName(row)}</span>
-          <strong className="v">{fmt(removed, 1)}%</strong>
-          <span className="v-l">of false alarms removed</span>
+          <span className="k" id="ro-main-l">False alarms per scan</span>
+          <strong className="v-sub">Every recorded system and setting</strong>
         </div>
         <span className="ro-k-chip">{name}</span>
       </div>
       <div className="ro-k-bars">
         <Bars rows={series} selected={row} hot={hot} setHot={setHot} />
-        <div className="ro-k-bars-n"><b>{fmt(row.fp_per_scan)}</b><span>false alarms / scan</span></div>
+        <div className="ro-k-bars-n"><b>{fmt(row.fp_per_scan)}</b><span>selected</span></div>
       </div>
       <p className="ro-k-note">
-        {int(fpRemoved(row, data.baseline))} of {int(data.fpProposed)} false alarms removed; {int(row.candidate.fp)} kept.
-        Bars: false alarms per scan for each system, highest first.
+        Highest first; the filled bar is {systemName(row)}. The detector alone
+        is {fmt(data.baseline.fp_per_scan)}. Hover or focus a bar for its figures.
       </p>
     </article>
   );
@@ -558,30 +547,6 @@ function CostCard({ row }: { row: MatrixRow }) {
   );
 }
 
-/* ================================================================ left stage */
-
-/* Vertical sensitivity scale, 40–100 %. Two labelled markers: baseline and
-   the selected configuration. Values under 40 % sit at the bottom edge and
-   say so. */
-function SensitivityScale({ baseline, row }: { baseline: MatrixRow; row: MatrixRow }) {
-  const pos = (v: number | null) => v == null ? null : Math.max(0, Math.min(100, ((100 - v) / 60) * 100));
-  const b = pos(baseline.lesion.sensitivity_pct);
-  const a = pos(row.lesion.sensitivity_pct);
-  return (
-    <div className="ro-scale" role="img"
-         aria-label={`Sensitivity: baseline ${pct(baseline.lesion.sensitivity_pct, 1)}, ${systemName(row)} ${pct(row.lesion.sensitivity_pct, 1)}`}>
-      <span className="ro-scale-title">Sensitivity</span>
-      <div className="ro-scale-track">
-        {[100, 80, 60, 40].map(t => (
-          <span key={t} className="tick" style={{ top: pos(t) + '%' }}><i />{t}%</span>
-        ))}
-        {b != null && <span className="mark base" style={{ top: b + '%' }}><i />Baseline {pct(baseline.lesion.sensitivity_pct, 1)}</span>}
-        {a != null && <span className="mark after" style={{ top: a + '%' }}><i />After filter {pct(row.lesion.sensitivity_pct, 1)}</span>}
-      </div>
-    </div>
-  );
-}
-
 /* ================================================================ comparison */
 
 function Comparison({ results, pick }: {
@@ -597,53 +562,45 @@ function Comparison({ results, pick }: {
   if (!ready.length) return <Unavailable reason="Neither dataset has results available." />;
 
   const max = Math.max(10, ...ready.map(d => Math.ceil((d.baseline.fp_per_scan ?? 0) / 10) * 10));
-  const ticks = Array.from({ length: max / 10 + 1 }, (_, i) => i * 10);
-  const captionId = 'ro-cmp-cap';
+
+  /* Two panels, not one. The false-alarm panel alone made the external
+     cohort look like the better result, because its reading load drops to a
+     smaller number there. The measure that does not transfer is sensitivity,
+     which the limitations page calls a blocking finding, so it is shown
+     beside it at the same size rather than folded into the counts table. */
+  const panels: Panel[] = [
+    {
+      key: 'fp',
+      title: 'False alarms per scan',
+      hint: 'Lower is better',
+      max,
+      value: r => r.fp_per_scan,
+      text: r => fmt(r.fp_per_scan),
+      spoken: r => `${fmt(r.fp_per_scan)} false alarms per scan`,
+    },
+    {
+      key: 'sens',
+      title: 'Aneurysms found',
+      hint: 'Higher is better',
+      max: 100,
+      value: r => r.lesion.sensitivity_pct,
+      text: r => `${int(r.lesion.tp)} of ${int(r.lesion.annotated)}`,
+      note: r => pct(r.lesion.sensitivity_pct, 1),
+      spoken: r => `${int(r.lesion.tp)} of ${int(r.lesion.annotated)} aneurysms found, ${pct(r.lesion.sensitivity_pct, 1)}`,
+    },
+  ];
 
   return (
     <>
-      <figure className="ro-cmp" aria-describedby={captionId}>
-        <div className="ro-cmp-legend" aria-hidden="true">
-          <span><i className="k-base" />Baseline (3D U-Net)</span>
-          <span><i className="k-after" />Selected configuration</span>
-        </div>
-        <div className="ro-cmp-plot" role="img"
-             aria-label={groups.map(g => g.data?.available && g.row
-               ? `${g.name}: baseline ${fmt(g.data.baseline.fp_per_scan)}, ${systemName(g.row)} ${fmt(g.row.fp_per_scan)} false alarms per scan`
-               : `${g.name}: not available`).join('. ')}>
-          <div className="ro-cmp-grid" aria-hidden="true">
-            {ticks.map(t => <span key={t} style={{ left: (t / max) * 100 + '%' }} />)}
-          </div>
-          {groups.map(g => (
-            <div className="ro-cmp-group" key={g.key}>
-              <div className="ro-cmp-label">
-                <small>{CONTEXT[g.key]?.role}</small>
-                <b>{g.name}</b>
-              </div>
-              {g.data?.available && g.row ? (
-                <div className="ro-cmp-bars">
-                  <Bar cls="base" label="Baseline" v={g.data.baseline.fp_per_scan} max={max} />
-                  <Bar cls="after" label={systemName(g.row)} v={g.row.fp_per_scan} max={max} />
-                </div>
-              ) : <p className="ro-na">{g.data && !g.data.available ? g.data.reason : 'Configuration not evaluated on this dataset.'}</p>}
-            </div>
-          ))}
-          <div className="ro-cmp-axis" aria-hidden="true">
-            {ticks.map(t => <span key={t} style={{ left: (t / max) * 100 + '%' }}>{t}</span>)}
-          </div>
-          <p className="ro-cmp-unit" aria-hidden="true">False alarms per scan (shared scale)</p>
-        </div>
-        <figcaption id={captionId}>
-          Bars show false alarms per scan, the study’s primary measure; shorter is better. Both
-          datasets use one scale. The external drop is smaller because the detector found fewer
-          of that hospital’s aneurysms in the first place — the counts are in the table below.
-        </figcaption>
-      </figure>
+      <div className="ro-cmp-pair">
+        {panels.map(panel => <ComparePanel key={panel.key} panel={panel} groups={groups} />)}
+      </div>
+      <p className="ro-cmp-read">{compareReading(groups)}</p>
 
       {/* The full counts are what an examiner checks and what a first-time
           reader skips. Collapsed, not removed. */}
       <Disclosure summary="Show all counts and denominators" count={`${ready.length * 2} rows`}>
-        <div className="ro-table-wrap">
+        <div className="ro-table-wrap" tabIndex={0}>
           <table className="ro-table">
             <caption>Values plotted above, with counts and denominators</caption>
             <thead>
@@ -689,19 +646,91 @@ function Comparison({ results, pick }: {
   );
 }
 
-function Bar({ cls, label, v, max }: { cls: string; label: string; v: number | null; max: number }) {
+type Group = { key: string; name: string; data: Maybe<Results> | null; row: MatrixRow | null };
+
+type Panel = {
+  key: string;
+  title: string;
+  hint: string;
+  max: number;
+  value: (r: MatrixRow) => number | null;
+  text: (r: MatrixRow) => string;
+  note?: (r: MatrixRow) => string;
+  spoken: (r: MatrixRow) => string;
+};
+
+/* One measure, both cohorts, detector and filter. Both panels are built from
+   the same component so the two cannot drift apart in layout or wording. */
+function ComparePanel({ panel, groups }: { panel: Panel; groups: Group[] }) {
+  const label = groups.map(g => g.data?.available && g.row
+    ? `${g.name}: detector alone ${panel.spoken(g.data.baseline)}, `
+      + `${systemName(g.row)} ${panel.spoken(g.row)}`
+    : `${g.name}: not available`).join('. ');
+
+  return (
+    <figure className="ro-cmp">
+      <figcaption className="ro-cmp-h">
+        <b>{panel.title}</b><span>{panel.hint}</span>
+      </figcaption>
+      <div className="ro-cmp-plot" role="img" aria-label={`${panel.title}. ${label}`}>
+        {groups.map(g => (
+          <div className="ro-cmp-group" key={g.key}>
+            <div className="ro-cmp-label">
+              <small>{CONTEXT[g.key]?.role}</small>
+              <b>{g.name}</b>
+            </div>
+            {g.data?.available && g.row ? (
+              <div className="ro-cmp-bars">
+                <Bar cls="base" label="Detector alone" r={g.data.baseline} panel={panel} />
+                <Bar cls="after" label={systemName(g.row)} r={g.row} panel={panel} />
+              </div>
+            ) : <p className="ro-na">{g.data && !g.data.available ? g.data.reason : 'Configuration not evaluated on this dataset.'}</p>}
+          </div>
+        ))}
+      </div>
+    </figure>
+  );
+}
+
+function Bar({ cls, label, r, panel }: { cls: string; label: string; r: MatrixRow; panel: Panel }) {
+  const v = panel.value(r);
   return (
     <div className={'ro-cmp-bar ' + cls}>
       <span className="name">{label}</span>
-      <span className="track"><i style={{ width: v == null ? 0 : Math.min(100, (v / max) * 100) + '%' }} /></span>
-      <b>{fmt(v)}</b>
+      <span className="track"><i style={{ width: v == null ? 0 : Math.min(100, (v / panel.max) * 100) + '%' }} /></span>
+      <b>{panel.text(r)}{panel.note && <small>{panel.note(r)}</small>}</b>
     </div>
   );
 }
 
+/* What the two panels add up to, written from the figures rather than beside
+   them. The pattern this dataset shows — the reduction transfers, the
+   detection does not — is asserted only when the numbers still say so. */
+function compareReading(groups: Group[]) {
+  const pairs = groups.flatMap(g => (g.data?.available && g.row
+    ? [{ name: g.name, base: g.data.baseline, row: g.row }] : []));
+  if (pairs.length < 2) return 'Both cohorts are needed before the two can be compared.';
+  const [a, b] = pairs;
+  const sensDrop = (p: typeof a) => (p.base.lesion.sensitivity_pct ?? 0) - (p.row.lesion.sensitivity_pct ?? 0);
+  const removes = (p: typeof a) => p.row.fp_rejected_pct ?? 0;
+  const bothRemove = removes(a) > 50 && removes(b) > 50;
+  const worseOutside = (b.row.lesion.sensitivity_pct ?? 0) < (a.row.lesion.sensitivity_pct ?? 0);
+
+  return bothRemove && worseOutside
+    ? `The false-alarm reduction transfers: ${pct(removes(a), 1)} of them removed on `
+      + `${a.name}, ${pct(removes(b), 1)} on ${b.name}. Detection does not. On ${b.name} the `
+      + `detector already found fewer aneurysms before any filtering `
+      + `(${pct(b.base.lesion.sensitivity_pct, 1)} against ${pct(a.base.lesion.sensitivity_pct, 1)}), `
+      + `and the filter takes it to ${pct(b.row.lesion.sensitivity_pct, 1)}, a further `
+      + `${fmt(sensDrop(b), 1)} points. A threshold fixed on one hospital's scores does not `
+      + `behave the same way on another's.`
+    : `Compare the size of each change rather than the two cohorts directly: they contain `
+      + `different patients, and ${b.name} has no control scans.`;
+}
+
 /* ================================================================ figures */
 
-function Ring({ value }: { value: number | null }) {
+function Ring({ value, caption }: { value: number | null; caption: string }) {
   const reduced = usePrefersReducedMotion();
   const [drawn, setDrawn] = useState(reduced);
   useEffect(() => {
@@ -713,7 +742,7 @@ function Ring({ value }: { value: number | null }) {
   if (value == null) return null;
   const r = 75, c = 2 * Math.PI * r;
   return (
-    <div className="ro-ring" role="img" aria-label={pct(value, 1) + ' of false alarms removed'}>
+    <div className="ro-ring" role="img" aria-label={pct(value, 1) + ' of false alarms removed, ' + caption}>
       <svg width="180" height="180" viewBox="0 0 180 180" aria-hidden="true">
         <circle cx="90" cy="90" r={r} fill="none" stroke="#E0CFCA" strokeWidth="13" />
         <circle cx="90" cy="90" r={r} fill="none" stroke="#C2667A" strokeWidth="13"
@@ -722,43 +751,10 @@ function Ring({ value }: { value: number | null }) {
                 className="ro-ring-arc" transform="rotate(-90 90 90)" />
       </svg>
       <span className="ro-ring-v" aria-hidden="true"><b>{fmt(shown, 1)}<sup>%</sup></b><em>false alarms<br />removed</em></span>
-    </div>
-  );
-}
-
-function Lollipop({ rows, selected, hot, setHot }: {
-  rows: MatrixRow[]; selected: MatrixRow; hot: string | null; setHot: (k: string | null) => void;
-}) {
-  const max = Math.max(1, ...rows.map(r => r.fp_per_scan ?? 0));
-  const W = 210, H = 48, base = 43;
-  const step = rows.length > 1 ? (W - 18) / (rows.length - 1) : 0;
-  const tip = rows.find(r => rowKey(r) === hot) ?? null;
-  return (
-    <div className="ro-lolli">
-      <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="False alarms per scan for each system">
-        <line x1="0" y1={base} x2={W} y2={base} stroke="var(--divider-firm)" />
-        {rows.map((r, i) => {
-          const x = 9 + i * step, y = base - ((r.fp_per_scan ?? 0) / max) * 36, k = rowKey(r);
-          const cls = 'stem' + (k === rowKey(selected) ? ' on' : '') + (r.family === 'baseline' ? ' base' : '') + (hot === k ? ' hot' : '');
-          return (
-            <g key={k} className={cls} tabIndex={0} role="img"
-               aria-label={`${systemName(r)}: ${fmt(r.fp_per_scan)} false alarms per scan, sensitivity ${pct(r.lesion.sensitivity_pct, 1)}`}
-               onMouseEnter={() => setHot(k)} onMouseLeave={() => setHot(null)}
-               onFocus={() => setHot(k)} onBlur={() => setHot(null)}>
-              <rect x={x - step / 2} y="0" width={Math.max(step, 14)} height={H} fill="transparent" />
-              <line x1={x} y1={base} x2={x} y2={y} strokeLinecap="round" />
-              <circle cx={x} cy={y} r={k === rowKey(selected) ? 4.6 : 3.4} />
-            </g>
-          );
-        })}
-      </svg>
-      {tip && (
-        <div className="ro-tip show" role="tooltip"
-             style={{ left: ((9 + rows.indexOf(tip) * step) / W) * 100 + '%' }}>
-          <b>{systemName(tip)}</b>
-          {fmt(tip.fp_per_scan)} false alarms per scan · sensitivity {pct(tip.lesion.sensitivity_pct, 1)}
-        </div>
-      )}
+      {/* The headline number is one configuration on one cohort. Saying which
+          one, right under it, is the difference between a reported result and
+          a number an examiner has to go looking for. */}
+      <span className="ro-ring-cap" aria-hidden="true">{caption}</span>
     </div>
   );
 }

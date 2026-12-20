@@ -1466,9 +1466,21 @@
   border-top: 1px solid var(--divider);
   display: flex; flex-direction: column; justify-content: center;
   scroll-margin-top: 132px;
-  opacity: .55; transition: opacity var(--t-base) var(--ease);
+  /* No opacity fade on an inactive step. Every step is body text a reader
+     can scroll to and read, and fading the block dimmed its eyebrow to
+     2.4:1 and its controls to 4.2:1 — below the contrast floor, and not
+     fixable by colour inside the block, because the opacity applies to the
+     whole of it. The current step is marked by the accent rule below and by
+     the step bar at the top of the page, which is where that belongs. */
+  position: relative; padding-left: 18px;
 }
-.learn-act.is-on { opacity: 1; }
+.learn-act::before {
+  content: ""; position: absolute; left: 0; top: clamp(26px, 5vh, 56px);
+  bottom: clamp(26px, 5vh, 56px); width: 3px; border-radius: 2px;
+  background: var(--accent); opacity: 0;
+  transition: opacity var(--t-base) var(--ease);
+}
+.learn-act.is-on::before { opacity: 1; }
 .learn-act:last-child { min-height: 70vh; }
 .learn-act .kicker { font-family: var(--mono); font-size: .68rem;
   letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text);

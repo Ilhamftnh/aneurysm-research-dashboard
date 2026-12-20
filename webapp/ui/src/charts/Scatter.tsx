@@ -140,8 +140,11 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
 
   return (
     <div className="scatter-wrap">
+      {/* role="group", not "img": every point below is a focusable button,
+          and an image may not contain focusable children. The description
+          that was the image's label is the group's label. */}
       <svg viewBox={`0 0 ${W} ${H}`} className="scatter"
-           role="img"
+           role="group"
            aria-label={
              'Scatter plot of lesion sensitivity against false alarms per ' +
              'scan for each recorded operating point, every point labelled. ' +

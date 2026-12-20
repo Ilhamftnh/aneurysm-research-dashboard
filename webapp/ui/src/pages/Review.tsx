@@ -204,7 +204,7 @@ export function Limitations() {
             unrecoverable by any Stage-2 classifier. Raising system
             sensitivity above 97.56% requires a stronger detector, not a
             better filter. The scan is inspectable in the{' '}
-            <a href="#studio">Scan Studio</a>.
+            <a href="#studio">Scan review</a>.
           </p>
         </Disclosure>
         <Disclosure summary="Feature stability is uneven">

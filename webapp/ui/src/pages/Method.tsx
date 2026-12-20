@@ -62,7 +62,7 @@ export function Features() {
         </header>
         {reason ? <Unavailable reason={reason} />
           : !rows ? <Loading what="the feature set" /> : (
-          <div className="tbl-wrap">
+          <div className="tbl-wrap" tabIndex={0}>
             <table className="tbl">
               <thead><tr>
                 <th>Feature</th>
@@ -96,7 +96,7 @@ export function Features() {
         <header><h2>Feature importance</h2></header>
         {imp.reason ? <Unavailable reason={imp.reason} />
           : !imp.rows ? <Loading what="feature importance" /> : (
-          <div className="tbl-wrap">
+          <div className="tbl-wrap" tabIndex={0}>
             <table className="tbl">
               <thead><tr><th>Feature</th><th className="num">Importance</th></tr></thead>
               <tbody>
@@ -158,7 +158,7 @@ export function Training() {
             Stage 2</strong>, which removes candidates but never adds them.
           </p>
         </header>
-        <div className="tbl-wrap" style={{ maxWidth: 520 }}>
+        <div className="tbl-wrap" tabIndex={0} style={{ maxWidth: 520 }}>
           <table className="tbl">
             <thead><tr>
               <th className="num">Threshold</th>
@@ -197,7 +197,7 @@ export function Training() {
         </header>
         {prior.reason ? <Unavailable reason={prior.reason} />
           : !prior.rows ? <Loading what="the location-prior analysis" /> : (
-          <div className="tbl-wrap">
+          <div className="tbl-wrap" tabIndex={0}>
             <table className="tbl">
               <thead><tr>
                 <th>Measure</th><th className="num">Internal</th>
@@ -384,7 +384,7 @@ export function Exports() {
         <header><h2>Result tables</h2></header>
         {reason ? <Unavailable reason={reason} />
           : !rows ? <Loading what="the export list" /> : (
-          <div className="tbl-wrap">
+          <div className="tbl-wrap" tabIndex={0}>
             <table className="tbl">
               <thead><tr>
                 <th>File</th><th>Contents</th>
@@ -420,7 +420,7 @@ export function Exports() {
 
       <section className="section">
         <header><h2>Data sources</h2></header>
-        <div className="tbl-wrap">
+        <div className="tbl-wrap" tabIndex={0}>
           <table className="tbl">
             <thead><tr>
               <th>Dataset</th><th>Accession</th><th>Use</th>

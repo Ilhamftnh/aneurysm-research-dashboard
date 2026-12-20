@@ -19,90 +19,24 @@
  * and a control bar over a 2x2 card grid on the right.
  * Every figure in here is read from the API rows; nothing is hard-coded.
  */
-.ro-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
-  gap: clamp(18px, 2.4vw, 30px);
-  margin-bottom: clamp(26px, 3vw, 40px);
-}
-.ro-hero-left { min-width: 0; }
-.ro-hero-right { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+/* Section 3 runs the full width: the picker and the two result cards. The
+   two-column hero this replaced put a decorative render in the left half. */
+.ro-detail { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--divider);
+  scroll-margin-top: 80px; margin-bottom: clamp(26px, 3vw, 40px); }
+.ro-detail .ro-actionbar { max-width: 760px; }
 
 
-.ro-ring { position: relative; width: 180px; height: 180px; flex: none; }
-.ro-ring-v { position: absolute; inset: 0; display: flex; flex-direction: column;
+.ro-ring { position: relative; width: 180px; flex: none; }
+/* The configuration the ring reports, directly under it. */
+.ro-ring-cap { display: block; margin-top: 8px; text-align: center; font-size: .66rem;
+  line-height: 1.4; color: var(--text-3); font-weight: 600; }
+.ro-ring-v { position: absolute; inset: 0 0 auto; height: 180px; display: flex; flex-direction: column;
   align-items: center; justify-content: center; text-align: center; padding: 0 20px; }
 .ro-ring-v b { font-size: 2.4rem; font-weight: 900; letter-spacing: -.04em; line-height: 1;
   color: #1a1a1a; }
 .ro-ring-v b sup { font-size: .42em; font-weight: 700; top: -.6em; }
 .ro-ring-v em { display: block; font-style: normal; font-size: .6rem; color: #333;
   letter-spacing: .12em; text-transform: uppercase; margin-top: 4px; line-height: 1.3; font-weight: 500; }
-
-/* ---- the stage */
-.ro-stage { position: relative; min-height: 520px; margin-top: 6px;
-  display: flex; justify-content: center; align-items: flex-start; }
-
-.ro-brain { margin: 0; display: block; }
-.ro-brain img {
-  width: 100%; max-width: 330px; height: auto; display: block;
-  filter: drop-shadow(0 24px 30px rgba(96, 54, 46, .18));
-}
-
-.ro-stage .ro-axis { position: absolute; left: 0; top: 34px; display: flex;
-  flex-direction: column; align-items: flex-start; flex-wrap: nowrap; }
-.ro-stage .ro-axis span { display: flex; align-items: center; gap: 7px; height: 38px;
-  flex: none; white-space: nowrap;
-  font-size: .62rem; color: var(--text-3); font-weight: 500; }
-.ro-axis i { display: block; width: 12px; height: 1px; background: var(--divider-firm); }
-.ro-axis .hi { color: var(--rg-900); font-weight: 700; font-size: .7rem; }
-.ro-axis .hi i { width: 26px; height: 3px; border-radius: 2px; background: var(--ro-accent); }
-
-.ro-chip-float {
-  position: absolute; left: 54px; top: 104px;
-  display: inline-flex; align-items: center; gap: 8px;
-  background: var(--surface); border: 1px solid var(--divider);
-  border-radius: var(--r-pill); padding: 7px 14px 7px 8px;
-  box-shadow: var(--shadow-1); font-size: .73rem; font-weight: 600;
-}
-.ro-chip-float i { width: 20px; height: 20px; border-radius: 50%; background: var(--rg-100);
-  display: grid; place-items: center; }
-.ro-chip-float i::after { content: ""; width: 7px; height: 7px; border-radius: 50%;
-  background: var(--ro-accent); }
-
-.ro-glass {
-  position: absolute; right: 0; top: 200px; width: 206px;
-  border-radius: var(--r-lg); padding: 13px 15px;
-  background: rgba(32, 24, 22, .6);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
-  color: #fff; box-shadow: var(--shadow-2);
-}
-.ro-glass small { font-size: .6rem; color: var(--rg-200); letter-spacing: .04em; }
-.ro-glass b { display: block; font-size: .95rem; font-weight: 700; margin-top: 4px;
-  letter-spacing: -.02em; }
-.ro-glass p { font-size: .67rem; color: var(--rg-200); margin-top: 3px; line-height: 1.4; }
-
-.ro-mini {
-  position: absolute; left: 0; bottom: 36px; width: 236px;
-  background: var(--surface); border: 1px solid var(--divider);
-  border-radius: var(--r-lg); padding: 12px 14px 10px; box-shadow: var(--shadow-2);
-}
-.ro-mini .k { font-size: .63rem; color: var(--text-3); font-weight: 600; }
-.ro-mini b { display: block; font-size: 1.2rem; font-weight: 700; letter-spacing: -.03em;
-  margin: 3px 0 2px; }
-.ro-mini b em { font-style: normal; font-size: .45em; font-weight: 600; color: var(--text-3);
-  margin-left: 5px; }
-.ro-mini .n { display: block; font-size: .6rem; color: var(--text-3); margin-top: 4px;
-  line-height: 1.4; }
-.ro-lollipop { width: 100%; height: 44px; display: block; }
-
-.ro-tag-float {
-  position: absolute; right: 6px; bottom: 96px;
-  background: var(--rg-50); border: 1px solid var(--rg-200); color: var(--rg-900);
-  font-size: .62rem; font-weight: 700; padding: 5px 10px; border-radius: var(--r-pill);
-}
-.ro-stage-note { margin-top: 6px; font-size: .66rem; color: var(--text-3);
-  text-align: center; line-height: 1.5; }
 
 /* ---- control bar */
 .ro-actionbar { display: flex; gap: 12px; align-items: center; }
@@ -136,8 +70,8 @@
  * Two cards only: what the filtering removed, and what it cost. They stack
  * and share the column height, so the chart and the flow grow into the room
  * the candidate and scan-level cards used to take. */
-.ro-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr);
-  gap: 14px; flex: 1; }
+.ro-hero-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px; margin-top: 16px; }
 /* The two big result cards take a whole-card reveal rather than the cursor
    glow every other panel gets: hovering anywhere on one lifts the accent up
    from its bottom edge and draws an accent rim around it. One card at a
@@ -204,18 +138,12 @@
 .ro-k-dark p { color: var(--rg-200); font-size: .7rem; margin-top: 7px; line-height: 1.5; }
 
 /* ---- responsive */
-@media (max-width: 1180px) {
-  .ro-hero { grid-template-columns: 1fr; }
-  .ro-stage { min-height: 470px; }
+@media (max-width: 1000px) {
+  .ro-hero-grid, .ro-cmp-pair { grid-template-columns: 1fr; }
 }
 @media (max-width: 860px) {
-  .ro-hero-grid { grid-template-columns: 1fr; }
   .ro-actionbar { flex-direction: column; align-items: stretch; }
   .btn.ro-cta { justify-content: center; }
-  .ro-stage { min-height: 0; flex-direction: column; align-items: center; gap: 14px; }
-  .ro-axis, .ro-chip-float, .ro-tag-float { display: none; }
-  .ro-glass, .ro-mini { position: static; width: 100%; }
-  .ro-brain img { max-width: 240px; margin: 0 auto; }
 }
 
 
@@ -232,36 +160,6 @@
 .ro-config-note { font-size: .72rem; color: var(--text-3); line-height: 1.4; margin-top: -4px; }
 .ro-ring-arc { animation: none; transition: stroke-dashoffset 900ms var(--ease); }
 
-/* labelled sensitivity scale: ticks left of the line, markers right */
-.ro-scale { position: absolute; left: 0; top: 14px; width: 170px; z-index: 2; }
-.ro-scale-title { display: block; font-size: .64rem; font-weight: 700; color: var(--text-2);
-  letter-spacing: .04em; text-transform: uppercase; margin-bottom: 10px; }
-.ro-scale-track { position: relative; height: 230px; margin-left: 34px; border-left: 1px solid var(--divider-firm); }
-.ro-scale .tick { position: absolute; right: 100%; transform: translateY(-50%); display: flex; align-items: center;
-  gap: 4px; font-size: .62rem; color: var(--text-3); white-space: nowrap; }
-.ro-scale .tick i { order: 2; width: 6px; height: 1px; background: var(--divider-firm); display: block; }
-.ro-scale .mark { position: absolute; left: -1px; transform: translateY(-50%); display: flex; align-items: center; gap: 6px;
-  white-space: nowrap; font-size: .66rem; font-weight: 700; transition: top 400ms var(--ease); }
-.ro-scale .mark i { width: 18px; height: 3px; border-radius: 2px; display: block; }
-.ro-scale .mark.base { color: var(--text-2); }
-.ro-scale .mark.base i { background: var(--ro-base); }
-.ro-scale .mark.after { color: var(--rg-900); }
-.ro-scale .mark.after i { background: var(--ro-after); }
-.ro-chip-float { top: 40px; left: auto; right: 0; }
-
-.ro-mini b em { max-width: 9rem; display: inline-block; vertical-align: middle; }
-.ro-lolli { position: relative; }
-.ro-lolli svg { width: 100%; height: 48px; display: block; overflow: visible; }
-.ro-lolli .stem { outline: none; }
-.ro-lolli .stem line { stroke: var(--rg-200); stroke-width: 2.5; }
-.ro-lolli .stem circle { fill: var(--rg-300); }
-.ro-lolli .stem.base line { stroke: var(--ro-base); }
-.ro-lolli .stem.base circle { fill: var(--ro-base); }
-.ro-lolli .stem.on line { stroke: var(--ro-after); stroke-width: 3; }
-.ro-lolli .stem.on circle { fill: var(--ro-after); stroke: #fff; stroke-width: 2; }
-.ro-lolli .stem.hot line, .ro-lolli .stem:focus-visible line { stroke: var(--rg-900); }
-.ro-lolli .stem.hot circle, .ro-lolli .stem:focus-visible circle { fill: var(--rg-900); }
-
 .ro-tip { position: absolute; z-index: 9; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
   width: max-content; max-width: 230px; padding: 8px 10px; border-radius: var(--r-sm);
   background: var(--ink-900); color: var(--text-on-dark); font-size: .7rem; line-height: 1.4;
@@ -274,6 +172,10 @@
 .ro-bars i.base { background: var(--ro-base); }
 .ro-bars i.hot, .ro-bars i:focus-visible { background: var(--rg-700); }
 .ro-bars i.on { background: var(--ro-after); }
+/* The systems card leads with what the chart is, not with a figure the KPI
+   row above already carries. */
+.ro-k .v-sub { display: block; font-size: .95rem; font-weight: 700; letter-spacing: -.02em;
+  margin-top: 3px; }
 .ro-k .v-l { display: block; font-size: .72rem; color: var(--text-2); font-weight: 600; margin-top: 2px; }
 .ro-k-chip.warn { background: var(--tint-warn); border-color: rgba(138, 82, 0, .25); color: #5E3A05; }
 .ro-k-rows.stacked dd em { display: block; margin: 2px 0 0; font-size: .5em; }
@@ -290,12 +192,13 @@
 .ro-cost-flow span { display: block; color: var(--rg-200); font-size: .62rem; line-height: 1.3; }
 .ro-k-tag { background: rgba(255, 120, 100, .2); }
 
-/* With only two cards in the column there is real height to spend: the bar
- * chart stretches into it and the three cost steps centre in their band,
- * instead of both sitting at their minimum with a gap underneath. */
+/* The two cards sit side by side and share a row height, so the bar chart
+ * stretches into whatever the taller card sets and the three cost steps
+ * centre in their band, instead of both sitting at their minimum. The row
+ * is sized by its content: an explicit two-row template here left an empty
+ * second row under them once the cards moved from a column into a row. */
 @media (min-width: 861px) {
-  .ro-hero-grid { grid-template-rows: minmax(0, 1.12fr) minmax(0, 1fr); }
-  .ro-k-main .ro-k-bars { flex: 1; min-height: 0; align-items: stretch; }
+  .ro-k-main .ro-k-bars { flex: 1; min-height: 190px; align-items: stretch; }
   .ro-k-main .ro-bars-wrap { display: flex; align-items: flex-end; }
   .ro-k-main .ro-bars { height: 100%; }
   .ro-k-main .ro-k-bars-n { align-self: flex-end; }
@@ -313,32 +216,39 @@
 .ro-compare, .ro-terms-section { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--divider); scroll-margin-top: 80px; }
 .ro-section-head { max-width: 76ch; margin-bottom: 16px; }
 .ro-section-head p { color: var(--text-2); font-size: .9rem; line-height: 1.5; margin-top: 6px; }
-.ro-cmp { margin: 0; background: var(--surface); border: 1px solid var(--divider); border-radius: var(--r-lg); padding: 18px 22px 16px; }
-.ro-cmp-legend { display: flex; gap: 16px; font-size: .76rem; color: var(--text-2); margin-bottom: 12px; }
-.ro-cmp-legend span { display: flex; align-items: center; gap: 6px; }
-.ro-cmp-legend i, .ro-legend-dot { width: 14px; height: 9px; border-radius: 2px; display: block; }
-.k-base { background: var(--ro-base); }
-.k-after { background: var(--ro-after); }
-.ro-cmp-plot { position: relative; --lab: 168px; --val: 52px; }
-.ro-cmp-grid, .ro-cmp-axis { position: absolute; left: calc(var(--lab) + 150px); right: var(--val); }
-.ro-cmp-grid { top: 0; bottom: 34px; pointer-events: none; }
-.ro-cmp-grid span { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--divider); }
-.ro-cmp-axis { bottom: 16px; height: 16px; }
-.ro-cmp-axis span { position: absolute; transform: translateX(-50%); font-size: .66rem; color: var(--text-3); }
-.ro-cmp-unit { text-align: center; font-size: .68rem; color: var(--text-3); padding-left: calc(var(--lab) + 150px); margin-top: 20px; }
-.ro-cmp-group { position: relative; display: grid; grid-template-columns: var(--lab) 1fr; gap: 0; padding: 10px 0; border-bottom: 1px dashed var(--divider); }
-.ro-cmp-group:last-of-type { border-bottom: 0; }
-.ro-cmp-label small { display: block; font-size: .64rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent-text); }
-.ro-cmp-label b { font-size: .95rem; }
-.ro-cmp-bars { display: grid; gap: 6px; }
-.ro-cmp-bar { display: grid; grid-template-columns: 150px 1fr var(--val); align-items: center; }
-.ro-cmp-bar .name { font-size: .74rem; color: var(--text-2); padding-right: 8px; }
-.ro-cmp-bar .track { position: relative; height: 16px; }
-.ro-cmp-bar .track i { display: block; height: 100%; border-radius: 0 4px 4px 0; transition: width 400ms var(--ease); }
+/* Two panels side by side: the reading load and the detection rate, on the
+   same two cohorts. Each panel scales to its own measure, which is why the
+   measure and its direction are named in the panel header rather than left
+   to a shared axis. */
+.ro-cmp-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ro-cmp { margin: 0; background: var(--surface); border: 1px solid var(--divider);
+  border-radius: var(--r-lg); padding: 16px 18px 14px; min-width: 0; }
+.ro-cmp-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  padding-bottom: 10px; border-bottom: 1px solid var(--divider); margin-bottom: 4px; }
+.ro-cmp-h b { font-size: .95rem; font-weight: 700; }
+.ro-cmp-h span { font-size: .68rem; color: var(--text-3); background: var(--surface-sunk);
+  border-radius: var(--r-pill); padding: 2px 9px; }
+.ro-cmp-plot { min-width: 0; }
+.ro-cmp-group { padding: 11px 0; border-bottom: 1px dashed var(--divider); }
+.ro-cmp-group:last-of-type { border-bottom: 0; padding-bottom: 2px; }
+.ro-cmp-label small { display: block; font-size: .6rem; font-weight: 700; letter-spacing: .05em;
+  text-transform: uppercase; color: var(--accent-text); }
+.ro-cmp-label b { font-size: .88rem; }
+.ro-cmp-bars { display: grid; gap: 5px; margin-top: 7px; }
+.ro-cmp-bar { display: grid; grid-template-columns: 8.8rem minmax(0, 1fr) 4.6rem;
+  align-items: center; gap: 8px; }
+.ro-cmp-bar .name { font-size: .71rem; color: var(--text-2); overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.ro-cmp-bar .track { position: relative; height: 14px; background: var(--surface-sunk);
+  border-radius: 0 4px 4px 0; }
+.ro-cmp-bar .track i { display: block; height: 100%; border-radius: 0 4px 4px 0;
+  transition: width 400ms var(--ease); }
 .ro-cmp-bar.base .track i { background: var(--ro-base); }
 .ro-cmp-bar.after .track i { background: var(--ro-after); }
-.ro-cmp-bar b { text-align: right; font-size: .86rem; }
-.ro-cmp figcaption { margin-top: 10px; font-size: .78rem; color: var(--text-2); line-height: 1.45; }
+.ro-cmp-bar b { text-align: right; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.ro-cmp-bar b small { display: block; font-size: .64rem; font-weight: 500; color: var(--text-3); }
+.ro-cmp-read { margin-top: 12px; max-width: 86ch; font-size: .84rem; line-height: 1.55;
+  color: var(--text-2); }
 .ro-na { color: var(--text-3); font-style: italic; font-size: .8rem; }
 
 .ro-table-wrap { overflow-x: auto; margin-top: 14px; border: 1px solid var(--divider); border-radius: var(--r); background: var(--surface); }
@@ -416,43 +326,19 @@
 
 @media (max-width: 1180px) { .ro-terms { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 860px) {
-  .ro-scale { position: static; width: 100%; }
-  .ro-scale-track { height: 140px; }
-  .ro-cmp-plot { --lab: 0px; }
-  .ro-cmp-group { grid-template-columns: 1fr; gap: 6px; }
-  .ro-cmp-grid, .ro-cmp-axis { left: 120px; }
-  .ro-cmp-bar { grid-template-columns: 120px 1fr var(--val); }
-  .ro-cmp-unit { padding-left: 120px; }
   .ro-terms { grid-template-columns: 1fr; }
   .ro-cost-flow b { font-size: 1.05rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .research-overview .reveal.is-in > * { animation: none; opacity: 1; transform: none; }
-  .ro-ring-arc, .ro-bars i, .ro-cmp-bar .track i, .ro-scale .mark { transition: none; }
+  .ro-ring-arc, .ro-bars i, .ro-cmp-bar .track i { transition: none; }
   .ro-context-links a:hover, .ro-k-arrow:hover { transform: none; }
 }
 .ro-table td, .ro-table th { font-family: var(--sans); }
-@media (max-width: 860px) {
-  .ro-hero { display: flex; flex-direction: column; }
-  .ro-hero-left { display: contents; }
-  .ro-hero-right { display: contents; }
-  /* The result cards read before the configuration bar and its CTA: a
-     mobile reader should see what the numbers say before being asked to
-     open Scan Review, not the other way around. */
-  .ro-hero-grid { order: 3; }
-  .ro-actionbar { order: 4; }
-  .ro-config-note { order: 5; }
-  .ro-stage { order: 6; }
-  .ro-stage-note { order: 7; }
-  .ro-brain img { max-width: 170px; }
-}
 @media (max-width: 560px) {
   .ro-cmp { padding: 14px 14px 12px; }
-  .ro-cmp-bar { grid-template-columns: 1fr var(--val); row-gap: 2px; }
+  .ro-cmp-bar { grid-template-columns: minmax(0, 1fr) 4.6rem; row-gap: 2px; }
   .ro-cmp-bar .name { grid-column: 1 / -1; }
-  .ro-cmp-grid, .ro-cmp-axis { left: 0; }
-  .ro-cmp-grid { top: 70px; }
-  .ro-cmp-unit { padding-left: 0; margin-top: 22px; }
 }
 
 
@@ -616,34 +502,72 @@
 
 
 /* ------------------------------------------------------- the hero figure
- * Two layers in one square: the supplied illustration, which paints at
- * once, and the WebGL bust behind it, which arrives a couple of seconds
- * later and crossfades in. See three/HeroFigure.tsx for why the swap
- * happens at all — the short version is that a flat image cannot turn past
- * ninety degrees and the model turns a full hundred and eighty.
+ * A four-view turntable: the illustration's own front, profiles and back,
+ * crossfading in turn order so the loop closes on itself. See
+ * three/HeroFigure.tsx for why it is built this way.
  *
- * The poster keeps the box's height, so the canvas can be absolutely
- * positioned over it and nothing reflows when the model arrives.
+ * The timing. One full circle is 16 seconds, four seconds a quarter turn.
+ * Each frame holds for about a seventh of the cycle and spends the rest
+ * crossfading, and the fades overlap exactly: as one reaches zero the next
+ * reaches one, so there is never a moment with no frame up and never a
+ * moment with two at full.
  */
 .ro-figure { margin: 0; flex: none; width: 340px; }
 .ro-figure figcaption { margin-top: 4px; text-align: center;
   font-size: .6rem; line-height: 1.35; color: var(--text-3); }
 
-.ro-fig-stack { position: relative; }
-.ro-fig-poster { display: block; width: 100%; height: auto;
-  filter: drop-shadow(0 16px 26px rgba(74, 58, 42, .16));
-  transition: opacity 900ms var(--ease); }
-.ro-fig-host { position: absolute; inset: 0; opacity: 0;
-  transition: opacity 900ms var(--ease); }
-.ro-fig-host canvas { display: block; width: 100%; height: 100%; }
-/* The handover. Both layers are the same figure, so a plain crossfade
-   reads as the picture resolving rather than as one thing replacing
-   another. */
-.ro-figure.is-live .ro-fig-poster { opacity: 0; }
-.ro-figure.is-live .ro-fig-host { opacity: 1; }
+.ro-turn { position: relative; width: 100%; aspect-ratio: 560 / 543;
+  /* The sway. Four frames is a 90-degree step, and a crossfade across a gap
+     that wide dissolves rather than turns; a slow lateral drift on the same
+     cycle gives the eye motion to follow through the middle of each fade.
+     Small on purpose — it is there to be felt, not seen. */
+  animation: ro-turn-sway 16s ease-in-out infinite;
+}
+.ro-turn-f {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; opacity: 0;
+  filter: drop-shadow(0 16px 26px rgba(74, 58, 42, .14));
+  animation: ro-turn-fade 16s linear infinite, ro-turn-pulse 4.6s ease-in-out infinite;
+}
+/* Each frame peaks a quarter of the cycle after the one before it. */
+.ro-turn-f[data-phase='0'] { animation-delay: 0s, 0s; }
+.ro-turn-f[data-phase='1'] { animation-delay: -12s, -1.1s; }
+.ro-turn-f[data-phase='2'] { animation-delay: -8s, -2.3s; }
+.ro-turn-f[data-phase='3'] { animation-delay: -4s, -3.4s; }
 
+/* Hold 0-7, fade out 7-18, stay down to 82, fade back in 82-93, hold to
+   100. Shifting this by a quarter cycle per frame is what makes the four
+   overlap cleanly. */
+@keyframes ro-turn-fade {
+  0%   { opacity: 1; }
+  7%   { opacity: 1; }
+  18%  { opacity: 0; }
+  82%  { opacity: 0; }
+  93%  { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes ro-turn-sway {
+  0%   { transform: translateX(0); }
+  25%  { transform: translateX(7px); }
+  50%  { transform: translateX(0); }
+  75%  { transform: translateX(-7px); }
+  100% { transform: translateX(0); }
+}
+
+/* The artery pulse. Saturation rather than a mask: it lifts the reds in the
+   vessels far more than the near-neutral tissue around them, so the vessels
+   breathe without anything being cut out of the artwork. */
+@keyframes ro-turn-pulse {
+  0%, 100% { filter: drop-shadow(0 16px 26px rgba(74, 58, 42, .14)) saturate(1); }
+  50%      { filter: drop-shadow(0 16px 26px rgba(74, 58, 42, .14)) saturate(1.14); }
+}
+
+/* Still, on the profile that shows the brain best. */
 @media (prefers-reduced-motion: reduce) {
-  .ro-fig-poster, .ro-fig-host { transition: none; }
+  .ro-turn, .ro-turn-f { animation: none; }
+  .ro-turn-f { opacity: 0; }
+  .ro-turn-f[data-phase='1'] { opacity: 1; }
 }
 
 @media (max-width: 1180px) {

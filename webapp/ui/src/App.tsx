@@ -5,6 +5,11 @@ import { DatasetCtx } from './ui/primitives';
 import type { Dataset } from './api';
 import { PAGES } from './pages';
 
+/* Pages that write their own visible <h1>. Everything else gets the route
+   title as a hidden one, so no page is left without a first-level heading —
+   and no page ends up with two of them. */
+const OWN_H1 = new Set(['overview', 'studio', 'dataset', 'scan-guide', 'aneurysms']);
+
 export function App() {
   const [{ route, sub }, setLocation] = useState(() => parseHash(location.hash));
   const [dataset, setDataset] = useState<Dataset>('internal');
@@ -38,7 +43,7 @@ export function App() {
       <div className="shell">
         <Sidebar route={route} />
         <div className="main">
-          <header className="toolbar">
+          <div className="toolbar" role="region" aria-label="Page and dataset">
             <p className="toolbar-title">{current.title}</p>
             {current.scoped && (
               <label className="toolbar-dataset">
@@ -52,11 +57,11 @@ export function App() {
                 </select>
               </label>
             )}
-          </header>
+          </div>
 
           <main className="content" id="main" tabIndex={-1} ref={content}>
             <div className="page" key={route}>
-              {route !== 'overview' && route !== 'studio' && route !== 'dataset' && route !== 'scan-guide' && (
+              {!OWN_H1.has(route) && (
                 <h1 className="vh">{current.title}</h1>
               )}
               <Page sub={sub} />

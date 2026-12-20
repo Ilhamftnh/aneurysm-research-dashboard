@@ -187,8 +187,13 @@
   display: grid; grid-template-columns: auto 1fr 1fr; gap: 1px;
   background: var(--divider); border-radius: var(--r); overflow: hidden;
   box-shadow: var(--shadow-1);
+  border-collapse: separate; width: 100%;
 }
-.cm-grid > span { background: var(--surface); padding: 11px 14px; }
+/* The table's own rows and sections are laid out by the grid above, so they
+   carry no box of their own; the cells are the grid items. */
+.cm-grid thead, .cm-grid tbody, .cm-grid tr { display: contents; }
+.cm-grid th, .cm-grid td { background: var(--surface); padding: 11px 14px;
+  text-align: left; font-weight: inherit; }
 .cm-corner { background: var(--surface-sunk) !important; }
 .cm-h, .cm-rh {
   font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.055em;

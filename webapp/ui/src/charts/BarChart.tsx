@@ -29,8 +29,12 @@ export function FpBarChart({ rows, selected, onSelect }: {
         const w = (v / max) * 100;
         const on = selected === r.label;
         const hot = hover === r.label;
-        const name =
-          `${r.label}. ${fmt(v, 2)} false alarms per scan, ` +
+        /* The figures a sighted reader gets from the bar, written out for a
+           reader who does not. Carried as hidden text inside the button
+           rather than as an aria-label, so the button's name is its own
+           visible text plus this, and the two can never disagree. */
+        const spoken =
+          `false alarms per scan, ` +
           `sensitivity ${pct(r.sensitivity_pct)}, ` +
           `precision ${pct(r.precision_pct)}` +
           (r.fp_rejected_pct == null ? ', no filter applied'
@@ -39,7 +43,7 @@ export function FpBarChart({ rows, selected, onSelect }: {
         return (
           <button key={r.label} type="button"
                   className={'bar-row' + (on ? ' on' : '') + (hot ? ' hot' : '')}
-                  aria-pressed={on} aria-label={name}
+                  aria-pressed={on}
                   onMouseEnter={() => setHover(r.label)}
                   onMouseLeave={() => setHover(null)}
                   onFocus={() => setHover(r.label)}
@@ -55,6 +59,7 @@ export function FpBarChart({ rows, selected, onSelect }: {
                              background: seriesColour(r) }} />
             </span>
             <span className="bar-value num">{fmt(v, 2)}</span>
+            <span className="vh"> {spoken}</span>
 
             {hot && (
               <span className="bar-tip glass" role="presentation">

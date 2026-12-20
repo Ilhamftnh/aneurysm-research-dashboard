@@ -88,9 +88,9 @@ export function Candidates() {
                       { value: 'svm', label: 'SVM' }]} />
           <Segmented<Setting> label="Operating point" size="sm" value={setting}
             onChange={setSetting}
-            options={[{ value: 'conservative', label: 'Conservative', hint: 'Gentle' },
-                      { value: 'primary', label: 'Primary', hint: 'Balanced' },
-                      { value: 'aggressive', label: 'Aggressive', hint: 'Strict' }]} />
+            options={[{ value: 'conservative', label: 'Conservative' },
+                      { value: 'primary', label: 'Primary', hint: 'Planned' },
+                      { value: 'aggressive', label: 'Aggressive' }]} />
           <Segmented<Kind> label="Kind" size="sm" value={kind} onChange={setKind}
             options={[{ value: 'all', label: 'All' },
                       { value: 'TP', label: 'Real' },
@@ -109,7 +109,7 @@ export function Candidates() {
         </div>
 
         <p className="chart-cap" style={{ marginTop: 0, marginBottom: 14 }}>
-          Operating point: Conservative (gentle) → Primary (balanced) → Aggressive (strict).
+          Operating point: Conservative → Primary → Aggressive, least to most strict.
         </p>
 
         {discardedTp > 0 ? (
@@ -122,10 +122,10 @@ export function Candidates() {
           </Note>
         ) : null}
 
-        <div className="tbl-wrap tall" style={{ marginTop: 14 }}>
+        <div className="tbl-wrap tall" tabIndex={0} style={{ marginTop: 14 }}>
           <table className="tbl">
             <thead><tr>
-              <th aria-label="Kind" />
+              <th scope="col"><span className="vh">Kind</span></th>
               <th>Candidate</th>
               <th>Scan</th>
               <th className="num">Voxels</th>
@@ -172,7 +172,7 @@ export function Candidates() {
           record to show. Those lesions are counted on the{' '}
           <a href="#performance">results matrix</a> as never-proposed, and the
           one in this test dataset is inspectable in the{' '}
-          <a href="#studio">Scan Studio</a>.
+          <a href="#studio">Scan review</a>.
         </Note>
       </section>
     </>

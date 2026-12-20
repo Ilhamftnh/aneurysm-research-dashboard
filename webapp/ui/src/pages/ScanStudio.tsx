@@ -242,15 +242,15 @@ function StudyWorkspace({ review, study }: { review: ScanReview; study: ScanRow 
           </select>
         </label>
         <label className="sr-control sr-control-inline">
-          <span>Filter strength</span>
+          <span>Filter setting</span>
           <select value={filter.setting} onChange={event => {
             const setting = event.target.value as Setting;
             setStartingExample(false);
             setFilter(current => ({ ...current, setting }));
           }}>
-            <option value="conservative">Gentle (conservative)</option>
-            <option value="primary">Balanced (primary)</option>
-            <option value="aggressive">Strict (aggressive)</option>
+            <option value="conservative">Conservative</option>
+            <option value="primary">Primary (planned)</option>
+            <option value="aggressive">Aggressive</option>
           </select>
         </label>
         <details className="sr-inline-help">
@@ -260,11 +260,14 @@ function StudyWorkspace({ review, study }: { review: ScanReview; study: ScanRow 
       </div>
 
       <dl className="sr-metrics" aria-label="Results on this scan" aria-live="polite">
-        <div><dt>Aneurysms marked</dt><dd>{beforeAneurysmText}{n > 0 && <> <span aria-hidden="true">→</span><span className="vh"> to </span> {afterAneurysmText}</>}</dd>
-          <small>{n ? 'First model only → after the filter' : 'The study recorded none on this scan'}</small></div>
-        <div><dt>False alarms left</dt><dd>{falseAlarms.length} <span aria-hidden="true">→</span><span className="vh"> to </span> {afterFalseAlarmText}</dd>
-          <small>Marks that did not match an aneurysm</small></div>
-        <div className="sr-metric-removal"><dt>False alarms removed</dt><dd>{removalText}</dd><small>{falseAlarmRate}</small></div>
+        <div><dt>Aneurysms marked</dt>
+          <dd><span className="n">{beforeAneurysmText}{n > 0 && <> <span aria-hidden="true">→</span><span className="vh"> to </span> {afterAneurysmText}</>}</span>
+            <small>{n ? 'First model only → after the filter' : 'The study recorded none on this scan'}</small></dd></div>
+        <div><dt>False alarms left</dt>
+          <dd><span className="n">{falseAlarms.length} <span aria-hidden="true">→</span><span className="vh"> to </span> {afterFalseAlarmText}</span>
+            <small>Marks that did not match an aneurysm</small></dd></div>
+        <div className="sr-metric-removal"><dt>False alarms removed</dt>
+          <dd><span className="n">{removalText}</span><small>{falseAlarmRate}</small></dd></div>
       </dl>
       <p className="sr-comparison-note">
         {study.missed > 0 && <>The first model missed <strong>{study.missed}</strong>.{' '}</>}
@@ -375,7 +378,7 @@ function StudyWorkspace({ review, study }: { review: ScanReview; study: ScanRow 
 
       <details className="sr-3d sr-outcomes">
         <summary>Compare both second-stage models on this scan</summary>
-        <div className="sr-outcome-table" tabIndex={0} role="region" aria-label="Model counts table">
+        <div className="sr-outcome-table" tabIndex={0} aria-label="Model counts table">
           <table>
             <thead><tr><th scope="col">Framework</th><th scope="col">Aneurysms marked</th>
               <th scope="col">False alarms left</th><th scope="col">False alarms removed</th></tr></thead>

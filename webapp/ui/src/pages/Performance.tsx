@@ -65,7 +65,7 @@ const METRIC_GUIDE: Record<string, string> = {
 };
 
 const settingLabel = (setting: string) =>
-  ({ Reference: 'For comparison', Primary: 'Balanced (Primary)', Aggressive: 'Strict (Aggressive)' })[setting] ?? setting;
+  ({ Reference: 'For comparison', Primary: 'Primary (planned)' })[setting] ?? setting;
 
 const MODEL_LABELS: Record<string, string> = {
   baseline: 'Baseline · first model only',
@@ -235,7 +235,7 @@ export function Performance({ sub }: { sub?: string | null }) {
           </Disclosure>
         )}
 
-        <div className="tbl-wrap">
+        <div className="tbl-wrap" tabIndex={0}>
           <table className="tbl matrix">
             <thead>
               <tr>
@@ -259,7 +259,7 @@ export function Performance({ sub }: { sub?: string | null }) {
                     <th className="num">Clear rate</th>
                   </>
                 )}
-                <th aria-label="Evidence" />
+                <th scope="col"><span className="vh">Evidence</span></th>
               </tr>
             </thead>
             <tbody>
