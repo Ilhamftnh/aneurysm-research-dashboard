@@ -1,18 +1,13 @@
 .scan-guide {
-  --guide-border: #d1dde5;
-  --guide-paper: #fff;
+  --guide-border: var(--divider);
+  --guide-paper: var(--surface);
   --guide-tint: #FBF3F0;
   display: grid;
   gap: 28px;
   max-width: 1120px;
 }
 
-.scan-guide h1, .scan-guide h2 {
-  color: var(--text);
-  font-family: var(--sans);
-  font-weight: 680;
-  letter-spacing: -.035em;
-}
+.scan-guide h1, .scan-guide h2 { color: var(--text); }
 
 .scan-guide p { color: var(--text-2); }
 .guide-intro {
@@ -111,8 +106,8 @@
   display: grid;
   place-items: center;
   min-height: 230px;
-  color: #e2edf3;
-  background: #111c24;
+  color: var(--text-on-dark);
+  background: var(--canvas-band);
 }
 .guide-example-context {
   padding: clamp(15px, 2.2vw, 28px);
@@ -126,26 +121,26 @@
 .guide-direction-list dd { margin: 0; color: var(--text-2); }
 .guide-example-context p:last-child { font-size: .85rem; max-width: 44ch; }
 
-.guide-scan { margin: 0; min-width: 0; background: #0e1820; color: #f0f5f7; }
+.guide-scan { margin: 0; min-width: 0; background: var(--canvas-deep); color: var(--text-on-dark); }
 .guide-scan figcaption {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px 12px;
   padding: 10px 14px;
-  background: #172730;
+  background: var(--canvas-band);
 }
 .guide-scan figcaption span { color: #D8C7C2; font-size: .78rem; }
 .guide-scan-stage { min-height: 300px; padding: 6px 10px; display: grid; place-items: center; }
-.guide-scan-slice { position: relative; max-width: 100%; background: #080d11; }
+.guide-scan-slice { position: relative; max-width: 100%; background: var(--canvas-pit); }
 .guide-scan-slice img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
 .guide-scan-slice img[hidden] { display: none; }
 .guide-image-status { position: absolute; inset: 0; display: grid; place-items: center; font-size: .84rem; }
 .guide-orientation {
   position: absolute;
   color: #fff;
-  background: #0e1b24;
-  border: 1px solid #78919f;
+  background: var(--canvas-deep);
+  border: 1px solid var(--canvas-edge);
   border-radius: 4px;
   padding: 0 4px;
   font: 700 .78rem/1.4 var(--mono);
@@ -158,8 +153,8 @@
 .guide-slice-control { padding: 0 14px 12px; }
 .guide-slice-control label { display: flex; justify-content: space-between; font-size: .85rem; }
 .guide-slice-control label span { font-family: var(--mono); }
-.guide-slice-control input { display: block; width: 100%; margin: 4px 0 6px; accent-color: #D49A8C; }
-.guide-slice-control input:focus-visible { outline-color: #D49A8C; }
+.guide-slice-control input { display: block; width: 100%; margin: 4px 0 6px; accent-color: var(--rg-400); }
+.guide-slice-control input:focus-visible { outline-color: var(--rg-400); }
 .guide-slice-control p { color: #D8C7C2; font-size: .78rem; }
 
 .guide-interpretation dl {

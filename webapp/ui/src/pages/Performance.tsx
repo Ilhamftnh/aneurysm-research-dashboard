@@ -275,21 +275,21 @@ export function Performance({ sub }: { sub?: string | null }) {
                       </td>
                       {level === 'headline' ? (
                         <>
-                          <td className="num">{pct(r.sensitivity_pct)}</td>
+                          <td className="num">{pct(r.sensitivity_pct, 2)}</td>
                           <td className="num">
-                            {pct(r.precision_pct)}
+                            {pct(r.precision_pct, 2)}
                             {!r.precision_definitions_agree ? (
                               <sup title={
                                 'The published definition uses a lesion-level ' +
                                 'numerator. The strict candidate-level figure ' +
-                                `is ${pct(r.precision_candidate_pct)}.`}>†</sup>
+                                `is ${pct(r.precision_candidate_pct, 2)}.`}>†</sup>
                             ) : null}
                           </td>
                           <td className="num">{fmt(r.f1, 4)}</td>
                           <td className="num">{fmt(r.fp_per_scan)}</td>
                           <td className="num">{r.fp_rejected_pct == null
                             ? <span className="na">n/a</span>
-                            : pct(r.fp_rejected_pct)}</td>
+                            : pct(r.fp_rejected_pct, 2)}</td>
                           <td className="num">{int(r.candidates_retained)}</td>
                         </>
                       ) : (
@@ -304,10 +304,10 @@ export function Performance({ sub }: { sub?: string | null }) {
                                 'A true negative is undefined at this level.'
                               }>undefined</span>
                             : int(cells!.tn)}</td>
-                          <td className="num">{pct(cells!.sensitivity)}</td>
+                          <td className="num">{pct(cells!.sensitivity, 2)}</td>
                           <td className="num">{cells!.specificity == null
                             ? <span className="na">undefined</span>
-                            : pct(cells!.specificity)}</td>
+                            : pct(cells!.specificity, 2)}</td>
                         </>
                       )}
                       <td>
@@ -337,7 +337,7 @@ export function Performance({ sub }: { sub?: string | null }) {
                             </dd>
                             <dt>Precision</dt>
                             <dd>
-                              published {pct(r.precision_pct)}
+                              published {pct(r.precision_pct, 2)}
                               {r.precision_definitions_agree
                                 ? ' (both definitions agree)'
                                 : `, strict candidate-level ${pct(r.precision_candidate_pct)}`}

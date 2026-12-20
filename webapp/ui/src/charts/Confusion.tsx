@@ -66,12 +66,12 @@ export function ConfusionMatrix({ cells, unit, note, specificity }: {
       </table>
 
       <dl className="cm-derived">
-        <div><dt>Sensitivity</dt><dd className="num">{pct(sens)}</dd></div>
-        <div><dt>Precision</dt><dd className="num">{pct(prec)}</dd></div>
+        <div><dt>Sensitivity</dt><dd className="num">{pct(sens, 2)}</dd></div>
+        <div><dt>Precision</dt><dd className="num">{pct(prec, 2)}</dd></div>
         <div>
           <dt>Specificity</dt>
           <dd className="num">
-            {tn_defined ? pct(specificity ?? null)
+            {tn_defined ? pct(specificity ?? null, 2)
               : <span className="na">undefined</span>}
           </dd>
         </div>

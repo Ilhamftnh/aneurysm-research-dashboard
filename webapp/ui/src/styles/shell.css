@@ -1,8 +1,8 @@
 .shell {
   --shell-rule: #E7E1DF;
-  --shell-ink: #191719;
-  --shell-muted: #6B6468;
-  --shell-accent: #9C5F55;
+  --shell-ink: var(--text);
+  --shell-muted: var(--text-3);
+  --shell-accent: var(--accent);
   --shell-gutter: clamp(18px, 3vw, 44px);
   /* One rounded white page container floating on the soft grey ground, as in
      the agreed design. Everything — the bar and the content — lives inside
@@ -110,10 +110,10 @@
   flex-shrink: 0;
   gap: 6px;
   padding: 3px 8px;
-  border: 1px solid #cddce3;
+  border: 1px solid var(--divider-firm);
   border-radius: 5px;
-  background: #F5F3F3;
-  color: #234651;
+  background: var(--surface-sunk);
+  color: var(--text-2);
   font-size: .77rem;
   font-weight: 650;
 }
@@ -135,7 +135,7 @@
   max-width: 100%;
   min-height: 34px;
   padding: 4px 7px;
-  border: 1px solid #a6bac3;
+  border: 1px solid var(--divider-firm);
   border-radius: 5px;
   background: #fff;
   color: var(--shell-ink);

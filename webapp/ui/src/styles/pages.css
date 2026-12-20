@@ -199,7 +199,7 @@
 }
 .vp-badge b { color: var(--text-on-dark); font-weight: 600; }
 .vp-hint { position: absolute; right: 12px; bottom: 12px; z-index: 3;
-  font-family: var(--mono); font-size: 0.655rem; color: #7E8E94;
+  font-family: var(--mono); font-size: 0.655rem; color: var(--text-on-dark-2);
   pointer-events: none; }
 .vp-fallback { display: flex; align-items: center; justify-content: center;
   height: 100%; min-height: 260px; padding: 30px; text-align: center;
@@ -419,7 +419,7 @@
 
 .minislice {
   margin: 0 0 12px; position: relative; border-radius: var(--r);
-  overflow: hidden; background: #10171A;
+  overflow: hidden; background: var(--canvas-deep);
 }
 .minislice img { display: block; width: 100%; }
 .minislice svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -1079,7 +1079,7 @@
 .vtools .seg { background: rgba(255,255,255,.1); }
 .vtools .seg .seg-thumb { background: #F0E7E4; }
 .vtools .seg button { color: rgba(240,231,228,.66); }
-.vtools .seg button.on { color: #121A1C; }
+.vtools .seg button.on { color: var(--ink-900); }
 
 @media (max-width: 480px) {
   /* The scan select carries a long subject id and its own dropdown chrome;

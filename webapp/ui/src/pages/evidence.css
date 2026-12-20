@@ -2,17 +2,11 @@
   display: grid;
   gap: 28px;
   max-width: 1000px;
-  color: #191719;
-}
-
-.evidence-title h1,
-.evidence-page h2 {
-  font-family: var(--sans);
-  font-weight: 690;
+  color: var(--text);
 }
 
 .evidence-title h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); }
-.evidence-title p { margin-top: 8px; color: #6B6468; }
+.evidence-title p { margin-top: 8px; color: var(--text-3); }
 .evidence-page h2 { margin-bottom: 11px; font-size: 1.22rem; }
 
 .evidence-cards {
@@ -33,7 +27,7 @@
 }
 
 .evidence-card-context,
-.evidence-card p { color: #6B6468; font-size: .85rem; }
+.evidence-card p { color: var(--text-3); font-size: .85rem; }
 .evidence-card h3 { font-size: 1.2rem; }
 
 .evidence-counts {
@@ -46,10 +40,10 @@
 }
 
 .evidence-counts div { display: flex; flex-direction: column-reverse; }
-.evidence-counts dt { color: #6B6468; font-size: .76rem; }
+.evidence-counts dt { color: var(--text-3); font-size: .76rem; }
 .evidence-counts dd {
   margin: 0;
-  color: #191719;
+  color: var(--text);
   font-size: 1.35rem;
   font-weight: 690;
   font-variant-numeric: tabular-nums;
@@ -69,7 +63,7 @@
 .evidence-page .disclosure + .disclosure { margin-top: 6px; }
 .evidence-links { margin: 11px 0 0; padding-left: 19px; }
 .evidence-links li + li { margin-top: 4px; }
-.evidence-links a { color: #9C5F55; }
+.evidence-links a { color: var(--accent-text); }
 
 @media (max-width: 620px) {
   .evidence-cards { grid-template-columns: 1fr; }

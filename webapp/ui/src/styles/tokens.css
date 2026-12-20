@@ -44,6 +44,15 @@
   --surface-sunk:  #F5F3F3;
   --canvas:        #1A1F21;   /* slice imaging only - greyscale MR */
   --canvas-deep:   #10171A;
+  /* The chrome around a slice: the frame, the caption band, the gap between
+     two planes and the hairline on a floating marker. Near-neutral and a
+     touch warm, so the viewer belongs to the same interface as the rest of
+     the application. Scan review and Learn each carried a blue-teal set of
+     their own, which read as a different product. */
+  --canvas-pit:    #0A0E10;
+  --canvas-band:   #1A2124;
+  --canvas-rule:   #343B3E;
+  --canvas-edge:   #5B6366;
 
   /* ---- glass */
   --glass:         rgba(255, 255, 255, 0.88);

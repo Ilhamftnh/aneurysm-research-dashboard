@@ -283,5 +283,10 @@ export const fmt = (v: number | null | undefined, dp = 2): string =>
 export const int = (v: number | null | undefined): string =>
   v == null || !isFinite(v) ? '—' : Math.round(v).toLocaleString();
 
-export const pct = (v: number | null | undefined, dp = 2): string =>
+/* One decimal place by default. Percentages were written at two decimals
+   here and at one on the Overview, so the same figure read as 92.68% on one
+   page and 92.7% on another. The full results matrix and the confusion
+   summaries pass 2 explicitly: those are the tables an examiner checks
+   against the manuscript, and the extra digit belongs there. */
+export const pct = (v: number | null | undefined, dp = 1): string =>
   v == null || !isFinite(v) ? '—' : `${v.toFixed(dp)}%`;

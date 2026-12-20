@@ -23,9 +23,15 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Display sizes are set in the serif; anything the eye scans rather than
-   reads - h3, h4, labels, controls - stays in the interface sans, where a
-   serif at 13px only costs legibility. */
+/* One heading system for every page. Display sizes - h1 and h2 - are set in
+   the serif; anything the eye scans rather than reads (h3, h4, labels,
+   controls) stays in the interface sans, where a serif at 13px only costs
+   legibility.
+   Four page stylesheets used to override h1 and h2 back to the sans, each
+   at a weight and tracking of its own (650 / 680 / 690 / 700), so Overview,
+   Scan review, Learn and Methods each had a heading voice of their own, and
+   the Overview mixed both on one page: a sans h1 over serif h2s. Page files
+   now set heading SIZE only. */
 h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.015em; }
 h1, h2 {
   font-family: var(--serif);
