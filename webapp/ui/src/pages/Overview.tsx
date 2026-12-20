@@ -162,7 +162,7 @@ export function Overview() {
     <div className="research-overview">
       {/* ------------------------------------------- 1. the finding, in words */}
       <section className="ro-lede" aria-labelledby="ro-title">
-        <h1 id="ro-title">False-positive reduction in TOF-MRA intracranial aneurysm detection using 3D U-Net and radiomics</h1>
+        <h1 id="ro-title">Results analysis</h1>
         <p className="ro-scope">
           Recorded research results on previously collected TOF-MRA scans.
           Not clinically validated. No new scans are analysed.
@@ -184,7 +184,7 @@ export function Overview() {
       {/* ------------------------------------ 2. why these two numbers lead */}
       <section id="ro-why" className="ro-why reveal" ref={whyRef} aria-labelledby="ro-why-title">
         <header className="ro-section-head">
-          <h2 id="ro-why-title">What this study trades off</h2>
+          <h2 id="ro-why-title">False-positive reduction and aneurysms retained</h2>
           <p>
             Two numbers pull against each other here. Tightening the filter throws out more
             false alarms, but every step risks discarding an aneurysm the detector had already
@@ -204,7 +204,7 @@ export function Overview() {
           time beside a decorative anatomical render. */}
       <section id="ro-detail" className="ro-detail" aria-labelledby="ro-detail-title">
         <header className="ro-section-head">
-          <h2 id="ro-detail-title">The other settings, and what this one cost</h2>
+          <h2 id="ro-detail-title">Filter configurations and missed aneurysms</h2>
           <p>
             Eight systems were recorded on this dataset. Change the setting here and every
             figure on the page follows it.
@@ -244,7 +244,7 @@ export function Overview() {
       {/* ------------------------------------------- 4. the two datasets */}
       <section id="ro-compare" className="ro-compare reveal" ref={compareRef} aria-labelledby="ro-compare-title">
         <header className="ro-section-head">
-          <h2 id="ro-compare-title">Does it hold up on a second hospital?</h2>
+          <h2 id="ro-compare-title">Results by dataset</h2>
           <p>
             The same configuration, run on the internal test set and then on scans from a
             different hospital it had never seen. Compare the size of each drop. The two

@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sidebar } from './shell/Sidebar';
 import { DATASETS, DEFAULT_ROUTE, byId, parseHash } from './shell/routes';
 import { DatasetCtx } from './ui/primitives';
+import { JourneyNext } from './shell/JourneyNext';
 import type { Dataset } from './api';
 import { PAGES } from './pages';
 
 /* Pages that write their own visible <h1>. Everything else gets the route
    title as a hidden one, so no page is left without a first-level heading —
    and no page ends up with two of them. */
-const OWN_H1 = new Set(['overview', 'studio', 'dataset', 'scan-guide', 'aneurysms']);
+const OWN_H1 = new Set(['research', 'overview', 'studio', 'dataset', 'scan-guide', 'aneurysms']);
 
 export function App() {
   const [{ route, sub }, setLocation] = useState(() => parseHash(location.hash));
@@ -65,6 +66,7 @@ export function App() {
                 <h1 className="vh">{current.title}</h1>
               )}
               <Page sub={sub} />
+              <JourneyNext route={route} />
             </div>
             <footer className="research-footer">
               This demo shows recorded research results on previously collected scans. For research and education only.

@@ -16,16 +16,36 @@ interface Route {
   children?: Child[];
 }
 
-export const PRIMARY_LINKS: { id: Section; title: string; short: string;
-  icon: IconName }[] = [
-  { id: 'overview', title: 'Overview & results', short: 'Overview', icon: 'matrix' },
-  { id: 'studio', title: 'Scan review', short: 'Review', icon: 'scan' },
-  { id: 'scan-guide', title: 'Learn: aneurysms', short: 'Learn', icon: 'anatomy' },
-  { id: 'dataset', title: 'Methods & evidence', short: 'Methods', icon: 'data' },
+/* The six steps of the journey, in reading order. JourneyNext walks this
+   list to build the "Next - 0n of 06" footer, so the order here IS the
+   order of the walkthrough. */
+export const PRIMARY_LINKS: { id: string; title: string; short: string;
+  caption: string; icon: IconName }[] = [
+  { id: 'aneurysms', title: 'Understanding', short: 'Understanding',
+    caption: 'What an aneurysm is', icon: 'anatomy' },
+  { id: 'research', title: 'Research overview', short: 'Research',
+    caption: 'The problem and the method', icon: 'flask' },
+  { id: 'overview', title: 'Results analysis', short: 'Results',
+    caption: 'What the filter achieved', icon: 'matrix' },
+  { id: 'comparison', title: 'Model comparison', short: 'Compare',
+    caption: 'Every configuration', icon: 'compare' },
+  { id: 'studio', title: 'Scan review', short: 'Review',
+    caption: 'One scan, two results', icon: 'scan' },
+  { id: 'dataset', title: 'Methods and evidence', short: 'Methods',
+    caption: 'Datasets and limits', icon: 'data' },
+];
+
+/* The rail's headings, over the same six. */
+export const JOURNEY_GROUPS: { label: string; ids: string[] }[] = [
+  { label: 'Start here', ids: ['aneurysms', 'research'] },
+  { label: 'What it achieved', ids: ['overview', 'comparison'] },
+  { label: 'See it work', ids: ['studio'] },
+  { label: 'How we know', ids: ['dataset'] },
 ];
 
 const ROUTES: Route[] = [
-  { id: 'overview', title: 'Results', section: 'overview' },
+  { id: 'overview', title: 'Results analysis', section: 'overview' },
+  { id: 'research', title: 'Research overview', section: 'overview' },
   { id: 'studio', title: 'Scan review', section: 'studio', scoped: true },
   { id: 'scan-guide', title: 'Aneurysms and scan views', section: 'scan-guide' },
   {
