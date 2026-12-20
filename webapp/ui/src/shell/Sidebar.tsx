@@ -1,100 +1,96 @@
-import { useEffect, useState } from 'react';
-import { DATASETS, NAV_GROUPS, byId, railCurrent } from './routes';
+import { useEffect, useRef, useState } from 'react';
+import { JOURNEY_GROUPS, PRIMARY_LINKS, byId } from './routes';
 import { Icon } from './Icon';
-import { useDataset } from '../ui/primitives';
 
-/* The primary navigation: a left rail grouped by what the reader wants
- * rather than by what the pages contain.
+/* The journey rail.
  *
- * The four headings — START HERE, SEE IT WORK, WHAT IT ACHIEVED, HOW WE
- * KNOW — are a reading order. The tab bar this replaced offered four equal
- * choices and said nothing about which to take first, which is the
- * complaint that started this: readers did not know where to look. The
- * headings also give the pages that were reachable only from inside
- * Methods & evidence — Model comparison, Limitations, the Artery atlas — a
- * place of their own.
+ * Six steps in reading order, under four headings that say what each group
+ * of steps is for. JourneyNext walks the same list at the foot of every
+ * page, so the rail and the "Next - 0n of 06" footer cannot disagree.
  *
- * The dataset in view is pinned at the foot, so the cohort a figure belongs
- * to is on screen whatever page is open.
+ * Reconstructed. The original source for this file was lost; the markup
+ * here is written against the class names in styles/journey.css, which
+ * survived, so the presentation is the one that stylesheet describes.
  *
- * The component keeps its name and props so App.tsx and the route tests do
- * not have to know the presentation changed.
+ * Below 900px the rail is hidden and a fixed bar opens the same list in a
+ * modal drawer.
  */
+function Steps({ route, onNavigate }: { route: string; onNavigate?: () => void }) {
+  return (
+    <nav className="journey-nav" aria-label="Research walkthrough">
+      {JOURNEY_GROUPS.map(group => (
+        <div key={group.label}>
+          <p className="rail-caption eyebrow">{group.label}</p>
+          {group.ids.map(id => {
+            const link = PRIMARY_LINKS.find(item => item.id === id);
+            if (!link) return null;
+            const index = PRIMARY_LINKS.indexOf(link) + 1;
+            return (
+              <a key={id} href={`#${id}`} onClick={onNavigate}
+                 aria-current={route === id ? 'page' : undefined}>
+                <Icon name={link.icon} size={17} />
+                <span>{link.title}<small>{String(index).padStart(2, '0')} · {link.caption}</small></span>
+              </a>
+            );
+          })}
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+const Brand = () => (
+  <a className="brand" href="#overview">
+    <span className="brand-mark"><Icon name="scan" size={18} /></span>
+    <span className="brand-text">
+      <strong>FP-Reduction</strong>
+      <small>Aneurysm research</small>
+    </span>
+  </a>
+);
+
 export function Sidebar({ route }: { route: string }) {
   const here = byId(route);
-  const current = railCurrent(route);
-  const { dataset, setDataset } = useDataset();
+  const drawer = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
-  /* The rail is a drawer under 900px. Any navigation closes it. */
+  useEffect(() => {
+    const el = drawer.current;
+    if (!el) return;
+    if (open && !el.open) el.showModal();
+    if (!open && el.open) el.close();
+  }, [open]);
   useEffect(() => { setOpen(false); }, [route]);
 
   return (
     <>
-      <div className="rail-bar">
-        <button type="button" className="rail-toggle" aria-expanded={open}
-                aria-controls="rail-nav" onClick={() => setOpen(v => !v)}>
-          <Icon name="list" size={18} />
-          <span>{open ? 'Close' : 'Menu'}</span>
-        </button>
-        <p className="rail-bar-title">{here?.title}</p>
-      </div>
-
-      <header className={'rail' + (open ? ' is-open' : '')} id="rail-nav">
-        <a className="brand" href="#overview">
-          <span className="brand-mark"><Icon name="scan" size={17} /></span>
-          <span className="brand-text">
-            <strong>FP-Reduction</strong>
-            <small>Aneurysm research</small>
-          </span>
-        </a>
-
-        <nav className="rail-nav" aria-label="Sections">
-          {NAV_GROUPS.map(group => (
-            <div className="rail-group" key={group.label}>
-              <h2 className="rail-group-l">{group.label}</h2>
-              <ul>
-                {group.items.map(item => {
-                  const on = current === item.id;
-                  return (
-                    <li key={item.id}>
-                      <a href={`#${item.id}`} className="rail-link"
-                         aria-current={on ? (route === item.id ? 'page' : 'location') : undefined}>
-                        <Icon name={item.icon} size={15} />
-                        <span>{item.label}</span>
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-
-          <div className="rail-group rail-datasets">
-            <h2 className="rail-group-l" id="rail-ds-l">Dataset</h2>
-            <div className="rail-ds-group" role="radiogroup" aria-labelledby="rail-ds-l">
-              {DATASETS.map(item => (
-                <button key={item.key} type="button" role="radio" className="rail-ds"
-                        aria-checked={dataset === item.key}
-                        onClick={() => setDataset(item.key)}>
-                  <i aria-hidden="true" />
-                  <span>
-                    <b>{item.name}</b>
-                    <small>{item.detail} · {item.scans} scans</small>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </nav>
-
-        <p className="research-status">
-          <Icon name="info" size={14} />
+      <header className="journey-rail">
+        <Brand />
+        <Steps route={route} />
+        <p className="journey-rail-footer">
+          <Icon name="info" size={15} />
           Research use only
         </p>
       </header>
-      <button type="button" className="rail-scrim" hidden={!open} tabIndex={-1}
-              aria-hidden="true" onClick={() => setOpen(false)} />
+
+      <div className="journey-mobile-bar">
+        <a href="#overview">{here?.title ?? 'FP-Reduction'}</a>
+        <button type="button" className="btn" onClick={() => setOpen(true)}>
+          <Icon name="list" size={16} /> Menu
+        </button>
+      </div>
+
+      <dialog className="journey-drawer" ref={drawer}
+              onClose={() => setOpen(false)}
+              onClick={event => { if (event.target === drawer.current) setOpen(false); }}>
+        <div className="journey-drawer-inner">
+          <button type="button" className="btn drawer-close" onClick={() => setOpen(false)}>
+            <Icon name="close" size={16} /> Close
+          </button>
+          <Brand />
+          <Steps route={route} onNavigate={() => setOpen(false)} />
+        </div>
+      </dialog>
     </>
   );
 }

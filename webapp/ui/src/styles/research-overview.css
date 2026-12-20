@@ -13,172 +13,30 @@
   color: var(--ro-ink);
 }
 
-/* ============================================================= the page
- * Header, a KPI row, then two rows of panels. Each panel answers one
- * question and says which cohort and configuration it is answering it for.
+/* ============================================================== hero
+ * The agreed dashboard composition: heading and completion ring at the top
+ * left, the anatomical animation below it with floating read-outs around it,
+ * and a control bar over a 2x2 card grid on the right.
+ * Every figure in here is read from the API rows; nothing is hard-coded.
  */
-.ro-top { margin-bottom: 16px; }
-.ro-chip {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-size: .72rem; font-weight: 600; color: var(--text-3);
-  margin-bottom: 12px;
-}
-.ro-chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-.ro-top-row {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  gap: 20px 28px; flex-wrap: wrap; margin-bottom: 18px;
-}
-.ro-top-text { min-width: 0; flex: 1 1 54ch; }
-.ro-top-acts { display: flex; gap: 9px; flex-wrap: wrap; flex: none; }
+/* Section 3 runs the full width: the picker and the two result cards. The
+   two-column hero this replaced put a decorative render in the left half. */
+.ro-detail { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--divider);
+  scroll-margin-top: 80px; margin-bottom: clamp(26px, 3vw, 40px); }
+.ro-detail .ro-actionbar { max-width: 760px; }
 
-/* ---- the panels */
-.ro-grid-3 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr) minmax(0, 1fr);
-  gap: 14px; margin-top: 16px; }
-.ro-grid-3-b { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); }
-.ro-p {
-  display: flex; flex-direction: column; min-width: 0;
-  padding: 16px 18px 15px;
-  border: 1px solid var(--divider); border-radius: var(--r-lg);
-  background: var(--surface);
-}
-.ro-p-head { display: flex; align-items: flex-start; justify-content: space-between;
-  gap: 12px; margin-bottom: 12px; }
-.ro-p-head h3 { font-family: var(--sans); font-size: .95rem; font-weight: 700;
-  letter-spacing: -.015em; }
-.ro-p-head p { margin-top: 3px; font-size: .74rem; line-height: 1.45; color: var(--text-3); }
 
-/* ---- configuration dot plot */
-.ro-plot-seg { flex: none; }
-.ro-plot-body { position: relative; padding-left: 26px; }
-.ro-plot-svg { display: block; width: 100%; height: 160px; overflow: visible; }
-.ro-plot-grid { stroke: var(--divider); stroke-width: .4; vector-effect: non-scaling-stroke; }
-.ro-plot-y { position: absolute; left: 0; top: 0; height: 160px; width: 24px;
-  display: flex; flex-direction: column; justify-content: space-between;
-  text-align: right; font-size: .6rem; color: var(--text-3); }
-.ro-plot-pt { outline: none; cursor: pointer; }
-.ro-plot-pt line { stroke-width: 1.1; vector-effect: non-scaling-stroke; }
-.ro-plot-pt circle { stroke: var(--surface); stroke-width: .6; }
-.ro-plot-pt.k-base line, .ro-plot-pt.k-base circle { stroke: var(--k-detector); fill: var(--k-detector); }
-.ro-plot-pt.k-base line { stroke: var(--k-detector); }
-.ro-plot-pt.k-prior line { stroke: var(--k-threshold); } .ro-plot-pt.k-prior circle { fill: var(--k-threshold); }
-.ro-plot-pt.k-rf line { stroke: var(--rg-300); } .ro-plot-pt.k-rf circle { fill: var(--k-rf-2); }
-.ro-plot-pt.k-svm line { stroke: var(--k-svm-1); } .ro-plot-pt.k-svm circle { fill: var(--k-svm-2); }
-.ro-plot-pt.on circle { stroke: var(--surface); stroke-width: 1.1; }
-.ro-plot-pt.on line { stroke-width: 2; }
-.ro-plot-pt.hot circle, .ro-plot-pt:focus-visible circle { fill: var(--rg-900); }
-.ro-plot-x { list-style: none; display: grid; grid-auto-flow: column;
-  grid-auto-columns: 1fr; margin: 6px 0 0; padding: 0; }
-.ro-plot-x li { display: grid; font-size: .58rem; color: var(--text-3); text-align: center;
-  line-height: 1.3; }
-.ro-plot-x li span:first-child { font-weight: 650; color: var(--text-2); }
-.ro-plot-tip { margin-top: 8px; font-size: .74rem; color: var(--text-2); min-height: 2.2em; }
-.ro-plot-tip b { display: block; color: var(--text); }
-.ro-plot-key { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px;
-  margin: 8px 0 0; padding: 0; font-size: .66rem; color: var(--text-3); }
-.ro-plot-key li { display: flex; align-items: center; gap: 5px; }
-.ro-plot-key i { width: 8px; height: 8px; border-radius: 50%; }
-.ro-plot-key .k-base i { background: var(--k-detector); }
-.ro-plot-key .k-prior i { background: var(--k-threshold); }
-.ro-plot-key .k-rf i { background: var(--k-rf-2); }
-.ro-plot-key .k-svm i { background: var(--k-svm-2); }
-.ro-plot-reset { align-self: flex-start; margin-top: 9px; min-height: 24px;
-  padding: 0; border: 0; background: none; cursor: pointer;
-  color: var(--accent-text); font-size: .74rem; font-weight: 620;
-  text-decoration: underline; text-underline-offset: 2px; }
-
-/* ---- removed, with the ring */
-.ro-removed { background: linear-gradient(170deg, var(--rg-100), var(--rg-200)); border-color: transparent; }
-.ro-removed .ro-p-head p { color: var(--rg-900); }
-.ro-donut { position: relative; align-self: center; margin: 2px 0 14px;
-  width: 128px; height: 128px; }
-.ro-donut span { position: absolute; inset: 0; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; }
-.ro-donut b { font-size: 1.5rem; font-weight: 800; letter-spacing: -.035em; color: var(--ink-900); }
-.ro-donut em { font-style: normal; font-size: .62rem; color: var(--rg-900); margin-top: 1px; }
-.ro-removed-split { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px; margin: auto 0 0; padding: 0; }
-.ro-removed-split li { background: rgba(255, 255, 255, .72); border-radius: var(--r-sm);
-  padding: 8px 6px; text-align: center; }
-.ro-removed-split b { display: block; font-size: 1.05rem; font-weight: 700; }
-.ro-removed-split span { font-size: .62rem; color: var(--rg-900); line-height: 1.3; }
-.ro-removed-split .loss b { color: var(--bad); }
-
-/* ---- the dark cost card */
-.ro-cost { background: var(--ink-900); border-color: var(--ink-900); color: var(--text-on-dark); }
-.ro-cost .ro-p-head h3 { color: #fff; }
-.ro-cost .ro-p-head p { color: var(--rg-300); }
-.ro-cost-two { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px; margin: 0 0 13px; padding: 0; }
-.ro-cost-two li { background: rgba(255, 255, 255, .07); border-radius: var(--r-sm);
-  padding: 10px 11px; }
-.ro-cost-two b { display: block; font-size: 1.5rem; font-weight: 750; line-height: 1;
-  color: var(--rg-300); margin-bottom: 5px; }
-.ro-cost-two span { font-size: .66rem; line-height: 1.4; color: var(--text-on-dark-2); }
-.ro-cost-bars { display: grid; gap: 9px; margin: 0 0 11px; }
-.ro-cost-bars > div { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px;
-  align-items: baseline; }
-.ro-cost-bars dt { font-size: .72rem; color: var(--text-on-dark-2); }
-.ro-cost-bars dd { margin: 0; font-size: .76rem; font-weight: 650; text-align: right;
-  font-variant-numeric: tabular-nums; display: contents; }
-.ro-cost-bars .t { grid-column: 1 / -1; margin-top: 4px; height: 4px; border-radius: 2px;
-  background: rgba(255, 255, 255, .13); overflow: hidden; }
-.ro-cost-bars .t i { display: block; height: 100%; background: var(--rg-300); }
-.ro-cost-bars .warn .t i { background: var(--d-tp-drop); }
-.ro-cost-bars .warn dd { color: #FFB4A8; }
-.ro-cost-note { font-size: .68rem; line-height: 1.5; color: var(--text-on-dark-2);
-  margin-bottom: 11px; }
-.ro-cost-note .ro-term { border-bottom-color: var(--text-on-dark-2); color: inherit; }
-.ro-cost-case { display: flex; align-items: center; gap: 10px; margin-top: auto;
-  padding: 10px 11px; border-radius: var(--r-sm); background: rgba(255, 255, 255, .07); }
-.ro-cost-case .i { flex: none; width: 19px; height: 19px; border-radius: 5px;
-  display: grid; place-items: center; background: var(--d-tp-drop); color: #fff;
-  font-size: .72rem; font-weight: 800; }
-.ro-cost-case p { flex: 1; min-width: 0; font-size: .67rem; line-height: 1.45;
-  color: var(--text-on-dark-2); }
-.ro-cost-case b { font-family: var(--mono); font-size: .68rem; color: #fff; }
-.ro-cost-case .btn { flex: none; background: var(--accent); border-color: var(--accent);
-  color: #fff; min-height: 32px; padding: 6px 12px; font-size: .74rem; }
-
-/* ---- configuration list */
-.ro-cfg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.ro-cfg-list button {
-  display: flex; align-items: center; gap: 10px; width: 100%;
-  padding: 8px 9px; border: 0; border-radius: var(--r-sm);
-  background: transparent; text-align: left; cursor: pointer;
-}
-.ro-cfg-list button:hover { background: var(--surface-sunk); }
-.ro-cfg-list button.on { background: var(--rg-50); box-shadow: inset 0 0 0 1px var(--rg-200); }
-.ro-cfg-list .f { flex: none; width: 26px; height: 26px; border-radius: 7px;
-  display: grid; place-items: center; font-size: .6rem; font-weight: 750; color: #fff; }
-.ro-cfg-list .f.k-rf { background: var(--rg-700); }
-.ro-cfg-list .f.k-svm { background: var(--k-svm-3); }
-.ro-cfg-list .f.k-prior { background: var(--k-threshold); }
-.ro-cfg-list .n { flex: 1; min-width: 0; display: grid; gap: 1px; }
-.ro-cfg-list .n b { font-size: .8rem; font-weight: 650; }
-.ro-cfg-list .n small { font-size: .68rem; color: var(--text-3); }
-.ro-cfg-list .tag { flex: none; font-size: .63rem; font-weight: 650; color: var(--text-3);
-  background: var(--surface-sunk); border-radius: var(--r-pill); padding: 3px 9px; }
-.ro-cfg-list .tag.loss { background: var(--tint-bad); color: var(--bad); }
-.ro-cfg-list button.on .tag { background: var(--rg-200); color: var(--rg-900); }
-.ro-cfg-cta { margin-top: 13px; align-self: flex-start; }
-
-/* ---- transfer panel */
-.ro-transfer .ro-cmp-pair { gap: 12px; }
-.ro-transfer .ro-cmp { border: 0; padding: 0; background: none; }
-.ro-transfer .ro-cmp-h { padding-bottom: 8px; }
-
-@media (max-width: 1240px) {
-  .ro-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ro-grid-3 > :nth-child(3) { grid-column: 1 / -1; }
-  .ro-grid-3-b { grid-template-columns: 1fr; }
-  .ro-grid-3-b > :nth-child(2) { grid-column: auto; }
-}
-@media (max-width: 760px) {
-  .ro-grid-3, .ro-grid-3-b { grid-template-columns: 1fr; }
-  .ro-grid-3 > :nth-child(3) { grid-column: auto; }
-  .ro-top-acts { width: 100%; }
-  .ro-top-acts .btn { flex: 1 1 auto; justify-content: center; }
-}
+.ro-ring { position: relative; width: 180px; flex: none; }
+/* The configuration the ring reports, directly under it. */
+.ro-ring-cap { display: block; margin-top: 8px; text-align: center; font-size: .66rem;
+  line-height: 1.4; color: var(--text-3); font-weight: 600; }
+.ro-ring-v { position: absolute; inset: 0 0 auto; height: 180px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; padding: 0 20px; }
+.ro-ring-v b { font-size: 2.4rem; font-weight: 900; letter-spacing: -.04em; line-height: 1;
+  color: #1a1a1a; }
+.ro-ring-v b sup { font-size: .42em; font-weight: 700; top: -.6em; }
+.ro-ring-v em { display: block; font-style: normal; font-size: .6rem; color: #333;
+  letter-spacing: .12em; text-transform: uppercase; margin-top: 4px; line-height: 1.3; font-weight: 500; }
 
 /* ---- control bar */
 .ro-actionbar { display: flex; gap: 12px; align-items: center; }

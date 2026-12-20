@@ -1,0 +1,104 @@
+/* Education-first presentation. Existing charts, data and anatomy scenes are reused. */
+.shell { margin: 0; border-radius: 0; box-shadow: none; overflow: visible; min-height: 100dvh; background: #fdfbfb; --rail-width: 238px; }
+.shell > .main { margin-left: var(--rail-width); min-width: 0; }
+.journey-rail { position: fixed; inset: 0 auto 0 0; z-index: 45; width: var(--rail-width); height: 100dvh; overflow-y: auto; display: flex; flex-direction: column; padding: 28px 18px 20px; border-right: 1px solid var(--divider); background: linear-gradient(180deg, #fffaf9, #f7f3f2); }
+.journey-rail .brand, .journey-drawer .brand { margin-bottom: 32px; }
+.journey-rail .brand-text, .journey-drawer .brand-text { display: grid; }
+.journey-rail .brand-text small, .journey-drawer .brand-text small { display: block; }
+.rail-caption { margin: 4px 10px 12px; }
+.journey-nav { display: grid; gap: 8px; }
+.journey-nav a { display: flex; align-items: center; gap: 10px; padding: 14px 12px; min-height: 50px; border-radius: 12px; text-decoration: none; color: var(--text-2); font-size: .88rem; line-height: 1.4; }
+.journey-nav a svg { flex: none; }
+.journey-nav a span { flex: 1; }
+.journey-nav a small { font-size: .66rem; opacity: .75; }
+.journey-nav a:hover { background: var(--accent-soft); }
+.journey-nav a[aria-current] { background: var(--accent-text); color: white; font-weight: 620; }
+.journey-rail-footer { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 24px 4px 0; color: var(--text-3); font-size: .76rem; }
+.journey-mobile-bar { display: none; }
+.journey-drawer { padding: 0; border: 0; background: #fffaf9; color: var(--text); height: 100dvh; max-height: 100dvh; width: min(320px, 90vw); max-width: 90vw; margin: 0 auto 0 0; }
+.journey-drawer::backdrop { background: rgb(25 23 25 / .4); }
+.journey-drawer-inner { display: flex; flex-direction: column; min-height: 100%; padding: 20px; }
+.drawer-close { align-self: flex-end; margin-bottom: 20px; }
+.shell .toolbar { background: #fdfbfb; }
+.shell .content { padding-top: 28px; }
+.education-heading { margin-bottom: 24px; }
+.education-heading h1 { font-family: var(--sans); font-size: clamp(1.8rem, 3vw, 2.8rem); line-height: 1.12; letter-spacing: -.04em; margin: 10px 0 12px; max-width: 28ch; }
+.education-heading .lede { max-width: 75ch; }
+.education-learn { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-areas: 'steps steps' 'stage acts'; gap: 18px; align-items: stretch; }
+.education-learn .learn-steps { position: static; padding: 0; margin: 0; background: none; }
+.education-learn .learn-steps ol { flex-wrap: wrap; border-radius: 14px; overflow: visible; }
+.education-learn .learn-steps li { flex: 1 1 auto; }
+.education-learn .learn-steps .t { display: inline; }
+.education-learn .learn-steps button { min-height: 42px; border-radius: 10px; }
+.education-learn .learn-stage { position: relative; top: auto; height: 560px; min-height: 0; }
+.education-learn .learn-vp { background: #f8eeeb; box-shadow: none; border: 1px solid var(--divider); }
+.education-learn .learn-look { min-height: 36px; }
+.education-learn .learn-look .btn { margin-left: auto; }
+.education-learn .learn-acts { padding: clamp(20px, 2.5vw, 32px); border: 1px solid var(--divider); border-radius: var(--r-lg); background: linear-gradient(145deg, #fff, #fbf2f0); }
+.education-learn .learn-act, .education-learn .learn-act:last-child { min-height: 0; padding: 0; border: 0; justify-content: flex-start; }
+.education-learn .learn-act::before { display: none; }
+.education-learn .learn-act .body { font-size: .96rem; line-height: 1.65; max-width: none; }
+.education-learn .learn-act h2 { font-family: var(--sans); }
+.education-learn .learn-ctl { padding: 12px; }
+.education-learn .learn-two { grid-template-columns: 1fr; }
+.condition-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.condition-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 140px; padding: 22px; border: 1px solid var(--divider); border-radius: var(--r-lg); background: white; text-align: left; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.condition-card strong { font-size: 1.05rem; }
+.condition-card > span:last-child { color: var(--text-2); font-size: .88rem; line-height: 1.5; }
+.condition-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-1); }
+.condition-card[aria-pressed='true'] { border: 2px solid var(--accent); padding: 21px; background: var(--rg-50); }
+.education-resources { display: flex; flex-wrap: wrap; gap: 22px; margin: 20px 0 28px; font-size: .88rem; }
+.journey-next { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 36px; padding: 26px; border: 1px solid var(--divider); border-radius: var(--r-lg); background: linear-gradient(105deg, #fff, #faeae7); }
+.journey-next h2 { font-family: var(--sans); font-size: 1.4rem; margin: 7px 0; }
+.journey-next p:not(.eyebrow) { color: var(--text-2); font-size: .9rem; line-height: 1.5; }
+.journey-next .btn { flex-shrink: 0; white-space: normal; text-align: center; }
+.research-purpose, .research-cohorts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.research-purpose { margin: 30px 0 38px; }
+.research-purpose > div, .research-cohorts article { background: white; border: 1px solid var(--divider); border-radius: var(--r-lg); padding: 26px; }
+.research-purpose h2 { margin: 10px 0; font-family: var(--sans); font-size: 1.4rem; }
+.research-purpose p:not(.eyebrow), .research-workflow p { color: var(--text-2); line-height: 1.65; font-size: .96rem; }
+.research-workflow { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.research-workflow li { padding: 24px; border-radius: var(--r-lg); background: var(--rg-50); border: 1px solid var(--divider); }
+.research-workflow h3 { margin: 12px 0; }
+.research-method-link { display: inline-block; margin-top: 16px; font-size: .9rem; }
+.research-cohorts h3 { margin-top: 8px; }
+.research-cohorts dl { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 20px; }
+.research-cohorts dt { color: var(--text-3); font-size: .82rem; }
+.research-cohorts dd { font-size: 2rem; font-weight: 650; margin: 4px 0 0; }
+@media (min-width: 901px) and (max-width: 1200px) {
+  .shell { --rail-width: 214px; --shell-gutter: 22px; }
+  .journey-rail { padding-inline: 12px; }
+  .education-learn { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .education-learn .learn-stage { height: 510px; }
+  .journey-next { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 900px) {
+  .journey-rail { display: none; }
+  .shell > .main { margin-left: 0; padding-top: 60px; }
+  .journey-mobile-bar { display: flex; align-items: center; justify-content: space-between; position: fixed; inset: 0 0 auto; height: 60px; z-index: 45; padding: 10px 20px; background: #fffaf9; border-bottom: 1px solid var(--divider); }
+  .journey-mobile-bar > a { color: var(--text); text-decoration: none; font-weight: 650; }
+  .shell .toolbar { top: 60px; }
+  .education-learn { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'steps' 'stage' 'acts'; }
+  .education-learn .learn-stage { height: 460px; }
+  .journey-next { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 600px) {
+  .education-learn .learn-stage { height: 360px; }
+  .education-learn .learn-steps .n { display: none; }
+  .education-learn .learn-steps button { font-size: .76rem; padding-inline: 9px; }
+  .condition-cards, .research-purpose, .research-workflow, .research-cohorts { grid-template-columns: minmax(0, 1fr); }
+  .condition-card { min-height: 105px; padding: 18px; }
+  .condition-card[aria-pressed='true'] { padding: 17px; }
+  .journey-next { padding: 20px; }
+  .journey-next .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .condition-card { transition: none; } .condition-card:hover { transform: none; } }
+
+/* Reconstruction note. The component that rendered this rail was lost and
+   had to be rewritten against this stylesheet. These two rules are what the
+   replacement markup needs that the rules above do not already give it: the
+   step caption sits under its title rather than running on from it, and on
+   the active step it keeps 4.5:1 against the filled background, where .75
+   opacity left it at 4.2:1. */
+.journey-nav a small { display: block; margin-top: 2px; }
+.journey-nav a[aria-current] small { opacity: 1; color: #F0E4E1; }

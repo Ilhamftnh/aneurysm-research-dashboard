@@ -16,16 +16,36 @@ interface Route {
   children?: Child[];
 }
 
-export const PRIMARY_LINKS: { id: Section; title: string; short: string;
-  icon: IconName }[] = [
-  { id: 'overview', title: 'Overview & results', short: 'Overview', icon: 'matrix' },
-  { id: 'studio', title: 'Scan review', short: 'Review', icon: 'scan' },
-  { id: 'scan-guide', title: 'Learn: aneurysms', short: 'Learn', icon: 'anatomy' },
-  { id: 'dataset', title: 'Methods & evidence', short: 'Methods', icon: 'data' },
+/* The six steps of the journey, in reading order. JourneyNext walks this
+   list to build the "Next - 0n of 06" footer, so the order here IS the
+   order of the walkthrough. */
+export const PRIMARY_LINKS: { id: string; title: string; short: string;
+  caption: string; icon: IconName }[] = [
+  { id: 'aneurysms', title: 'Understanding', short: 'Understanding',
+    caption: 'What an aneurysm is', icon: 'anatomy' },
+  { id: 'research', title: 'Research overview', short: 'Research',
+    caption: 'The problem and the method', icon: 'flask' },
+  { id: 'overview', title: 'Results analysis', short: 'Results',
+    caption: 'What the filter achieved', icon: 'matrix' },
+  { id: 'comparison', title: 'Model comparison', short: 'Compare',
+    caption: 'Every configuration', icon: 'compare' },
+  { id: 'studio', title: 'Scan review', short: 'Review',
+    caption: 'One scan, two results', icon: 'scan' },
+  { id: 'dataset', title: 'Methods and evidence', short: 'Methods',
+    caption: 'Datasets and limits', icon: 'data' },
+];
+
+/* The rail's headings, over the same six. */
+export const JOURNEY_GROUPS: { label: string; ids: string[] }[] = [
+  { label: 'Start here', ids: ['aneurysms', 'research'] },
+  { label: 'What it achieved', ids: ['overview', 'comparison'] },
+  { label: 'See it work', ids: ['studio'] },
+  { label: 'How we know', ids: ['dataset'] },
 ];
 
 const ROUTES: Route[] = [
-  { id: 'overview', title: 'Results', section: 'overview' },
+  { id: 'overview', title: 'Results analysis', section: 'overview' },
+  { id: 'research', title: 'Research overview', section: 'overview' },
   { id: 'studio', title: 'Scan review', section: 'studio', scoped: true },
   { id: 'scan-guide', title: 'Aneurysms and scan views', section: 'scan-guide' },
   {
@@ -58,13 +78,11 @@ const ROUTES: Route[] = [
   { id: 'exports', title: 'Exports and references', section: 'dataset' },
   {
     id: 'aneurysms', title: 'Understanding aneurysms', section: 'scan-guide',
-    /* Order: the anatomy, then the lesion, then the healthy wall as its
-       comparison, then rupture and why detection matters. */
     children: [
       { id: 'brain', title: 'The brain' },
       { id: 'arteries', title: 'Circle of Willis' },
-      { id: 'aneurysm', title: 'The aneurysm' },
       { id: 'healthy', title: 'Healthy artery' },
+      { id: 'aneurysm', title: 'The aneurysm' },
       { id: 'rupture', title: 'Rupture' },
       { id: 'detection', title: 'Why detection matters' },
       { id: 'research', title: 'This research' },
@@ -77,63 +95,10 @@ const ROUTES: Route[] = [
 export const DEFAULT_ROUTE = 'overview';
 export const byId = (id: string) => ROUTES.find(route => route.id === id);
 
-export const DATASETS: { key: Dataset; name: string; detail: string; scans: number }[] = [
-  { key: 'internal', name: 'Lausanne', detail: 'Held-out', scans: 59 },
-  { key: 'external', name: 'Royal Brisbane', detail: 'External', scans: 50 },
+export const DATASETS: { key: Dataset; name: string; detail: string }[] = [
+  { key: 'internal', name: 'Lausanne', detail: 'Internal test' },
+  { key: 'external', name: 'Royal Brisbane', detail: 'Independent test' },
 ];
-
-/* The rail, grouped by what a reader is trying to do rather than by what
-   the pages hold. The order of the groups is the order to read them in.
-   Pages that were reachable only from inside Methods & evidence - Model
-   comparison, Limitations, the Artery atlas, the Candidate explorer - are
-   named here instead. */
-export const NAV_GROUPS: {
-  label: string;
-  items: { id: string; label: string; icon: IconName }[];
-}[] = [
-  {
-    label: 'Start here',
-    items: [
-      { id: 'overview', label: 'Overview', icon: 'home' },
-      { id: 'aneurysms', label: 'Understanding aneurysms', icon: 'anatomy' },
-      { id: 'atlas', label: 'Artery atlas', icon: 'droplet' },
-    ],
-  },
-  {
-    label: 'See it work',
-    items: [
-      { id: 'scan-guide', label: 'How to read a scan', icon: 'ruler' },
-      { id: 'studio', label: 'Scan review', icon: 'scan' },
-      { id: 'candidates', label: 'Candidate explorer', icon: 'list' },
-    ],
-  },
-  {
-    label: 'What it achieved',
-    items: [
-      { id: 'comparison', label: 'Model comparison', icon: 'compare' },
-      { id: 'performance', label: 'Full results', icon: 'matrix' },
-    ],
-  },
-  {
-    label: 'How we know',
-    items: [
-      { id: 'dataset', label: 'Methods and evidence', icon: 'data' },
-      { id: 'limitations', label: 'Limitations', icon: 'warn' },
-    ],
-  },
-];
-
-/* A page not named in the rail still marks the rail entry it belongs
-   under, so the reader is never left with nothing highlighted. */
-const RAIL_IDS = new Set(NAV_GROUPS.flatMap(g => g.items.map(i => i.id)));
-const SECTION_OWNER: Record<string, string> = {
-  overview: 'overview', studio: 'studio', 'scan-guide': 'scan-guide', dataset: 'dataset',
-};
-export function railCurrent(route: string) {
-  if (RAIL_IDS.has(route)) return route;
-  const section = byId(route)?.section;
-  return section ? SECTION_OWNER[section] : undefined;
-}
 
 export function parseHash(hash: string): { route: string; sub: string | null } {
   const [id, sub] = hash.replace(/^#/, '').split('/');

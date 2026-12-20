@@ -4,6 +4,7 @@ import type { ComponentType } from 'react';
    `#performance/lesion` -> sub = "lesion". Pages that have no such state
    ignore it. */
 export interface PageProps { sub?: string | null }
+import { ResearchOverview } from './ResearchOverview';
 import { Overview } from './Overview';
 import { Aneurysms } from './Aneurysms';
 import { Rupture } from './Rupture';
@@ -19,6 +20,7 @@ import { Exports, Features, Pipeline, Protocol, Training } from './Method';
 
 export const PAGES: Record<string, ComponentType<PageProps>> = {
   overview: Overview,
+  research: ResearchOverview,
   aneurysms: Aneurysms,
   rupture: Rupture,
   atlas: Atlas,

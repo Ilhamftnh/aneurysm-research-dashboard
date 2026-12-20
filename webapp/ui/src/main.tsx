@@ -13,6 +13,7 @@ import './styles/shell.css';
 import './styles/ui.css';
 import './styles/charts.css';
 import './styles/pages.css';
+import './styles/journey.css';
 
 const el = document.getElementById('root');
 if (!el) throw new Error('No #root element in index.html.');
