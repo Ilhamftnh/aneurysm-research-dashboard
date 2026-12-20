@@ -100,7 +100,7 @@ const NEXT: { href: string; title: string; desc: string }[] = [
    is reachable without a mouse; the aria-label carries it for screen
    readers, which is why the bubble itself is hidden from them. */
 const GLOSS: Record<string, string> = {
-  'false positive': 'A region the system retained that matches no annotated aneurysm. Chapter 4 reports these as FP.',
+  'false alarm': 'A region the system flagged that turned out not to be an aneurysm. The thesis tables call this a false positive.',
   'candidate': 'A region the first stage marked as worth a look. A candidate still kept after filtering is called a flagged region.',
   'sensitivity': 'Of the aneurysms actually present in the scans, the share the system managed to find.',
   'specificity': 'Of the scans that contain no aneurysm at all, the share the system left completely unflagged.',
@@ -177,23 +177,22 @@ export function Overview() {
       <section className="ro-top" aria-labelledby="ro-title">
         <p className="ro-chip">
           <i aria-hidden="true" />
-          Frozen configuration · {leadName} held-out test · {lead ? int(lead.scans) : '—'} scans · evaluated once
+          Frozen results · {leadName} held-out test · {lead ? int(lead.scans) : '—'} scans · evaluated once
         </p>
         <div className="ro-top-row">
           <div className="ro-top-text">
-            <h1 id="ro-title">False-positive reduction on the held-out test set</h1>
+            <h1 id="ro-title">How well did it find brain aneurysms?</h1>
             <p className="ro-finding">
-              Stage 1, a 3D U-Net, proposes every region that may be an aneurysm. Stage 2, a
-              radiomics classifier, retains or rejects each one.{row && <> Figures below are
-              for {systemName(row)}.</>} Retrospective results on previously collected scans;
-              not clinically validated.
+              A first pass marks every spot that might be an aneurysm. A second model keeps or
+              removes each mark.{row && <> Showing {systemName(row)}.</>} Recorded research
+              results on previously collected scans; not clinically validated.
             </p>
           </div>
           <div className="ro-top-acts">
             <a className="btn primary ro-cta" href="#aneurysms/aneurysm">
               What is an aneurysm? <Icon name="chevron" size={15} />
             </a>
-            <a className="btn" href="#studio">Scan review</a>
+            <a className="btn" href="#studio">Open Scan review</a>
             <a className="btn" href="#performance">Full results</a>
           </div>
         </div>
@@ -209,7 +208,7 @@ export function Overview() {
           and what removing it cost. The cost card is dark and sits last on
           purpose: a reader who has taken in two percentages should meet the
           price of them before leaving the row. */}
-      <h2 className="vh" id="ro-panels-l">Detection performance</h2>
+      <h2 className="vh" id="ro-panels-l">The result in detail</h2>
       {lead && row && (
         <div className="ro-grid-3 reveal" ref={heroGrid} aria-labelledby="ro-panels-l">
           <ConfigPlot results={results} pick={pick} choice={choice} setChoice={setChoice} hot={hot} setHot={setHot} />
@@ -219,7 +218,7 @@ export function Overview() {
       )}
 
       {/* ---------------------------------------- 3. settings, and transfer */}
-      <h2 className="vh" id="ro-more-l">Configuration comparison and external validation</h2>
+      <h2 className="vh" id="ro-more-l">Other settings, and the second cohort</h2>
       {lead && row && (
         <div className="ro-grid-3 ro-grid-3-b reveal" ref={whyRef} aria-labelledby="ro-more-l">
           <ConfigList data={lead} row={row} setChoice={setChoice} />
@@ -229,16 +228,16 @@ export function Overview() {
 
       {/* ------------------------------------------------------- 5. glossary */}
       <section id="ro-terms" className="ro-terms-section reveal" ref={termsRef} aria-labelledby="ro-terms-title">
-        <h2 id="ro-terms-title">Definitions</h2>
+        <h2 id="ro-terms-title">Terms</h2>
         <dl className="ro-terms">
-          <div><dt>Candidate</dt><dd>A region proposed by stage 1 (3D U-Net). A candidate retained by stage 2 is a flagged region.</dd></div>
+          <div><dt>Candidate</dt><dd>A region marked by the first stage (3D U-Net). A candidate kept after filtering is a flagged region.</dd></div>
           <div><dt>Annotated aneurysm</dt><dd>An aneurysm marked in the study’s reference annotations.</dd></div>
-          <div><dt>False positive</dt><dd>A retained candidate that matches no annotated aneurysm.</dd></div>
-          <div><dt>Retained / rejected</dt><dd>The decision stage 2 makes on each candidate.</dd></div>
-          <div><dt>Never proposed by stage 1</dt><dd>An annotated aneurysm with no matching candidate. No filter can recover it.</dd></div>
-          <div><dt>Rejected by stage 2</dt><dd>An annotated aneurysm that had a matching candidate, none of which was retained.</dd></div>
-          <div><dt>Sensitivity</dt><dd>Annotated aneurysms found, divided by all annotated aneurysms.</dd></div>
-          <div><dt>Specificity (scan level)</dt><dd>Control scans with no flagged region, divided by all control scans. Undefined when a dataset has no control scans.</dd></div>
+          <div><dt>False alarm</dt><dd>A candidate that matches no annotated aneurysm.</dd></div>
+          <div><dt>Kept / removed</dt><dd>What the second stage does to each candidate.</dd></div>
+          <div><dt>Never found by the first stage</dt><dd>An annotated aneurysm with no matching candidate. No filter can recover it.</dd></div>
+          <div><dt>Removed by the filter</dt><dd>An annotated aneurysm that had a matching candidate, but none was kept.</dd></div>
+          <div><dt>Aneurysms found</dt><dd>Annotated aneurysms found, divided by all annotated aneurysms.</dd></div>
+          <div><dt>Healthy scans left unflagged</dt><dd>Control scans with no flagged region, divided by all control scans. Undefined when a dataset has no control scans.</dd></div>
           <div><dt>Conservative, Primary, Aggressive</dt><dd>Second-stage thresholds fixed on development data before testing, from least to most strict.</dd></div>
         </dl>
         <nav className="ro-next-grid" aria-label="Where to go next">
@@ -314,7 +313,7 @@ function Headline({ data, row }: { data: Ready; row: MatrixRow }) {
     <ul className="ro-kpis">
       <li>
         <div className="ro-kpi-h">
-          <span className="k">False positives per scan</span>
+          <span className="k">False alarms per scan</span>
           {delta > 0 && <span className="ro-kpi-chip">−{fmt(delta)}</span>}
         </div>
         <b className="v">{fmt(row.fp_per_scan)}</b>
@@ -328,33 +327,32 @@ function Headline({ data, row }: { data: Ready; row: MatrixRow }) {
           ))}
         </div>
         <span className="n">
-          A <Term k="false positive">false positive</Term> is a retained region matching no
-          annotated aneurysm.
+          A <Term k="false alarm">false alarm</Term> is a flagged region that is not an aneurysm.
         </span>
       </li>
 
       <li>
         <div className="ro-kpi-h">
-          <span className="k">False positives removed</span>
+          <span className="k">False alarms removed</span>
           <span className="ro-kpi-chip">{pct(row.fp_rejected_pct, 1)}</span>
         </div>
         <b className="v">{int(removed)}<em>of {int(data.fpProposed)}</em></b>
         <span className="ro-kpi-bar" aria-hidden="true">
           <i style={{ width: `${(removedShare * 100).toFixed(1)}%` }} />
         </span>
-        <span className="n">{int(row.candidate.fp)} are retained and reach the reader.</span>
+        <span className="n">{int(row.candidate.fp)} still reach the reader.</span>
       </li>
 
       <li>
         <div className="ro-kpi-h">
-          <span className="k">Aneurysms detected</span>
+          <span className="k">Aneurysms found</span>
           <span className="ro-kpi-chip">{pct(L.sensitivity_pct, 1)}</span>
         </div>
         <b className="v">{int(L.tp)}<em>of {int(L.annotated)}</em></b>
         <span className="ro-kpi-dots" role="img" aria-label={gridLabel}>
           {squares.map((kind, i) => <i key={i} className={kind} />)}
         </span>
-        <span className="n">One square per annotated aneurysm.</span>
+        <span className="n">Each square is one annotated aneurysm.</span>
       </li>
 
       <li className={missed > 0 ? 'miss' : undefined}>
@@ -367,8 +365,8 @@ function Headline({ data, row }: { data: Ready; row: MatrixRow }) {
           {squares.filter(k => k !== 'found').map((kind, i) => <i key={i} className={kind} />)}
         </span>
         <span className="n">
-          {int(L.lost_to_filter)} rejected by stage 2 · {int(L.never_proposed)} never proposed
-          by stage 1.
+          {int(L.lost_to_filter)} removed by the filter · {int(L.never_proposed)} never
+          found by the first stage, which no filter can recover.
         </span>
       </li>
 
@@ -419,8 +417,8 @@ function ConfigPlot({ results, pick, choice, setChoice, hot, setHot }: {
     <article className="ro-p ro-plot" aria-labelledby="ro-plot-l">
       <div className="ro-p-head">
         <div>
-          <h3 id="ro-plot-l">False positives per scan, by configuration</h3>
-          <p>One point per recorded configuration, all on the same {int(data.scans)} scans. Lower is better.</p>
+          <h3 id="ro-plot-l">False alarms per scan, every configuration</h3>
+          <p>Lower is better. One dot per recorded configuration on the same {int(data.scans)} scans.</p>
         </div>
         <div className="seg seg-sm ro-plot-seg" role="radiogroup" aria-label="Dataset for this chart">
           {DATASETS.map(d => (
@@ -445,7 +443,7 @@ function ConfigPlot({ results, pick, choice, setChoice, hot, setHot }: {
               .filter(Boolean).join(' ');
             return (
               <g key={k} className={cls} tabIndex={0} role="button"
-                 aria-label={`${systemName(r)}, ${fmt(r.fp_per_scan)} false positives per scan, `
+                 aria-label={`${systemName(r)}, ${fmt(r.fp_per_scan)} false alarms per scan, `
                    + `${int(r.lesion.tp)} of ${int(r.lesion.annotated)} aneurysms found. Select it.`}
                  onMouseEnter={() => setHot(k)} onMouseLeave={() => setHot(null)}
                  onFocus={() => setHot(k)} onBlur={() => setHot(null)}
@@ -477,14 +475,14 @@ function ConfigPlot({ results, pick, choice, setChoice, hot, setHot }: {
       </div>
 
       <ul className="ro-plot-key" aria-hidden="true">
-        <li className="k-base"><i />Stage 1 only</li>
-        <li className="k-prior"><i />Volume threshold</li>
+        <li className="k-base"><i />No filter</li>
+        <li className="k-prior"><i />Volume rule</li>
         <li className="k-rf"><i />Random Forest</li>
         <li className="k-svm"><i />SVM</li>
       </ul>
       {choice !== 'lowest' && (
         <button type="button" className="ro-plot-reset" onClick={() => setChoice('lowest')}>
-          Reset to the lowest false-positive rate
+          Back to the lowest setting
         </button>
       )}
       <p className="vh">Selecting a configuration here updates every figure on this page.</p>
@@ -521,12 +519,12 @@ function RemovedCard({ data, row }: { data: Ready; row: MatrixRow }) {
     <article className="ro-p ro-removed" aria-labelledby="ro-removed-l">
       <div className="ro-p-head">
         <div>
-          <h3 id="ro-removed-l">False positives removed</h3>
-          <p>{int(removed)} of the {int(data.fpProposed)} raised by stage 1</p>
+          <h3 id="ro-removed-l">False alarms removed</h3>
+          <p>{int(removed)} of {int(data.fpProposed)} the first pass raised</p>
         </div>
       </div>
       <div className="ro-donut" role="img"
-           aria-label={`${pct(row.fp_rejected_pct, 1)} of stage 1 false positives removed`}>
+           aria-label={`${pct(row.fp_rejected_pct, 1)} of first-pass false alarms removed`}>
         <svg width="128" height="128" viewBox="0 0 128 128" aria-hidden="true">
           <circle cx="64" cy="64" r={r} fill="none" stroke="rgba(255,255,255,.62)" strokeWidth="16" />
           <circle cx="64" cy="64" r={r} fill="none" stroke="var(--rg-900)" strokeWidth="16"
@@ -537,9 +535,9 @@ function RemovedCard({ data, row }: { data: Ready; row: MatrixRow }) {
         <span aria-hidden="true"><b>{fmt(shown, 1)}%</b><em>removed</em></span>
       </div>
       <ul className="ro-removed-split">
-        <li><b>{int(row.lesion.tp)}</b><span>true positives retained</span></li>
-        <li><b>{int(row.candidate.fp)}</b><span>false positives retained</span></li>
-        <li className="loss"><b>{int(row.lesion.lost_to_filter)}</b><span>true positives rejected</span></li>
+        <li><b>{int(row.lesion.tp)}</b><span>real, kept</span></li>
+        <li><b>{int(row.candidate.fp)}</b><span>false, kept</span></li>
+        <li className="loss"><b>{int(row.lesion.lost_to_filter)}</b><span>real, removed</span></li>
       </ul>
     </article>
   );
@@ -558,41 +556,41 @@ function CostCard({ row, missed }: {
     <article className="ro-p ro-cost" aria-labelledby="ro-cost-l">
       <div className="ro-p-head">
         <div>
-          <h3 id="ro-cost-l">Cost of filtering</h3>
-          <p>Sensitivity, precision and scan-level specificity</p>
+          <h3 id="ro-cost-l">What the filtering cost</h3>
+          <p>Read this before the percentages</p>
         </div>
       </div>
       <ul className="ro-cost-two">
         <li>
           <b>{int(L.lost_to_filter)}</b>
-          <span>detected by stage 1, then rejected by stage 2</span>
+          <span>{plural(L.lost_to_filter, 'aneurysm')} the first pass found, then the filter discarded</span>
         </li>
         <li>
           <b>{int(L.never_proposed)}</b>
-          <span>never proposed by stage 1, so no filter could recover {L.never_proposed === 1 ? 'it' : 'them'}</span>
+          <span>never marked at all — no filter can recover {L.never_proposed === 1 ? 'it' : 'them'}</span>
         </li>
       </ul>
       <dl className="ro-cost-bars">
         <div>
-          <dt>Sensitivity</dt>
+          <dt>Aneurysms found</dt>
           <dd>{int(L.tp)} of {int(L.annotated)}
             <span className="t"><i style={{ width: `${L.sensitivity_pct ?? 0}%` }} /></span></dd>
         </div>
         <div>
-          <dt>Precision</dt>
+          <dt>Precision after filtering</dt>
           <dd>{pct(prec, 1)}
             <span className="t"><i style={{ width: `${Math.max(1.5, prec ?? 0)}%` }} /></span></dd>
         </div>
         <div className={sc.control > 0 && sc.tn === 0 ? 'warn' : undefined}>
-          <dt>Specificity (scan level)</dt>
+          <dt>Healthy scans left unflagged</dt>
           <dd>{sc.control > 0 ? <>{int(sc.tn)} of {int(sc.control)}</> : 'n/a'}
             <span className="t"><i style={{ width: `${sc.control && sc.tn != null ? (sc.tn / sc.control) * 100 : 0}%` }} /></span></dd>
         </div>
       </dl>
       <p className="ro-cost-note">
         {sc.control > 0 && sc.tn === 0
-          ? <>Every <Term k="control scan">control scan</Term> retains at least one flagged region.
-              Stage 2 shortens a worklist; it never returns a scan as clear.</>
+          ? <>Every <Term k="control scan">control scan</Term> still ends up with at least one flagged
+              region, so the filter shortens a worklist; it never reports a scan as clear.</>
           : <>Scan-level <Term k="specificity">specificity</Term> is {pct(sc.specificity_pct, 1)} on this cohort.</>}
       </p>
       {missed && (
@@ -600,8 +598,8 @@ function CostCard({ row, missed }: {
           <span className="i" aria-hidden="true">!</span>
           <p>
             <b>{missed.id}</b><br />
-            {int(missed.lesions)} annotated {plural(missed.lesions, 'aneurysm')} · stage 1
-            proposed a candidate for {int(missed.marked)}
+            {int(missed.lesions)} recorded {plural(missed.lesions, 'aneurysm')} · the first pass
+            marked only {int(missed.marked)}
           </p>
           <a className="btn" href="#studio">Open scan <Icon name="chevron" size={14} /></a>
         </div>
@@ -622,8 +620,8 @@ function ConfigList({ data, row, setChoice }: {
     <article className="ro-p ro-cfg" aria-labelledby="ro-cfg-l">
       <div className="ro-p-head">
         <div>
-          <h3 id="ro-cfg-l">Configuration comparison</h3>
-          <p>{rows.length} recorded configurations on this cohort, ranked by false positives per scan</p>
+          <h3 id="ro-cfg-l">Configurations compared</h3>
+          <p>{rows.length} recorded on this dataset, with the first pass for reference</p>
         </div>
       </div>
       <ul className="ro-cfg-list">
@@ -685,16 +683,16 @@ function ComparePanels({ results, pick }: {
   const panels: Panel[] = [
     {
       key: 'fp',
-      title: 'False positives per scan',
+      title: 'False alarms per scan',
       hint: 'Lower is better',
       max,
       value: r => r.fp_per_scan,
       text: r => fmt(r.fp_per_scan),
-      spoken: r => `${fmt(r.fp_per_scan)} false positives per scan`,
+      spoken: r => `${fmt(r.fp_per_scan)} false alarms per scan`,
     },
     {
       key: 'sens',
-      title: 'Aneurysms detected',
+      title: 'Aneurysms found',
       hint: 'Higher is better',
       max: 100,
       value: r => r.lesion.sensitivity_pct,
@@ -708,10 +706,10 @@ function ComparePanels({ results, pick }: {
     <article className="ro-p ro-transfer" aria-labelledby="ro-transfer-l">
       <div className="ro-p-head">
         <div>
-          <h3 id="ro-transfer-l">External validation</h3>
-          <p>The same frozen configuration applied to the internal test set and then to an
-            independent cohort. The two differ in case mix, so each is read on its own terms
-            rather than against the other.</p>
+          <h3 id="ro-transfer-l">Does it hold up on a second hospital?</h3>
+          <p>The same configuration on the internal test set, then on scans from a hospital it
+            had never seen. The two cohorts are not interchangeable, so the point is the
+            pattern in each, not a head-to-head.</p>
         </div>
       </div>
       <div className="ro-cmp-pair">
@@ -839,14 +837,15 @@ function compareReading(groups: Group[]) {
   const worseOutside = (b.row.lesion.sensitivity_pct ?? 0) < (a.row.lesion.sensitivity_pct ?? 0);
 
   return bothRemove && worseOutside
-    ? `False-positive reduction transfers: ${pct(removes(a), 1)} removed on ${a.name}, `
-      + `${pct(removes(b), 1)} on ${b.name}. Sensitivity does not. Stage 1 detected fewer `
-      + `aneurysms on ${b.name} before any filtering (${pct(b.base.lesion.sensitivity_pct, 1)} `
-      + `against ${pct(a.base.lesion.sensitivity_pct, 1)}), and stage 2 reduces it further to `
-      + `${pct(b.row.lesion.sensitivity_pct, 1)}, a loss of ${fmt(sensDrop(b), 1)} points. `
-      + `Thresholds fixed on one cohort's score distribution do not hold on another's.`
-    : `Read the change within each cohort rather than between them: the case mix differs and `
-      + `${b.name} contains no control scans.`;
+    ? `The false-alarm reduction transfers: ${pct(removes(a), 1)} of them removed on `
+      + `${a.name}, ${pct(removes(b), 1)} on ${b.name}. Detection does not. On ${b.name} the `
+      + `detector already found fewer aneurysms before any filtering `
+      + `(${pct(b.base.lesion.sensitivity_pct, 1)} against ${pct(a.base.lesion.sensitivity_pct, 1)}), `
+      + `and the filter takes it to ${pct(b.row.lesion.sensitivity_pct, 1)}, a further `
+      + `${fmt(sensDrop(b), 1)} points. A threshold fixed on one hospital's scores does not `
+      + `behave the same way on another's.`
+    : `Compare the size of each change rather than the two cohorts directly: they contain `
+      + `different patients, and ${b.name} has no control scans.`;
 }
 
 /* ================================================================ figures */

@@ -408,7 +408,7 @@ export function Aneurysms({ sub }: { sub?: string | null }) {
 
       <section className="section after">
         <header>
-          <h2>What counts as a false positive</h2>
+          <h2>So what is a false alarm, exactly?</h2>
         </header>
         <p className="lede">
           A place the AI marked as possibly an aneurysm, where the reference
