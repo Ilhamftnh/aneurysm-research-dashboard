@@ -107,7 +107,7 @@
   cursor: pointer;
 }
 
-.sr-check input { margin: 0; width: 15px; height: 15px; accent-color: var(--sr-accent); }
+.sr-check input { margin: 0; width: 18px; height: 18px; accent-color: var(--sr-accent); }
 
 .sr-workspace {
   display: grid;
@@ -371,9 +371,18 @@
   .sr-plane-stage { min-height: clamp(180px, 40vw, 245px); }
 }
 
-@media (max-width: 420px) {
+/* The two planes stay side by side down to a 360px phone. Stacking them is
+   the obvious responsive move and it throws away the page: "Same scan, two
+   results" is a comparison, and a comparison a reader has to scroll between
+   is not one. At 375px each pane is about 185px, which still shows where
+   the marks are. */
+@media (max-width: 620px) {
+  .sr-plane figcaption { min-height: 0; padding: 5px 7px; font-size: .74rem; }
+  .sr-plane figcaption small { font-size: .68rem; }
+  .sr-slice-count { font-size: .66rem; }
+}
+@media (max-width: 360px) {
   .sr-planes { grid-template-columns: minmax(0, 1fr); }
-  .sr-plane figcaption { min-height: 0; }
 }
 
 @media (max-width: 400px) {

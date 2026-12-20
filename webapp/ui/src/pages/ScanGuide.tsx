@@ -73,19 +73,24 @@ export function ScanGuide() {
         <a className="btn primary" href="#studio">Open Scan Review</a>
       </header>
 
+      {/* This page is about reading a scan. What an aneurysm IS has a page of
+          its own, with the illustration to show it, so this says the one
+          sentence a reader needs here and hands the rest over rather than
+          starting a second explanation beside a flat CSS diagram of a tube
+          with a blob on it. */}
       <section className="guide-aneurysm" aria-labelledby="guide-aneurysm-title">
         <div>
           <h2 id="guide-aneurysm-title">What is a brain aneurysm?</h2>
-          <p>An aneurysm is a bulge in a weakened part of an artery wall. Brain arteries are blood vessels that supply blood to the brain. If an aneurysm bursts, it can cause bleeding around the brain.</p>
-          <a href="#aneurysms/aneurysm">Explore the 3D aneurysm illustration</a>
+          <p>An aneurysm is a bulge in a weakened part of an artery wall. Brain arteries are blood
+            vessels that supply blood to the brain. If an aneurysm bursts, it can cause bleeding
+            around the brain.</p>
+          <p className="guide-handoff">
+            That is as much as this page needs. The illustrated version — where the arteries run,
+            how a wall gives way, and what this project’s detector is looking for — is seven short
+            steps on its own page.
+          </p>
+          <a className="btn primary" href="#aneurysms/aneurysm">Understanding aneurysms</a>
         </div>
-        <figure className="guide-artery-example">
-          <span aria-hidden="true" className="guide-artery-diagram">
-            <span className="guide-artery-tube" />
-            <span className="guide-artery-bulge" />
-          </span>
-          <figcaption>Illustration of a bulge in an artery wall</figcaption>
-        </figure>
       </section>
 
       <section className="guide-planes" aria-labelledby="guide-planes-title">

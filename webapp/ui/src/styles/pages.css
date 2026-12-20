@@ -607,10 +607,15 @@
 
 .time-model { display: flex; flex-direction: column; gap: 14px;
   align-items: flex-start; }
+/* Not a display figure. Every other number this size on the page is a
+   measurement; this one multiplies a count by an assumption nobody timed,
+   and the limitations page lists the absence of a reader study as a
+   blocking finding. Set at body size so it cannot be quoted off a
+   screenshot as a result. */
 .time-model .big { font-family: var(--mono);
-  font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 600; line-height: 1; }
+  font-size: 1.12rem; font-weight: 650; line-height: 1.3; }
 .time-model .big small { font-size: 0.86rem; color: var(--text-3);
-  font-weight: 400; margin-left: 8px; }
+  font-weight: 400; margin-left: 6px; }
 
 /* ----------------------------------------------------------- matrix */
 

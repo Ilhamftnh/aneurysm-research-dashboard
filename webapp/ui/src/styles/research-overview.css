@@ -578,3 +578,10 @@
   .ro-lede-main { grid-template-columns: 1fr; }
   .ro-figure { order: 3; width: 100%; max-width: 330px; margin: 0 auto; }
 }
+/* On a phone the figure at full width pushed the first KPI card roughly two
+   screens down, so the one thing the page is for arrived after a scroll
+   past an illustration. It keeps its place in the order and takes a third
+   of the height. */
+@media (max-width: 560px) {
+  .ro-figure { max-width: 190px; }
+}

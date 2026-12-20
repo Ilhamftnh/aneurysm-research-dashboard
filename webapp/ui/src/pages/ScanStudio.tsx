@@ -105,10 +105,14 @@ function ScanDataset({ dataset }: { dataset: Dataset }) {
           <label className="sr-control sr-study-select">
             <span>Recorded scan</span>
             <select value={subject ?? ''} onChange={event => setSubject(event.target.value)}>
-              {scans.map(row => (
-                <option key={row.subject_id} value={row.subject_id}>
-                  {row.subject_id}{row.has_volume ? '' : ' · volume unavailable'}
-                </option>
+              {scanGroups(scans).map(group => (
+                <optgroup key={group.label} label={`${group.label} (${group.rows.length})`}>
+                  {group.rows.map(row => (
+                    <option key={row.subject_id} value={row.subject_id}>
+                      {row.subject_id} — {scanSummary(row)}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </label>
@@ -406,6 +410,33 @@ function StudyWorkspace({ review, study }: { review: ScanReview; study: ScanRow 
       </details>
     </>
   );
+}
+
+const plural = (n: number, one: string) => (n === 1 ? one : one + 's');
+
+/* 59 identifiers in a row told a reader nothing about which scan was worth
+   opening, so the one that happens to sort first was the only one anyone
+   saw. Each is now described by what is in it, and the list is grouped with
+   the scans that cost the detector something at the top — those are the
+   ones an examiner asks about. */
+function scanSummary(row: ScanRow) {
+  const parts: string[] = [];
+  if (row.aneurysms === 0) parts.push('control scan, no aneurysm');
+  else parts.push(`${row.aneurysms} ${plural(row.aneurysms, 'aneurysm')}`);
+  if (row.missed > 0) parts.push(`${row.missed} missed by the detector`);
+  parts.push(`${row.false_positives} ${plural(row.false_positives, 'false alarm')}`);
+  if (!row.has_volume) parts.push('volume unavailable');
+  return parts.join(' · ');
+}
+
+function scanGroups(scans: ScanRow[]) {
+  const groups = [
+    { label: 'Detector missed an aneurysm', rows: scans.filter(r => r.missed > 0) },
+    { label: 'Aneurysm found by the detector',
+      rows: scans.filter(r => r.aneurysms > 0 && r.missed === 0) },
+    { label: 'Control scans, no aneurysm recorded', rows: scans.filter(r => r.aneurysms === 0) },
+  ];
+  return groups.filter(g => g.rows.length > 0);
 }
 
 function summarizeFilter(lesions: ScanReview['lesions'], falseAlarms: Candidate[], marks: ReadonlyMap<string, Candidate>, filter: Filter) {

@@ -233,6 +233,14 @@
 .dist-seg.c, .sw.c { background: var(--s-threshold); }
 .dist-seg.d, .sw.d { background: var(--s-rf); }
 .dist-seg.mute, .sw.mute { background: rgba(80,90,90,.22); }
+/* The dataset breakdown is a composition, not a set of model results, so it
+   does not borrow the per-classifier series colours: an Okabe-Ito green for
+   "scans with an aneurysm" was the one strong green in the application and
+   read as a result rather than as a count. Interface accent for the share
+   being counted, decision red where the share IS a failure. */
+.dist-seg.has, .sw.has     { background: var(--accent); }
+.dist-seg.found, .sw.found { background: var(--accent); }
+.dist-seg.lost, .sw.lost   { background: var(--d-tp-drop); }
 
 /* ------------------------------------------------- miss breakdown */
 

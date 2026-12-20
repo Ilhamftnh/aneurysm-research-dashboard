@@ -23,7 +23,6 @@
 
 .guide-aneurysm {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(190px, .42fr);
   gap: 19px 32px;
   align-items: center;
   padding: clamp(17px, 2.2vw, 28px);
@@ -32,32 +31,9 @@
   background: var(--guide-paper);
 }
 .guide-aneurysm p { margin: 7px 0 11px; max-width: 68ch; }
-.guide-aneurysm a { font-weight: 630; font-size: .88rem; }
-.guide-artery-example { display: grid; gap: 3px; margin: 0; }
-.guide-artery-diagram {
-  position: relative;
-  display: block;
-  height: 74px;
-  border-radius: var(--r-sm);
-  background: #faf3f1;
-}
-.guide-artery-tube, .guide-artery-bulge {
-  position: absolute;
-  display: block;
-  background: #a74343;
-  border: 1px solid #863232;
-}
-.guide-artery-tube { inset: auto 13% 15px; height: 20px; border-radius: var(--r-lg); }
-.guide-artery-bulge {
-  bottom: 32px;
-  left: 52%;
-  width: 30px;
-  height: 26px;
-  transform: translateX(-50%);
-  border-radius: 48% 48% 30% 30%;
-  border-bottom: 0;
-}
-.guide-artery-example figcaption { color: var(--text-3); font-size: .76rem; text-align: center; }
+
+.guide-handoff { margin-top: 9px; max-width: 58ch; }
+.guide-aneurysm .btn { margin-top: 13px; }
 
 .guide-planes { min-width: 0; }
 .guide-planes > header p { margin: 5px 0 12px; }
@@ -171,6 +147,9 @@
 }
 .guide-interpretation dt { font-weight: 680; }
 .guide-interpretation dd { margin: 3px 0 0; color: var(--text-2); font-size: .88rem; }
+/* A row of standalone links, not links inside a sentence, so each one is a
+   target in its own right and takes the 24px floor. */
+.guide-references a { display: inline-flex; align-items: center; min-height: 24px; }
 .guide-references {
   display: flex;
   flex-wrap: wrap;

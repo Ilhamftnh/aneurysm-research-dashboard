@@ -58,9 +58,12 @@
 
 .explain { position: relative; display: inline-flex; align-items: center;
   gap: 3px; white-space: nowrap; }
+/* The glyph stays 17px; the button is 24, which is the smallest target
+   WCAG 2.5.8 allows. A negative margin keeps it from pushing the text it
+   sits beside apart. */
 .explain-btn {
   display: inline-grid; place-items: center;
-  width: 17px; height: 17px; padding: 0;
+  width: 24px; height: 24px; margin: -4px -3px; padding: 0;
   background: transparent; border: 0; border-radius: 50%;
   color: var(--text-3); cursor: pointer;
   transition: color var(--t-fast) var(--ease),
@@ -186,14 +189,14 @@
   font-size: 0.8rem; color: var(--text-3); margin-bottom: 7px; }
 .slider label b { color: var(--text); }
 .slider input[type=range] {
-  width: 100%; height: 22px; appearance: none; background: transparent;
+  width: 100%; height: 24px; appearance: none; background: transparent;
   cursor: pointer;
 }
 .slider input[type=range]::-webkit-slider-runnable-track {
   height: 4px; border-radius: 2px; background: rgba(80,90,90,.18);
 }
 .slider input[type=range]::-webkit-slider-thumb {
-  appearance: none; width: 17px; height: 17px; margin-top: -6.5px;
+  appearance: none; width: 18px; height: 18px; margin-top: -7px;
   border-radius: 50%; background: #fff; box-shadow: var(--shadow-1),
   inset 0 0 0 1px var(--divider-firm);
 }
@@ -201,7 +204,7 @@
   height: 4px; border-radius: 2px; background: rgba(80,90,90,.18);
 }
 .slider input[type=range]::-moz-range-thumb {
-  width: 17px; height: 17px; border: 1px solid var(--divider-firm);
+  width: 18px; height: 18px; border: 1px solid var(--divider-firm);
   border-radius: 50%; background: #fff;
 }
 
@@ -386,4 +389,34 @@ code, .code { font-family: var(--mono); font-size: 0.86em;
 .ro-table-wrap:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+
+/* ---- touch targets
+ * Density is right for a mouse and wrong for a finger, so the floor is
+ * raised only where the pointer is coarse. Every control the hands reach
+ * for - segmented controls, icon buttons, selects, sliders, checkboxes -
+ * goes to 44px there, and stays at its desktop size otherwise. */
+/* A 24px floor on the controls that sat under it everywhere, not only on
+   touch: a 23px search field and a 17px radio are below WCAG 2.5.8's
+   minimum on any pointer.
+   Not raised: the markers on a slice (.sr-point, 18px). Their size is the
+   information - a lesion centre pinpointed on an MR image - which is the
+   case 2.5.8 excepts, and a bigger ring would cover the tissue it marks. */
+.search input { min-height: 26px; }
+.note.info a { display: inline-flex; align-items: center; min-height: 24px; }
+.search.wide input { min-height: 30px; }
+input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; }
+input[type="range"] { height: 24px; }
+summary { min-height: 24px; }
+
+@media (pointer: coarse) {
+  .seg button { min-height: 44px; }
+  .seg-sm button { min-height: 40px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .explain-btn { width: 44px; height: 44px; margin: -10px -10px; }
+  select, .search input { min-height: 44px; }
+  input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; }
+  input[type="range"] { height: 32px; }
+  summary { min-height: 44px; display: flex; align-items: center; }
 }

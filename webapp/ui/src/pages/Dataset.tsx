@@ -19,6 +19,62 @@ interface DatasetEvidence {
   matrix: Maybe<Matrix>;
 }
 
+/* These were three bullet lists of bare titles, eleven of them, pointing at
+   pages that are not in the navigation. A title alone does not tell a
+   reader whether "Feature analysis" is worth opening, so each now carries a
+   line taken from what that page actually holds. */
+type EvLink = { href: string; title: string; desc: string };
+
+const EVIDENCE_LINKS: EvLink[] = [
+  { href: '#limitations', title: 'Full limitations',
+    desc: 'What these results do not support, and the three findings that block clinical use.' },
+  { href: '#protocol', title: 'Evaluation protocol',
+    desc: 'How each figure is defined and counted, so one page cannot disagree with another.' },
+  { href: '#performance', title: 'Full results matrix',
+    desc: 'Every recorded figure and column, at flag, aneurysm, scan and patient level.' },
+  { href: '#exports', title: 'Exports and references',
+    desc: 'The CSV tables every page here is read from, and the sources cited.' },
+];
+
+const BUILD_LINKS: EvLink[] = [
+  { href: '#pipeline', title: 'Research pipeline',
+    desc: 'Each stage, the file that implements it, and the output that proves it ran.' },
+  { href: '#features', title: 'Feature analysis',
+    desc: 'The 110 quantities PyRadiomics extracts, and the eleven LASSO kept.' },
+  { href: '#training', title: 'Training and experiments',
+    desc: 'Five-fold patient-grouped cross-validation, about 22 hours on one Apple M4.' },
+  { href: '#comparison', title: 'Model comparison',
+    desc: 'All eight systems and settings side by side, on both cohorts.' },
+  { href: '#candidates', title: 'Candidate explorer',
+    desc: 'Every flagged region in the cohort, one row each, filterable by model and setting.' },
+  { href: '#examiner', title: 'Examiner questions',
+    desc: '25 questions a sceptical examiner would ask, answered from the frozen results.' },
+];
+
+const LEARN_LINKS: EvLink[] = [
+  { href: '#scan-guide', title: 'How to read the brain scan',
+    desc: 'The three views of one scan, and what the marks on them mean.' },
+  { href: '#aneurysms/brain', title: 'Understanding aneurysms',
+    desc: 'Seven illustrated steps, from where the arteries run to what this detector looks for.' },
+  { href: '#atlas', title: 'Artery atlas',
+    desc: 'The circle of Willis and the vessels around it, where almost every aneurysm here sits.' },
+  { href: '#rupture', title: 'What rupture is',
+    desc: 'A healthy artery wall, a bulge in one, and what happens when it gives way.' },
+];
+
+function LinkCards({ links, label }: { links: EvLink[]; label: string }) {
+  return (
+    <nav className="evidence-next" aria-label={label}>
+      {links.map(l => (
+        <a className="evidence-next-card" key={l.href} href={l.href}>
+          <span className="t">{l.title}</span>
+          <span className="d">{l.desc}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 function composition(counts: Counts, matrix: Maybe<Matrix>, unit: Unit): DistSlice[] | null {
   const baseline = matrix.available
     ? matrix.rows.find(row => row.family === 'baseline')
@@ -26,22 +82,22 @@ function composition(counts: Counts, matrix: Maybe<Matrix>, unit: Unit): DistSli
   switch (unit) {
     case 'patients':
       return baseline ? [
-        { label: 'With an aneurysm marked in the dataset', value: baseline.patient.positive, cls: 'b' },
+        { label: 'With an aneurysm marked in the dataset', value: baseline.patient.positive, cls: 'has' },
         { label: 'No aneurysm marked in the dataset', value: baseline.patient.control, cls: 'mute' },
       ] : null;
     case 'scans':
       return [
-        { label: 'With an aneurysm marked in the dataset', value: counts.scans_with_aneurysm, cls: 'b' },
+        { label: 'With an aneurysm marked in the dataset', value: counts.scans_with_aneurysm, cls: 'has' },
         { label: 'No aneurysm marked in the dataset', value: counts.control_scans, cls: 'mute' },
       ];
     case 'lesions':
       return [
-        { label: 'Found by the first model', value: counts.aneurysms - counts.missed_lesions, cls: 'b' },
-        { label: 'Missed by the first model', value: counts.missed_lesions, cls: 'c' },
+        { label: 'Found by the first model', value: counts.aneurysms - counts.missed_lesions, cls: 'found' },
+        { label: 'Missed by the first model', value: counts.missed_lesions, cls: 'lost' },
       ];
     case 'candidates':
       return [
-        { label: 'Flags that matched a dataset mark', value: counts.true_positives, cls: 'b' },
+        { label: 'Flags that matched a dataset mark', value: counts.true_positives, cls: 'found' },
         { label: 'False alarms', value: counts.false_positives, cls: 'mute' },
       ];
   }
@@ -177,34 +233,15 @@ export function DatasetPage({ sub }: { sub?: string | null }) {
             <li>Brisbane contributed 50 of 61 scans with markings. Some scans were excluded because the images and markings did not line up or had different numbers of slices.</li>
           </ul>
         </Disclosure>
-        <ul className="evidence-links">
-          <li><a href="#limitations">Full limitations</a></li>
-          <li><a href="#protocol">Metric definitions and evaluation protocol</a></li>
-          <li><a href="#performance">Full results matrix</a></li>
-          <li><a href="#exports">Exports and references</a></li>
-        </ul>
+        <LinkCards links={EVIDENCE_LINKS} label="The evidence behind these pages" />
       </RevealSection>
 
       <RevealSection aria-labelledby="evidence-reference-heading">
         <h2 id="evidence-reference-heading">Reference material</h2>
-        <Disclosure summary="Model development and audit details">
-          <ul className="evidence-links">
-            <li><a href="#pipeline">Research pipeline</a></li>
-            <li><a href="#features">Feature analysis</a></li>
-            <li><a href="#training">Training and experiments</a></li>
-            <li><a href="#comparison">Model comparison</a></li>
-            <li><a href="#candidates">Candidate explorer</a></li>
-            <li><a href="#examiner">Examiner questions</a></li>
-          </ul>
-        </Disclosure>
-        <Disclosure summary="Aneurysm and anatomy education">
-          <ul className="evidence-links">
-            <li><a href="#scan-guide">What an aneurysm is and how to read a scan</a></li>
-            <li><a href="#aneurysms/brain">Guided anatomy tour</a></li>
-            <li><a href="#atlas">Artery atlas</a></li>
-            <li><a href="#rupture">Rupture education</a></li>
-          </ul>
-        </Disclosure>
+        <h3 className="evidence-sub">How the system was built and checked</h3>
+        <LinkCards links={BUILD_LINKS} label="How the system was built and checked" />
+        <h3 className="evidence-sub">Background on aneurysms</h3>
+        <LinkCards links={LEARN_LINKS} label="Background on aneurysms" />
       </RevealSection>
     </div>
   );
