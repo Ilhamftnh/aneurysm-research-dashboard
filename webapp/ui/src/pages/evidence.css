@@ -62,7 +62,6 @@
 
 .evidence-accession { font-size: .76rem; }
 .evidence-page .dist { max-width: 720px; }
-.evidence-page .prose { text-align: start; }
 .evidence-page .disclosure + .disclosure { margin-top: 6px; }
 .evidence-links { margin: 15px 0 0; padding-left: 27px; }
 .evidence-links li + li { margin-top: 4px; }

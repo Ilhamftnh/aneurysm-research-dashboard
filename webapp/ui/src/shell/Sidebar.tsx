@@ -50,7 +50,7 @@ function Links({ route, onNavigate }: { route: string; onNavigate?: () => void }
 }
 
 const Brand = () => (
-  <a className="brand" href="#start" aria-label="Start here">
+  <a className="brand" href="#start" aria-label="Research overview">
     <img className="brand-mark" src="/static/app/logo.png" alt="" width={44} height={44} />
     <strong>Reducing false positives in TOF-MRA aneurysm detection</strong>
   </a>
@@ -84,7 +84,7 @@ export function Sidebar({ route, closed, onToggle }: { route: string; closed: bo
       </header>
 
       <div className="mobile-bar">
-        <a href="#start">{here?.title ?? 'Start here'}</a>
+        <a href="#start">{here?.title ?? 'Research overview'}</a>
         <button type="button" className="btn ghost sm" onClick={() => setOpen(true)}>
           <Icon name="list" size={16} /> Menu
         </button>

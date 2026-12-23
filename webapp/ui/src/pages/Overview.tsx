@@ -1,4 +1,4 @@
-/* Results dashboard.
+/* Result.
  *
  * One row of controls drives everything below it: the dataset, the filter
  * model and the setting. "3D U-Net only" is a setting like the others, so
@@ -53,7 +53,7 @@ export function Overview() {
   return (
     <div className="results">
       <header className="page-head">
-        <h1>Results dashboard</h1>
+        <h1>Result</h1>
         <p>Choose a test set, a filter and a setting. Every chart updates. Point at any underlined word to see what it means.</p>
       </header>
 

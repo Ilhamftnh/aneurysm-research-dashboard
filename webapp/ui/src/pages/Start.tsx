@@ -1,4 +1,4 @@
-/* Start here.
+/* Research overview.
  *
  * The first page, for someone who has never heard of the project. It answers
  * three things in order: what an aneurysm is, why software that looks for
@@ -179,7 +179,7 @@ function Outcome({ m }: { m: Matrix }) {
           <p>The filter removed {best.lesion.lost_to_filter} aneurysms by mistake. The 3D U-Net missed {best.lesion.never_proposed}.</p>
         </div>
       </div>
-      <a className="btn primary" href="#overview">Open the results dashboard <Icon name="chevron" size={17} /></a>
+      <a className="btn primary" href="#overview">See the result <Icon name="chevron" size={17} /></a>
     </RevealSection>
   );
 }

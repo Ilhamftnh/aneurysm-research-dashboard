@@ -439,7 +439,7 @@ export function Aneurysms({ sub }: { sub?: string | null }) {
         </div>
         <Note kind="info">
           The filter also removed two real aneurysms by mistake. See both
-          numbers on the <a href="#overview">results dashboard</a>.
+          numbers on the <a href="#overview">Result page</a>.
         </Note>
       </section>
 

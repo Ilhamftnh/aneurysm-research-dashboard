@@ -22,14 +22,14 @@ interface Route {
    the same list. */
 export const PRIMARY_LINKS: { id: string; title: string; next: string; icon: IconName;
   depth?: boolean }[] = [
-  { id: 'start', title: 'Start here', next: '', icon: 'home' },
+  { id: 'start', title: 'Research overview', next: '', icon: 'home' },
   { id: 'aneurysms', title: 'What is an aneurysm?', icon: 'anatomy',
     next: 'See how one forms, in 3D' },
   { id: 'radiomics', title: 'How the filter works', icon: 'feature',
     next: 'See what radiomics measures and how the filter decides' },
   { id: 'studio', title: 'Compare on real scans', icon: 'scan',
     next: 'Before and after the filter, side by side' },
-  { id: 'overview', title: 'Results dashboard', icon: 'matrix',
+  { id: 'overview', title: 'Result', icon: 'matrix',
     next: 'Charts, model comparison and confusion matrices' },
   { id: 'comparison', title: 'Model comparison', icon: 'compare', depth: true,
     next: 'Every model and setting in full' },
@@ -38,8 +38,8 @@ export const PRIMARY_LINKS: { id: string; title: string; next: string; icon: Ico
 ];
 
 const ROUTES: Route[] = [
-  { id: 'start', title: 'Start here', section: 'overview' },
-  { id: 'overview', title: 'Results dashboard', section: 'overview' },
+  { id: 'start', title: 'Research overview', section: 'overview' },
+  { id: 'overview', title: 'Result', section: 'overview' },
   { id: 'studio', title: 'Compare on real scans', section: 'studio', scoped: true },
   { id: 'radiomics', title: 'How the filter works', section: 'dataset' },
   { id: 'scan-guide', title: 'How to read a brain scan', section: 'scan-guide' },

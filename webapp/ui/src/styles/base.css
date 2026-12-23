@@ -41,6 +41,11 @@ h2 { font-size: clamp(1.25rem, 1.5vw, 1.5rem); line-height: 1.12; }
 h3 { font-size: 1.15rem; line-height: 1.3; }
 h4 { font-size: 0.82rem; line-height: 1.35; }
 p  { margin: 0; }
+/* Paragraphs are set flush on both sides. Long words may break at the end of a
+   line, so narrow columns do not open wide gaps between words. */
+p, .next-d, .prose li, .ledger li, .note { text-align: justify; text-align-last: start; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 7 3 3; }
+/* Short labels in narrow boxes stay left: two or three words cannot fill a line. */
+.rail-note p, .vc figcaption p, .sc-pane p, .sc-side p, .d-kpi p, .mx-head p, .rx-people p, .rx-set p, .big, .unit, .tip p { text-align: start; hyphens: manual; -webkit-hyphens: manual; }
 a  { color: var(--accent-text); text-decoration-color: var(--divider-firm);
      text-underline-offset: 2px; }
 a:hover { text-decoration-color: currentColor; }
@@ -86,7 +91,6 @@ button { font: inherit; color: inherit; }
 .prose p + p { margin-top: 0.85em; }
 .prose strong { color: var(--text); font-weight: 600; }
 
-.prose, .lede, .act p, .story p, .explain p { text-align: left; }
 
 /* A section is space, not a box. This is the default container. */
 .section { margin: 0 0 clamp(36px, 3.6vw, 56px); }
