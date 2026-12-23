@@ -19,8 +19,9 @@
  * are the API's own metrics[] strings, so this page cannot drift away from
  * the definitions the thesis uses.
  */
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { api, fmt, int, pct, type Matrix, type MatrixRow, type MetricDef, type Maybe } from '../api';
+import { systemName, systemPlain } from '../naming';
 import { DATASETS } from '../shell/routes';
 import { Icon } from '../shell/Icon';
 import { Disclosure, Loading, Unavailable } from '../ui/primitives';
@@ -47,11 +48,8 @@ const CONTEXT: Record<string, { role: string; short: string }> = {
 const rowKey = (row: MatrixRow) => row.family + ':' + row.setting;
 
 /* Chapter 4 names (Table 4.6). */
-function systemName(row: MatrixRow) {
-  if (row.family === 'baseline') return 'Baseline (3D U-Net)';
-  if (row.family === 'prior-art') return 'Volume rule';
-  return (row.family === 'rf' ? 'Hybrid-RF' : 'Hybrid-SVM') + ' · ' + row.setting;
-}
+/* systemName and systemPlain live in ../naming so this page and Model
+   comparison cannot describe the same configuration differently. */
 
 const fpRemoved = (row: MatrixRow, baseline: MatrixRow) => row.family === 'baseline'
   ? null : row.fp_removed ?? baseline.candidate.fp - row.candidate.fp;
@@ -175,7 +173,7 @@ export function Overview() {
             <div className="ro-lede-main">
               <p className="ro-finding">{findingText(lead, row, leadName)}</p>
               <HeroFigure />
-              <Ring value={row.fp_rejected_pct} caption={`${systemName(row)} · ${leadName} ${CONTEXT.internal.role.toLowerCase()}`} />
+              <Ring value={row.fp_rejected_pct} caption={`${systemName(row)} — ${systemPlain(row)} · ${leadName} ${CONTEXT.internal.role.toLowerCase()}`} />
             </div>
             <Headline data={lead} row={row} />
           </>}
@@ -219,7 +217,11 @@ export function Overview() {
               <select value={choice} onChange={e => setChoice(e.target.value)}
                       disabled={!options.length} aria-describedby="ro-config-note">
                 <option value="lowest">Fewest false alarms per scan</option>
-                {options.map(o => <option key={rowKey(o)} value={rowKey(o)}>{systemName(o)}</option>)}
+                {options.map(o => (
+                  <option key={rowKey(o)} value={rowKey(o)}>
+                    {systemName(o)} — {systemPlain(o)}
+                  </option>
+                ))}
               </select>
             </label>
           </div>
@@ -406,6 +408,11 @@ function Headline({ data, row }: { data: Ready; row: MatrixRow }) {
         <span className="ro-kpi-dots" role="img" aria-label={gridLabel}>
           {squares.map((kind, i) => <i key={i} className={kind} />)}
         </span>
+        <ul className="ro-dot-key" aria-hidden="true">
+          <li><i className="found" />Found</li>
+          <li><i className="lost" />Removed by the filter</li>
+          <li><i className="never" />Never flagged</li>
+        </ul>
         <span className="n">Each square is one annotated aneurysm.</span>
       </li>
 
@@ -510,11 +517,11 @@ function SystemsCard({ data, row, name, series, hot, setHot }: {
       </div>
       <div className="ro-k-bars">
         <Bars rows={series} selected={row} hot={hot} setHot={setHot} />
-        <div className="ro-k-bars-n"><b>{fmt(row.fp_per_scan)}</b><span>selected</span></div>
       </div>
       <p className="ro-k-note">
-        Highest first; the filled bar is {systemName(row)}. The detector alone
-        is {fmt(data.baseline.fp_per_scan)}. Hover or focus a bar for its figures.
+        Highest first, so shorter is better. The highlighted row is {systemName(row)}
+        {' '}— {systemPlain(row)} — at {fmt(row.fp_per_scan)} false alarms per scan.
+        The detector alone is {fmt(data.baseline.fp_per_scan)}.
       </p>
     </article>
   );
@@ -763,31 +770,38 @@ function Bars({ rows, selected, hot, setHot }: {
   rows: MatrixRow[]; selected: MatrixRow; hot: string | null; setHot: (k: string | null) => void;
 }) {
   const max = Math.max(1, ...rows.map(r => r.fp_per_scan ?? 0));
-  const id = useId();
-  const tip = rows.find(r => rowKey(r) === hot) ?? null;
+  void hot; void setHot;
+  /* Every bar carries its own name and figure.
+   *
+   * These were eight unlabelled columns whose names arrived only on hover,
+   * which is a gesture a phone does not have: on a touch screen the chart
+   * was eight anonymous bars. Horizontal rows have room for the full name
+   * at a readable size, and they match the same chart on Model comparison,
+   * so the two pages now read as one system rather than two. */
   return (
-    <div className="ro-bars-wrap">
-      <div className="ro-bars" role="group" aria-label="False alarms per scan for each system">
-        {rows.map(r => {
-          const k = rowKey(r);
-          const cls = [k === rowKey(selected) && 'on', r.family === 'baseline' && 'base', hot === k && 'hot'].filter(Boolean).join(' ');
-          return (
-            <i key={k} className={cls || undefined} tabIndex={0} role="img" aria-describedby={tip && rowKey(tip) === k ? id : undefined}
-               aria-label={`${systemName(r)}: ${fmt(r.fp_per_scan)} false alarms per scan`}
-               style={{ height: Math.max(6, ((r.fp_per_scan ?? 0) / max) * 100) + '%' }}
-               onMouseEnter={() => setHot(k)} onMouseLeave={() => setHot(null)}
-               onFocus={() => setHot(k)} onBlur={() => setHot(null)} />
-          );
-        })}
-      </div>
-      {tip && (
-        <div className="ro-tip show" role="tooltip" id={id}
-             style={{ left: ((rows.indexOf(tip) + 0.5) / rows.length) * 100 + '%' }}>
-          <b>{systemName(tip)}</b>
-          {fmt(tip.fp_per_scan)} false alarms per scan · {int(tip.lesion.tp)} of {int(tip.lesion.annotated)} aneurysms found
-        </div>
-      )}
-    </div>
+    <ol className="ro-rank" aria-label="False alarms per scan for each recorded system">
+      {rows.map(r => {
+        const k = rowKey(r);
+        const on = k === rowKey(selected);
+        const v = r.fp_per_scan ?? 0;
+        return (
+          <li key={k} className={[on && 'on', r.family === 'baseline' && 'base']
+            .filter(Boolean).join(' ') || undefined}>
+            {/* The short name only. The card is barely 390px wide, and
+                carrying the gloss here as well truncated both of them to
+                nothing — "Hybrid-SVM · Conser…" over "support-vector filter,
+                lig…". The plain wording for the selected system is directly
+                under this chart and in the picker above it, where there is
+                room to read it. */}
+            <span className="ro-rank-l">{systemName(r)}</span>
+            <span className="ro-rank-t" aria-hidden="true">
+              <i style={{ width: Math.max(1.5, (v / max) * 100) + '%' }} />
+            </span>
+            <span className="ro-rank-v num">{fmt(v)}</span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 

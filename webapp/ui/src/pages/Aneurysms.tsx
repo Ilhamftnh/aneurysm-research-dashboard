@@ -275,15 +275,22 @@ export function Aneurysms({ sub }: { sub?: string | null }) {
           </ol>
         </nav>
 
-        <div className="learn-acts">
-          <header className="learn-intro">
-            <p className="eyebrow">Learn · Illustrated guide</p>
-            <h1>What is a brain aneurysm?</h1>
-            <p>Seven short steps, from where the arteries are to what this
-              project's detector does. Scroll at your own pace or jump with
-              the step bar.</p>
-          </header>
+        {/* The intro is its own grid area rather than the first thing inside
+            the scrolling column. On a phone the stage sits above that column,
+            so keeping the heading inside it put the 3D brain on screen before
+            anything had said what the page was: a reader arriving from the
+            poster's QR code met a rotating illustration and no title. As its
+            own area it can be placed first on narrow screens and stay beside
+            the stage on wide ones. */}
+        <header className="learn-intro">
+          <p className="eyebrow">Learn · Illustrated guide</p>
+          <h1>What is a brain aneurysm?</h1>
+          <p>Seven short steps, from where the arteries are to what this
+            project's detector does. Scroll at your own pace or jump with
+            the step bar.</p>
+        </header>
 
+        <div className="learn-acts">
           {STEPS.map((s, i) => (
             <section key={s.id} id={`learn-${s.id}`}
                      className={'learn-act' + (i === cur ? ' is-on' : '')}

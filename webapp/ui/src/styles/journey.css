@@ -10,7 +10,7 @@
 .journey-nav a { display: flex; align-items: center; gap: 10px; padding: 14px 12px; min-height: 50px; border-radius: 12px; text-decoration: none; color: var(--text-2); font-size: .88rem; line-height: 1.4; }
 .journey-nav a svg { flex: none; }
 .journey-nav a span { flex: 1; }
-.journey-nav a small { font-size: .66rem; opacity: .75; }
+.journey-nav a small { font-size: 0.75rem; opacity: .75; }
 .journey-nav a:hover { background: var(--accent-soft); }
 .journey-nav a[aria-current] { background: var(--accent-text); color: white; font-weight: 620; }
 .journey-rail-footer { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 24px 4px 0; color: var(--text-3); font-size: .76rem; }

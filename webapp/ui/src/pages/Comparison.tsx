@@ -24,8 +24,9 @@ import {
   type Dataset, type Matrix, type MetricDef,
 } from '../api';
 import {
-  Explain, Loading, Note, Slider, Unavailable, useDataset,
+  Disclosure, Explain, Loading, Note, Slider, Unavailable, useDataset,
 } from '../ui/primitives';
+import { systemPlain } from '../naming';
 import { RevealSection } from '../ui/Reveal';
 import { FpBarChart } from '../charts/BarChart';
 import { SensitivityScatter } from '../charts/Scatter';
@@ -37,6 +38,18 @@ import { DatasetCompare, type CohortPair } from '../charts/DatasetCompare';
 /* "10.44% of flags are real" is a number. "about 1 in 10" is a picture. */
 const oneIn = (p: number | null | undefined) =>
   p == null || p <= 0 ? null : Math.round(100 / p);
+
+/* The one published reading-time measurement this project cites.
+ *
+ * Di Noto, T., Goranci, G., Cavedon, C., & Sardanelli, F. (2025).
+ * Evaluating workflow contribution and clinical utility of AI in the
+ * detection of brain aneurysms: a multi-reader study. NeuroImage: Clinical,
+ * 47, 103835. A 15-second reading penalty per scan, on a detector raising
+ * 1.62 false alarms per scan. Both numbers are kept here, together, because
+ * the penalty is meaningless without the rate it was measured at: dividing
+ * one by the other is the only way to compare that study with this one. */
+const DI_NOTO_PENALTY_S = 15;
+const DI_NOTO_FP_PER_SCAN = 1.62;
 
 export function Comparison() {
   const { dataset } = useDataset();
@@ -151,6 +164,7 @@ export function Comparison() {
           <li className="card">
             <p className="mc-k">Model and setting</p>
             <p className="mc-v">{row.model}</p>
+            <p className="mc-plain">{systemPlain(row)}</p>
             <p className="mc-s">
               {row.setting}
               {row.family === 'svm' || row.family === 'rf'
@@ -416,7 +430,14 @@ export function Comparison() {
             discarded.
           </p>
         </header>
-        <ReductionChart row={row} total={m.candidates} />
+        {/* Folded by default. Nothing here is new — every figure in this
+            band is one already stated above, counted a second way — so it
+            is reference material for an examiner checking the arithmetic,
+            not part of the argument a first reader has to walk through. */}
+        <Disclosure summary="Show the full breakdown of every flagged region"
+                    count={`${int(m.candidates)} regions`}>
+          <ReductionChart row={row} total={m.candidates} />
+        </Disclosure>
       </RevealSection>
 
       <RevealSection className="section">
@@ -430,6 +451,8 @@ export function Comparison() {
           </p>
         </header>
 
+        <Disclosure summary="Show the four confusion matrices"
+                    count="4 tables">
         <div className="cm-row">
           <div>
             <h3>Per flagged region</h3>
@@ -458,31 +481,63 @@ export function Comparison() {
               specificity={row.patient.specificity_pct} />
           </div>
         </div>
+        </Disclosure>
       </RevealSection>
 
       <RevealSection className="section">
         <header>
           <h2>Estimated reading time saved</h2>
           <p className="prose">
-            An estimate, not a measurement. No radiologist was timed. It
-            multiplies the regions the filter removed by an assumed time per
-            region, so the slider is the assumption.
+            An estimate, not a measurement. No radiologist was timed here.
+            The figure that does not depend on any assumption is the
+            proportional one: the filter removes{' '}
+            <strong>{pct(row.fp_rejected_pct, 1)}</strong> of the false
+            alarms, so whatever time a reader spends dismissing them falls
+            by that same share. Everything below converts that into seconds,
+            and the conversion is where the assumptions live.
           </p>
         </header>
+
+        {/* Why the seconds here and the seconds in the proposal differ.
+         *
+         * The proposal cites Di Noto et al. (2025): a 15-second reading
+         * penalty per scan, measured on a system raising 1.62 false alarms
+         * per scan. That is a measurement of a different system, not of
+         * this one, and the two are not interchangeable — this detector
+         * raises roughly twenty times as many false alarms, so multiplying
+         * a per-region time across all of them gives minutes. The page now
+         * says so rather than quietly reporting the larger number. */}
         <div className="time-model">
           <Slider label="Assume each flagged region takes" value={secs}
                   min={1} max={30} step={0.5} suffix="s"
                   onChange={setSecs} />
           <p className="big num">{fmt(savedPerScan, 1)}
             <small> seconds saved per scan</small></p>
-          <p className="pill mute">estimated, not measured</p>
+          <p className="pill mute">arithmetic upper bound, not measured</p>
         </div>
+
+        <Note kind="warn">
+          <strong>This is not the 15 seconds in the proposal, and should not
+          be read as it.</strong> Di Noto et al. (2025) measured a 15-second
+          reading penalty per scan on a detector raising 1.62 false alarms
+          per scan — about {fmt(DI_NOTO_PENALTY_S / DI_NOTO_FP_PER_SCAN, 1)}{' '}
+          seconds for each one. The detector here raises{' '}
+          {fmt(base.candidate.fp / m.scans)} per scan on this cohort, around{' '}
+          {fmt((base.candidate.fp / m.scans) / DI_NOTO_FP_PER_SCAN, 0)} times
+          as many, so multiplying any per-region time across all of them
+          runs to minutes. No radiologist spends minutes per scan dismissing
+          flags; they stop reading them. Treat the figure above as what the
+          arithmetic gives, not as a saving a clinic would see.
+        </Note>
+
         <p className="chart-cap">
-          That is {fmt(secsBefore, 0)} seconds of checking per scan before
-          filtering and {fmt(secsAfter, 0)} seconds after. Six seconds per
-          region is the figure this project assumed; at two seconds the
-          saving is a third as large. Only the assumption changes, not the
-          system.
+          At {fmt(secs, 1)} seconds a region, that works out at{' '}
+          {fmt(secsBefore, 0)} seconds of checking per scan before filtering
+          and {fmt(secsAfter, 0)} after. Six seconds is the figure this
+          project assumed; the {fmt(DI_NOTO_PENALTY_S / DI_NOTO_FP_PER_SCAN, 1)}{' '}
+          seconds implied by Di Noto et al. is the only value on the slider
+          taken from a published measurement. Only the assumption changes,
+          never the system.
         </p>
       </RevealSection>
     </div>

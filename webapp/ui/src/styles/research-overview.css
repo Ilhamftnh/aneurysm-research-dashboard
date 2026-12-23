@@ -28,14 +28,14 @@
 
 .ro-ring { position: relative; width: 180px; flex: none; }
 /* The configuration the ring reports, directly under it. */
-.ro-ring-cap { display: block; margin-top: 8px; text-align: center; font-size: .66rem;
+.ro-ring-cap { display: block; margin-top: 8px; text-align: center; font-size: 0.75rem;
   line-height: 1.4; color: var(--text-3); font-weight: 600; }
 .ro-ring-v { position: absolute; inset: 0 0 auto; height: 180px; display: flex; flex-direction: column;
   align-items: center; justify-content: center; text-align: center; padding: 0 20px; }
 .ro-ring-v b { font-size: 2.4rem; font-weight: 900; letter-spacing: -.04em; line-height: 1;
   color: #1a1a1a; }
 .ro-ring-v b sup { font-size: .42em; font-weight: 700; top: -.6em; }
-.ro-ring-v em { display: block; font-style: normal; font-size: .6rem; color: #333;
+.ro-ring-v em { display: block; font-style: normal; font-size: 0.75rem; color: #333;
   letter-spacing: .12em; text-transform: uppercase; margin-top: 4px; line-height: 1.3; font-weight: 500; }
 
 /* ---- control bar */
@@ -98,17 +98,17 @@
 .ro-k-main { background: var(--surface-sunk);
   --ro-k-wash: rgba(194, 102, 122, .20); --ro-k-rim: rgba(156, 95, 85, .5); }
 .ro-k-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.ro-k .k { font-size: .7rem; color: var(--text-3); font-weight: 600; }
+.ro-k .k { font-size: 0.75rem; color: var(--text-3); font-weight: 600; }
 .ro-k .k.wide { font-size: .86rem; color: var(--text); font-weight: 650; line-height: 1.25; }
 .ro-k .v { display: block; font-size: 1.7rem; font-weight: 700; letter-spacing: -.04em;
   line-height: 1.05; margin-top: 3px; }
 .ro-k .v sup { font-size: .33em; font-weight: 600; color: var(--text-3); margin-left: 4px;
   vertical-align: super; }
 .ro-k-chip { background: var(--surface); border: 1px solid var(--divider);
-  border-radius: var(--r-pill); padding: 6px 14px; font-size: .72rem; font-weight: 600;
+  border-radius: var(--r-pill); padding: 6px 14px; font-size: 0.75rem; font-weight: 600;
   color: var(--text-2); flex: none; white-space: nowrap; }
 .ro-k-chip.soft { background: var(--rg-50); border-color: var(--rg-200); color: var(--rg-900); }
-.ro-k-note { font-size: .66rem; color: var(--text-3); line-height: 1.5; margin-top: auto;
+.ro-k-note { font-size: 0.75rem; color: var(--text-3); line-height: 1.5; margin-top: auto;
   padding-top: 12px; }
 
 .ro-k-bars { background: var(--surface); border-radius: var(--r); padding: 15px 17px;
@@ -119,7 +119,7 @@
 .ro-bars i.on { background: var(--ro-accent); }
 .ro-k-bars-n { text-align: right; flex: none; }
 .ro-k-bars-n b { display: block; font-size: 1.15rem; font-weight: 700; letter-spacing: -.03em; }
-.ro-k-bars-n span { font-size: .62rem; color: var(--text-3); }
+.ro-k-bars-n span { font-size: 0.75rem; color: var(--text-3); }
 
 
 .ro-k-dark { background: var(--ink-900); color: var(--rg-100); justify-content: space-between;
@@ -131,11 +131,11 @@
   background: radial-gradient(circle at 36% 32%, rgba(227, 178, 164, .5), rgba(227, 178, 164, 0) 68%); }
 .ro-k-dark > * { position: relative; }
 .ro-k-tag { display: inline-block; background: rgba(255, 255, 255, .16); color: #fff;
-  font-size: .64rem; font-weight: 600; padding: 5px 11px; border-radius: var(--r-pill);
+  font-size: 0.75rem; font-weight: 600; padding: 5px 11px; border-radius: var(--r-pill);
   margin-bottom: 9px; }
 .ro-k-dark h3 { color: #fff; font-size: 1.26rem; font-weight: 700; letter-spacing: -.035em;
   line-height: 1.16; }
-.ro-k-dark p { color: var(--rg-200); font-size: .7rem; margin-top: 7px; line-height: 1.5; }
+.ro-k-dark p { color: var(--rg-200); font-size: 0.75rem; margin-top: 7px; line-height: 1.5; }
 
 /* ---- responsive */
 @media (max-width: 1000px) {
@@ -156,17 +156,47 @@
      meets AA as text rather than only as a large graphic */
   --ro-watermelon: #D43C54;
   font-variant-numeric: tabular-nums; }
-.ro-scope { margin-top: 8px; font-size: .74rem; color: var(--text-3); max-width: 52ch; line-height: 1.45; }
-.ro-config-note { font-size: .72rem; color: var(--text-3); line-height: 1.4; margin-top: -4px; }
+.ro-scope { margin-top: 8px; font-size: 0.75rem; color: var(--text-3); max-width: 52ch; line-height: 1.45; }
+.ro-config-note { font-size: 0.75rem; color: var(--text-3); line-height: 1.4; margin-top: -4px; }
 .ro-ring-arc { animation: none; transition: stroke-dashoffset 900ms var(--ease); }
 
 .ro-tip { position: absolute; z-index: 9; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
   width: max-content; max-width: 230px; padding: 8px 10px; border-radius: var(--r-sm);
-  background: var(--ink-900); color: var(--text-on-dark); font-size: .7rem; line-height: 1.4;
+  background: var(--ink-900); color: var(--text-on-dark); font-size: 0.75rem; line-height: 1.4;
   box-shadow: var(--shadow-2); pointer-events: none; text-align: left; font-weight: 500; }
-.ro-tip b { display: block; color: #fff; font-size: .74rem; margin-bottom: 2px; }
+.ro-tip b { display: block; color: #fff; font-size: 0.75rem; margin-bottom: 2px; }
 
 /* main card bars */
+/* Ranked rows: name, bar, figure. Laid out as a grid so the bars share one
+   left edge and the figures one right edge, which is what makes eight rows
+   comparable at a glance. */
+.ro-rank { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0;
+  display: flex; flex-direction: column; gap: 7px; }
+.ro-rank li { display: grid; grid-template-columns: minmax(0, 178px) 1fr auto;
+  align-items: center; gap: 10px; }
+/* Wraps rather than truncates: a clipped name is worse than a two-line one,
+   because the part that gets cut is the setting, and the setting is the only
+   thing telling four of these eight rows apart. */
+.ro-rank-l { min-width: 0; font-size: 0.78rem; font-weight: 600;
+  color: var(--text-2); line-height: 1.3; }
+.ro-rank-t { display: block; height: 11px; border-radius: 3px;
+  background: var(--surface-sunk); overflow: hidden; }
+.ro-rank-t i { display: block; height: 100%; border-radius: 3px;
+  background: var(--rg-300); transition: width 400ms var(--ease); }
+.ro-rank li.base .ro-rank-t i { background: var(--ro-base, var(--k-detector)); }
+.ro-rank li.on .ro-rank-t i { background: var(--ro-after, var(--accent)); }
+.ro-rank-v { font-size: .82rem; font-variant-numeric: tabular-nums;
+  color: var(--text-2); min-width: 42px; text-align: right; }
+.ro-rank li.on .ro-rank-l,
+.ro-rank li.on .ro-rank-v { color: var(--text); font-weight: 700; }
+
+@media (max-width: 520px) {
+  .ro-rank li { grid-template-columns: 1fr auto; row-gap: 3px; }
+  .ro-rank-l { grid-column: 1; }
+  .ro-rank-v { grid-column: 2; }
+  .ro-rank-t { grid-column: 1 / -1; }
+}
+
 .ro-bars-wrap { position: relative; flex: 1; min-width: 0; }
 .ro-bars i { outline: none; cursor: default; transition: height 400ms var(--ease), background var(--t-fast); }
 .ro-bars i.base { background: var(--ro-base); }
@@ -176,7 +206,7 @@
    row above already carries. */
 .ro-k .v-sub { display: block; font-size: .95rem; font-weight: 700; letter-spacing: -.02em;
   margin-top: 3px; }
-.ro-k .v-l { display: block; font-size: .72rem; color: var(--text-2); font-weight: 600; margin-top: 2px; }
+.ro-k .v-l { display: block; font-size: 0.75rem; color: var(--text-2); font-weight: 600; margin-top: 2px; }
 .ro-k-chip.warn { background: var(--tint-warn); border-color: rgba(138, 82, 0, .25); color: #5E3A05; }
 .ro-k-rows.stacked dd em { display: block; margin: 2px 0 0; font-size: .5em; }
 .ro-k-plain .ro-k-note { margin-top: 10px; padding-top: 0; }
@@ -187,9 +217,9 @@
 .ro-cost-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .ro-cost-flow li { position: relative; background: rgba(255, 255, 255, .08); border-radius: var(--r-sm); padding: 8px 9px; }
 .ro-cost-flow li + li::before { content: "→"; position: absolute; left: -9px; top: 50%; transform: translateY(-50%);
-  color: var(--rg-300); font-size: .7rem; }
+  color: var(--rg-300); font-size: 0.75rem; }
 .ro-cost-flow b { display: block; color: #fff; font-size: 1.25rem; font-weight: 700; letter-spacing: -.03em; }
-.ro-cost-flow span { display: block; color: var(--rg-200); font-size: .62rem; line-height: 1.3; }
+.ro-cost-flow span { display: block; color: var(--rg-200); font-size: 0.75rem; line-height: 1.3; }
 .ro-k-tag { background: rgba(255, 120, 100, .2); }
 
 /* The two cards sit side by side and share a row height, so the bar chart
@@ -207,7 +237,7 @@
     padding: 12px 14px; }
   /* the figures carry the taller band; at the old size they floated in it */
   .ro-k-dark .ro-cost-flow b { font-size: 1.85rem; margin-bottom: 3px; }
-  .ro-k-dark .ro-cost-flow span { font-size: .66rem; }
+  .ro-k-dark .ro-cost-flow span { font-size: 0.75rem; }
 }
 
 .research-overview :is(a, button, select, [tabindex="0"]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -226,18 +256,18 @@
 .ro-cmp-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
   padding-bottom: 10px; border-bottom: 1px solid var(--divider); margin-bottom: 4px; }
 .ro-cmp-h b { font-size: .95rem; font-weight: 700; }
-.ro-cmp-h span { font-size: .68rem; color: var(--text-3); background: var(--surface-sunk);
+.ro-cmp-h span { font-size: 0.75rem; color: var(--text-3); background: var(--surface-sunk);
   border-radius: var(--r-pill); padding: 2px 9px; }
 .ro-cmp-plot { min-width: 0; }
 .ro-cmp-group { padding: 11px 0; border-bottom: 1px dashed var(--divider); }
 .ro-cmp-group:last-of-type { border-bottom: 0; padding-bottom: 2px; }
-.ro-cmp-label small { display: block; font-size: .6rem; font-weight: 700; letter-spacing: .05em;
+.ro-cmp-label small { display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: .05em;
   text-transform: uppercase; color: var(--accent-text); }
 .ro-cmp-label b { font-size: .88rem; }
 .ro-cmp-bars { display: grid; gap: 5px; margin-top: 7px; }
 .ro-cmp-bar { display: grid; grid-template-columns: 8.8rem minmax(0, 1fr) 4.6rem;
   align-items: center; gap: 8px; }
-.ro-cmp-bar .name { font-size: .71rem; color: var(--text-2); overflow: hidden;
+.ro-cmp-bar .name { font-size: 0.75rem; color: var(--text-2); overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap; }
 .ro-cmp-bar .track { position: relative; height: 14px; background: var(--surface-sunk);
   border-radius: 0 4px 4px 0; }
@@ -246,7 +276,7 @@
 .ro-cmp-bar.base .track i { background: var(--ro-base); }
 .ro-cmp-bar.after .track i { background: var(--ro-after); }
 .ro-cmp-bar b { text-align: right; font-size: .84rem; font-variant-numeric: tabular-nums; }
-.ro-cmp-bar b small { display: block; font-size: .64rem; font-weight: 500; color: var(--text-3); }
+.ro-cmp-bar b small { display: block; font-size: 0.75rem; font-weight: 500; color: var(--text-3); }
 .ro-cmp-read { margin-top: 12px; max-width: 86ch; font-size: .84rem; line-height: 1.55;
   color: var(--text-2); }
 .ro-na { color: var(--text-3); font-style: italic; font-size: .8rem; }
@@ -255,9 +285,9 @@
 .ro-table { width: 100%; border-collapse: collapse; font-size: .78rem; min-width: 820px; }
 .ro-table caption { text-align: left; padding: 10px 14px 4px; font-weight: 700; font-size: .8rem; }
 .ro-table th, .ro-table td { padding: 8px 12px; text-align: left; border-top: 1px solid var(--divider); vertical-align: top; }
-.ro-table thead th { font-size: .68rem; color: var(--text-3); font-weight: 650; }
+.ro-table thead th { font-size: 0.75rem; color: var(--text-3); font-weight: 650; }
 .ro-table th[scope="rowgroup"] { font-weight: 700; }
-.ro-table th small { display: block; font-weight: 500; color: var(--text-3); font-size: .66rem; }
+.ro-table th small { display: block; font-weight: 500; color: var(--text-3); font-size: 0.75rem; }
 .ro-table .num { text-align: right; }
 .ro-table tr.after td { background: var(--rg-50); }
 .ro-table td.loss { color: var(--ro-alert); font-weight: 700; }
@@ -295,7 +325,7 @@
 }
 .ro-next-k { font-size: .86rem; font-weight: 650; letter-spacing: -.01em;
   color: var(--accent-text); }
-.ro-next-d { grid-column: 1 / -1; font-size: .72rem; line-height: 1.5;
+.ro-next-d { grid-column: 1 / -1; font-size: 0.75rem; line-height: 1.5;
   color: var(--text-2); }
 .ro-next-card svg { color: var(--text-3); margin-top: 1px;
   transition: transform var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
@@ -383,11 +413,11 @@
   border-radius: var(--r-lg); padding: 15px 16px 16px;
 }
 .ro-kpi-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.ro-kpis .k { font-size: .7rem; font-weight: 650; color: var(--text-2); letter-spacing: .01em; }
+.ro-kpis .k { font-size: 0.75rem; font-weight: 650; color: var(--text-2); letter-spacing: .01em; }
 .ro-kpi-chip {
   flex: none; padding: 3px 8px; border-radius: var(--r-pill);
   background: var(--rg-50); border: 1px solid var(--rg-200);
-  color: var(--rg-900); font-size: .66rem; font-weight: 650;
+  color: var(--rg-900); font-size: 0.75rem; font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 .ro-kpis .v {
@@ -395,15 +425,18 @@
   letter-spacing: -.045em; line-height: 1; color: var(--text);
   font-variant-numeric: tabular-nums;
 }
-.ro-kpis .v em { font-style: normal; font-size: .42em; font-weight: 600;
+/* .42em of a big KPI number is comfortable; of the smaller number on the
+   specificity strip it came out at 9.7px. A floor keeps the proportion
+   where there is room for it and stops it anywhere there is not. */
+.ro-kpis .v em { font-style: normal; font-size: max(.75rem, .42em); font-weight: 600;
   color: var(--text-3); margin-left: 5px; letter-spacing: 0; }
 .ro-kpis .n { display: block; margin-top: auto; padding-top: 9px;
-  font-size: .7rem; line-height: 1.5; color: var(--text-2); }
+  font-size: 0.75rem; line-height: 1.5; color: var(--text-2); }
 
 /* card 1: the reading load at each step */
 .ro-kpi-steps { display: grid; gap: 5px; }
 .ro-kpi-step { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) 2.6rem;
-  align-items: center; gap: 7px; font-size: .64rem; color: var(--text-3); }
+  align-items: center; gap: 7px; font-size: 0.75rem; color: var(--text-3); }
 .ro-kpi-step .l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ro-kpi-step .t { height: 6px; border-radius: 3px; background: var(--surface-sunk); overflow: hidden; }
 .ro-kpi-step .t i { display: block; height: 100%; border-radius: 3px; background: var(--rg-200); }
@@ -417,14 +450,33 @@
   background: var(--surface-sunk); overflow: hidden; }
 .ro-kpi-bar i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
 
-/* cards 3 and 4: one square per annotated aneurysm */
+/* cards 3 and 4: one square per annotated aneurysm.
+ *
+ * These carry the decision palette, not the page's rose: an aneurysm kept is
+ * the same green here, on the miss breakdown and on the reduction band, and
+ * one lost to the filter is the same red in all three. A reader who learns
+ * the key on one page can read it on the next. Shape still carries the
+ * split on its own — solid, hatched, hollow — so neither colour vision nor
+ * a greyscale print is needed to tell them apart. */
 .ro-kpi-dots { display: flex; flex-wrap: wrap; gap: 3px; }
 .ro-kpi-dots i { width: 9px; height: 9px; border-radius: 2px; display: block; }
-.ro-kpi-dots i.found { background: var(--accent); }
-.ro-kpi-dots i.lost { border: 1px solid var(--accent);
-  background: repeating-linear-gradient(45deg, var(--accent) 0 1.5px, transparent 1.5px 3.5px); }
-.ro-kpi-dots i.never { border: 1.5px solid var(--text-3); background: transparent; }
+.ro-kpi-dots i.found { background: var(--d-tp-keep); }
+.ro-kpi-dots i.lost { border: 1px solid var(--d-tp-drop);
+  background: repeating-linear-gradient(45deg, var(--d-tp-drop) 0 1.5px, transparent 1.5px 3.5px); }
+.ro-kpi-dots i.never { border: 1.5px solid var(--warn); background: transparent; }
 .ro-kpi-dots.small i { width: 11px; height: 11px; }
+
+/* The same key, written out, so the squares above are readable without
+   hovering anything or guessing. */
+.ro-dot-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0;
+  padding: 0; list-style: none; }
+.ro-dot-key li { display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.78rem; color: var(--text-2); }
+.ro-dot-key i { width: 9px; height: 9px; border-radius: 2px; flex: 0 0 auto; }
+.ro-dot-key i.found { background: var(--d-tp-keep); }
+.ro-dot-key i.lost { border: 1px solid var(--d-tp-drop);
+  background: repeating-linear-gradient(45deg, var(--d-tp-drop) 0 1.5px, transparent 1.5px 3.5px); }
+.ro-dot-key i.never { border: 1.5px solid var(--warn); background: transparent; }
 
 /* the miss card is marked by a rule as well as by its wording */
 .ro-kpis > li.miss { box-shadow: inset 3px 0 0 var(--ro-watermelon); }
@@ -471,7 +523,7 @@
   width: 18rem; max-width: 72vw;
   background: var(--ink-900); color: var(--rg-100);
   padding: 10px 12px; border-radius: var(--r);
-  font-size: .74rem; line-height: 1.5; font-weight: 400; letter-spacing: 0;
+  font-size: 0.75rem; line-height: 1.5; font-weight: 400; letter-spacing: 0;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .22);
   opacity: 0; visibility: hidden; transform: translateY(-3px); pointer-events: none;
   transition: opacity 140ms var(--ease), transform 140ms var(--ease), visibility 140ms;
@@ -513,7 +565,7 @@
  */
 .ro-figure { margin: 0; flex: none; width: 340px; }
 .ro-figure figcaption { margin-top: 4px; text-align: center;
-  font-size: .6rem; line-height: 1.35; color: var(--text-3); }
+  font-size: 0.75rem; line-height: 1.35; color: var(--text-3); }
 
 .ro-turn { position: relative; width: 100%; aspect-ratio: 560 / 543;
   /* The sway. Four frames is a 90-degree step, and a crossfade across a gap

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sidebar } from './shell/Sidebar';
-import { DATASETS, DEFAULT_ROUTE, byId, parseHash } from './shell/routes';
+import { DATASETS, DEFAULT_ROUTE, PRIMARY_LINKS, byId, parseHash } from './shell/routes';
 import { DatasetCtx } from './ui/primitives';
 import { JourneyNext } from './shell/JourneyNext';
 import type { Dataset } from './api';
@@ -10,6 +10,26 @@ import { PAGES } from './pages';
    title as a hidden one, so no page is left without a first-level heading —
    and no page ends up with two of them. */
 const OWN_H1 = new Set(['research', 'overview', 'studio', 'dataset', 'scan-guide', 'aneurysms']);
+
+/* What the toolbar says.
+ *
+ * It used to repeat the route title, which on a phone put the same words on
+ * screen three times over: once in the fixed mobile bar, once here, and
+ * once as the page's own <h1>. Repetition that close together reads as a
+ * rendering fault rather than as emphasis.
+ *
+ * For the six walkthrough steps the bar now carries the position instead —
+ * "03 of 06 · What the filter achieved" — which is the one thing none of
+ * the other two say. Pages outside the walkthrough have no such position
+ * and no visible <h1> of their own, so there the title is still the right
+ * thing to show and is not a duplicate of anything. */
+function toolbarLabel(route: string, title: string) {
+  const step = PRIMARY_LINKS.findIndex(link => link.id === route);
+  if (step < 0) return { text: title, strong: true };
+  const n = String(step + 1).padStart(2, '0');
+  const total = String(PRIMARY_LINKS.length).padStart(2, '0');
+  return { text: `${n} of ${total} · ${PRIMARY_LINKS[step].caption}`, strong: false };
+}
 
 export function App() {
   const [{ route, sub }, setLocation] = useState(() => parseHash(location.hash));
@@ -31,6 +51,7 @@ export function App() {
   }, [route]);
 
   const current = byId(route)!;
+  const label = toolbarLabel(route, current.title);
   const Page = PAGES[route] ?? PAGES[DEFAULT_ROUTE];
   const context = useMemo(() => ({ dataset, setDataset }), [dataset]);
 
@@ -45,7 +66,10 @@ export function App() {
         <Sidebar route={route} />
         <div className="main">
           <div className="toolbar" role="region" aria-label="Page and dataset">
-            <p className="toolbar-title">{current.title}</p>
+            <p className={'toolbar-title' + (label.strong ? '' : ' is-step')}>
+              <span className="vh">{current.title}. </span>
+              {label.text}
+            </p>
             {current.scoped && (
               <label className="toolbar-dataset">
                 <span>Dataset</span>

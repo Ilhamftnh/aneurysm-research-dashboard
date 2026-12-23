@@ -21,7 +21,7 @@
 
 .not-eval { background: var(--surface-sunk); color: var(--text-2);
   box-shadow: inset 0 0 0 1px var(--divider); align-items: center; }
-.not-eval .tag { flex: 0 0 auto; font-family: var(--mono); font-size: 0.62rem;
+.not-eval .tag { flex: 0 0 auto; font-family: var(--mono); font-size: 0.75rem;
   text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3);
   padding: 3px 7px; border-radius: 4px; background: var(--bg-deep); }
 
@@ -51,7 +51,7 @@
   transition: transform var(--t-base) var(--ease); }
 .disclosure[open] > summary svg { transform: rotate(90deg); }
 .disclosure > summary .count { margin-left: auto; font-family: var(--mono);
-  font-size: 0.72rem; color: var(--text-3); }
+  font-size: 0.75rem; color: var(--text-3); }
 .disclosure-body { padding: 2px 0 20px; }
 
 /* ----------------------------------------------------------- explain */
@@ -89,7 +89,7 @@
   margin-bottom: 9px; }
 .explain-pop dl { margin: 0; display: grid;
   grid-template-columns: auto 1fr; gap: 3px 10px; }
-.explain-pop dt { font-family: var(--mono); font-size: 0.64rem;
+.explain-pop dt { font-family: var(--mono); font-size: 0.75rem;
   text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3);
   padding-top: 2px; }
 .explain-pop dd { margin: 0; }
@@ -214,7 +214,7 @@
 .tbl th, .tbl td { padding: 9px 12px; text-align: left;
   border-bottom: 1px solid var(--divider); }
 .tbl thead th {
-  font-family: var(--mono); font-size: 0.64rem; font-weight: 600;
+  font-family: var(--mono); font-size: 0.75rem; font-weight: 600;
   letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3);
   border-bottom: 1px solid var(--divider-firm); white-space: nowrap;
   position: sticky; top: 0; background: var(--surface); z-index: 2;
@@ -231,14 +231,18 @@
 /* ------------------------------------------------------------ pills */
 
 .pill { display: inline-flex; align-items: center; gap: 5px;
-  padding: 3px 9px; border-radius: var(--r-lg); font-size: 0.72rem;
+  padding: 3px 9px; border-radius: var(--r-lg); font-size: 0.75rem;
   font-family: var(--mono); letter-spacing: 0.02em; white-space: nowrap; }
 .pill.ok   { background: var(--tint-ok); color: var(--ok); }
 .pill.warn { background: var(--tint-warn); color: var(--warn); }
 .pill.bad  { background: var(--tint-bad); color: var(--bad); }
 .pill.mute { background: var(--bg-deep); color: var(--text-3); }
 
-code, .code { font-family: var(--mono); font-size: 0.86em;
+/* .86em of the surrounding text lands at 11.7px wherever that text is
+   13.6px, and monospace digits read smaller still at the same size. These
+   are accession numbers and figures — the strings a reader most needs to
+   copy down correctly — so the proportion keeps a floor. */
+code, .code { font-family: var(--mono); font-size: max(0.8rem, 0.86em);
   background: var(--bg-deep); padding: 1px 5px; border-radius: 4px;
   color: var(--text-2); }
 
@@ -315,12 +319,12 @@ code, .code { font-family: var(--mono); font-size: 0.86em;
 
 /* A pill: navigation items, status labels, search fields, chips. */
 .pill-shape { display: inline-flex; align-items: center; gap: 8px;
-  border-radius: var(--r-pill); padding: 7px 15px; font-size: .74rem;
+  border-radius: var(--r-pill); padding: 7px 15px; font-size: 0.75rem;
   font-weight: 600; line-height: 1.3; }
 .badge, .chip-soft {
   display: inline-flex; align-items: center; gap: 7px;
   border-radius: var(--r-pill); padding: 6px 13px;
-  font-size: .72rem; font-weight: 600; white-space: nowrap;
+  font-size: 0.75rem; font-weight: 600; white-space: nowrap;
   background: var(--surface); border: 1px solid var(--divider); color: var(--text-2);
 }
 .chip-soft { background: var(--rg-50); border-color: var(--rg-200); color: var(--rg-900); }
@@ -410,12 +414,35 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; }
 input[type="range"] { height: 24px; }
 summary { min-height: 24px; }
 
+/* A 24px icon button meets the 24x24 floor on its own, but it sits inside
+   running text where a miss costs a reader their place. The hit area is
+   widened with a pseudo-element so the target grows without the button
+   taking any more room in the line. */
+.explain-btn { position: relative; }
+.explain-btn::after { content: ''; position: absolute; inset: -10px; }
+
 @media (pointer: coarse) {
   .seg button { min-height: 44px; }
-  .seg-sm button { min-height: 40px; }
+  .seg-sm button { min-height: 44px; }
   .icon-btn { width: 44px; height: 44px; }
   .explain-btn { width: 44px; height: 44px; margin: -10px -10px; }
   select, .search input { min-height: 44px; }
+  /* These three set their own height further down their own stylesheets and
+     so outrank the bare `select` and `button` rules here on specificity.
+     Spelled out rather than left to the cascade, because the result of
+     losing that contest is a 27px control on a touch screen. */
+  .toolbar-dataset select,
+  .evidence-dataset select,
+  .studio-pick select { min-height: 44px; }
+  .learn-steps button { min-height: 44px; }
+  .tabs button, [role="tab"] { min-height: 44px; }
+  .sr-study-select select, .sr-control, .sr-button { min-height: 44px; }
+  .slider input[type=range] { height: 44px; }
+  /* The fixed mobile bar's page link is the one text target a thumb has to
+     hit on every screen. */
+  .journey-mobile-bar > a { display: inline-flex; align-items: center;
+    min-height: 44px; }
+  .skip { min-height: 44px; display: inline-flex; align-items: center; }
   input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; }
   input[type="range"] { height: 32px; }
   summary { min-height: 44px; display: flex; align-items: center; }

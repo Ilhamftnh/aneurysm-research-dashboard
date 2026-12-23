@@ -26,7 +26,7 @@
 .dcmp-panel figcaption { display: flex; align-items: baseline; gap: 10px;
   flex-wrap: wrap; margin-bottom: 14px; }
 .dcmp-panel figcaption b { font-size: 0.95rem; font-weight: 650; }
-.dcmp-dir { font-size: 0.72rem; color: var(--text-3); border: 1px solid var(--divider);
+.dcmp-dir { font-size: 0.75rem; color: var(--text-3); border: 1px solid var(--divider);
   border-radius: var(--r-pill); padding: 2px 9px; }
 
 .dcmp-group + .dcmp-group { margin-top: 14px; padding-top: 13px;
@@ -34,12 +34,12 @@
 .dcmp-cohort { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
   margin: 0 0 7px; }
 .dcmp-cohort b { font-size: 0.85rem; font-weight: 600; }
-.dcmp-cohort span { font-size: 0.69rem; color: var(--text-3);
+.dcmp-cohort span { font-size: 0.75rem; color: var(--text-3);
   text-transform: uppercase; letter-spacing: 0.06em; }
 
 .dcmp-row { display: grid; grid-template-columns: minmax(84px, 118px) minmax(0, 1fr) auto;
   align-items: center; gap: 10px; padding: 3px 0; }
-.dcmp-k { font-size: 0.72rem; color: var(--text-2); line-height: 1.25; }
+.dcmp-k { font-size: 0.75rem; color: var(--text-2); line-height: 1.25; }
 .dcmp-track { height: 14px; border-radius: 4px; background: rgba(80, 90, 90, .07); }
 .dcmp-fill { display: block; height: 100%; border-radius: 4px;
   transition: width var(--t-slow) var(--ease); }
@@ -50,7 +50,7 @@
 .dcmp-v { font-family: var(--mono); font-variant-numeric: tabular-nums;
   font-size: 0.76rem; color: var(--text); text-align: right; white-space: nowrap; }
 
-.dcmp-what { margin: 12px 0 0; font-size: 0.72rem; line-height: 1.55;
+.dcmp-what { margin: 12px 0 0; font-size: 0.75rem; line-height: 1.55;
   color: var(--text-3); }
 
 /* -------------------------------------------------------------- bars */
@@ -71,7 +71,7 @@
 .bar-label { display: flex; flex-direction: column; min-width: 0; }
 .bar-label .m { font-size: 0.83rem; color: var(--text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar-label .s { font-size: 0.72rem; color: var(--text-3); }
+.bar-label .s { font-size: 0.75rem; color: var(--text-3); }
 
 .bar-track { height: 18px; border-radius: 4px;
   background: rgba(80,90,90,.07); overflow: hidden; }
@@ -81,7 +81,7 @@
   font-size: 0.86rem; text-align: right; color: var(--text); }
 
 .bars-axis { display: flex; justify-content: space-between;
-  margin: 4px 68px 0 214px; font-family: var(--mono); font-size: 0.68rem;
+  margin: 4px 68px 0 214px; font-family: var(--mono); font-size: 0.75rem;
   color: var(--text-3); }
 
 .bar-tip {
@@ -103,18 +103,25 @@
   box-shadow: var(--shadow-1); }
 .scatter .grid { stroke: var(--divider); stroke-width: 1; }
 .scatter .axis { stroke: var(--divider-firm); stroke-width: 1; }
-.scatter .tick { font-family: var(--mono); font-size: 10px;
+.scatter .tick { font-family: var(--mono); font-size: 16px;
   fill: var(--text-3); }
 .scatter .tick.end { text-anchor: end; }
 .scatter .tick.mid, .scatter .axis-label.mid { text-anchor: middle; }
-.scatter .axis-label { font-size: 11px; fill: var(--text-3); }
-.scatter .hint { font-size: 10.5px; fill: var(--text-3);
+.scatter .axis-label { font-size: 17px; fill: var(--text-3); }
+.scatter .hint { font-size: 15px; fill: var(--text-3);
   font-style: italic; }
 .scatter .grid.faint { stroke: var(--divider); opacity: .55; }
-/* Below about a tablet the SVG would scale its own text down with it — at
-   390px the point labels render near 4px, which is no label at all. Hold a
-   legible width and let the chart scroll sideways instead of shrinking; the
-   geometry and the collision solve stay exactly as computed. */
+/* The SVG scales its text with it, so a nominal size here is not the size
+   that reaches the eye: in a half-width card the 680-unit viewBox renders
+   at roughly 0.77, and the 10px ticks this chart started with arrived at
+   about 7.6px. The sizes above are set so the smallest label clears 12px
+   at the narrowest layout the chart is used in, which is why they look
+   oversized read as raw numbers.
+
+   Below about a tablet the same scaling would shrink them again — at 390px
+   the point labels render near 4px, which is no label at all. Hold a
+   legible width and let the chart scroll sideways instead; the geometry
+   and the collision solve stay exactly as computed. */
 @media (max-width: 760px) {
   .scatter-wrap { overflow-x: auto; }
   .scatter-wrap > .scatter { min-width: 600px; }
@@ -122,10 +129,10 @@
 /* The baseline reference: present, but never louder than the data. */
 .scatter .ref { stroke: var(--divider-firm); stroke-width: 1;
   stroke-dasharray: 5 4; }
-.scatter .ref-l { font-size: 10px; fill: var(--text-3); }
+.scatter .ref-l { font-size: 15px; fill: var(--text-3); }
 /* Point labels. Drawn under the markers in source order so a marker is
    never hidden by someone else's text. */
-.scatter .pt-l { font-size: 10.5px; fill: var(--text-2);
+.scatter .pt-l { font-size: 15px; fill: var(--text-2);
   pointer-events: none; }
 .scatter .pt-l.on { fill: var(--text); font-weight: 650; }
 .scatter .pt:hover .pt-l, .scatter .pt.hot .pt-l { fill: var(--text); }
@@ -196,7 +203,7 @@
   text-align: left; font-weight: inherit; }
 .cm-corner { background: var(--surface-sunk) !important; }
 .cm-h, .cm-rh {
-  font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.055em;
+  font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.055em;
   text-transform: uppercase; color: var(--text-3);
   background: var(--surface-sunk) !important;
   display: flex; align-items: center;
@@ -205,7 +212,7 @@
 .cm-cell { display: flex; flex-direction: column; gap: 2px; }
 .cm-cell b { font-family: var(--mono); font-size: 1.32rem; font-weight: 600;
   line-height: 1.05; }
-.cm-cell em { font-style: normal; font-size: 0.72rem; color: var(--text-3); }
+.cm-cell em { font-style: normal; font-size: 0.75rem; color: var(--text-3); }
 .cm-cell.tp b { color: var(--ok); }
 .cm-cell.fp b { color: var(--warn); }
 .cm-cell.fn b { color: var(--bad); }
@@ -216,7 +223,7 @@
 .cm-cell.undef b { color: var(--text-3); }
 
 .cm-derived { display: flex; flex-wrap: wrap; gap: 26px; margin: 0; }
-.cm-derived dt { font-size: 0.7rem; color: var(--text-3);
+.cm-derived dt { font-size: 0.75rem; color: var(--text-3);
   font-family: var(--mono); text-transform: uppercase;
   letter-spacing: 0.05em; }
 .cm-derived dd { margin: 2px 0 0; font-size: 1.02rem; font-weight: 600; }
@@ -239,7 +246,7 @@
    read as a result rather than as a count. Interface accent for the share
    being counted, decision red where the share IS a failure. */
 .dist-seg.has, .sw.has     { background: var(--accent); }
-.dist-seg.found, .sw.found { background: var(--accent); }
+.dist-seg.found, .sw.found { background: var(--d-tp-keep); }
 .dist-seg.lost, .sw.lost   { background: var(--d-tp-drop); }
 
 /* ------------------------------------------------- miss breakdown */

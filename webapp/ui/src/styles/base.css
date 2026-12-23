@@ -79,7 +79,7 @@ button { font: inherit; color: inherit; }
 /* ------------------------------------------------------------ primitives */
 
 .eyebrow {
-  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.09em;
+  font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.09em;
   text-transform: uppercase; color: var(--text-3);
 }
 
@@ -163,3 +163,7 @@ button { font: inherit; color: inherit; }
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
+
+/* Orientation letters sit over the scan image, where they label anatomy
+   rather than decorate it. */
+.sr-orientation { font-size: 0.78rem; }

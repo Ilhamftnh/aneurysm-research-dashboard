@@ -50,6 +50,13 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
   const [hover, setHover] = useState<MatrixRow[] | null>(null);
 
   const W = 680, H = 420;
+  /* Label metrics, in viewBox units, kept beside the geometry that uses
+     them rather than only in the stylesheet. The SVG scales, so these are
+     not the pixel sizes a reader sees: .scatter .pt-l in charts.css sets
+     the same 15 and explains what it comes out at on screen. */
+  const LBL_PX = 15;
+  const LBL_CH = LBL_PX * 0.56;   /* this face's average advance width */
+  const LBL_H = LBL_PX;
   const PAD = { l: 58, r: 26, t: 30, b: 50 };
   const xs = rows.map(r => r.fp_per_scan ?? 0);
   const ys = rows.map(r => r.sensitivity_pct ?? 0);
@@ -98,34 +105,39 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
       { x0: g.x - 10, y0: g.y - 10, x1: g.x + 10, y1: g.y + 10 }));
     if (base && base.sensitivity_pct != null) {
       const ry = Y(base.sensitivity_pct);
-      blocked.push({ x0: PAD.l, y0: ry - 18, x1: W - PAD.r, y1: ry - 2 });
+      blocked.push({ x0: PAD.l, y0: ry - (LBL_H + 8), x1: W - PAD.r, y1: ry - 2 });
     }
-    blocked.push({ x0: PAD.l, y0: PAD.t - 22, x1: W - PAD.r, y1: PAD.t - 6 });
+    blocked.push({ x0: PAD.l, y0: PAD.t - (LBL_H + 10), x1: W - PAD.r, y1: PAD.t - 4 });
 
     const placed: Box[] = [];
     return groups.map(g => {
-      /* Measured, not guessed: this face runs about 5.9px a character at
-         10.5px, and a short estimate is what puts a label on a marker. */
-      const w = g.text.length * 6 + 4;
+      /* Measured, not guessed: a short estimate is what puts a label on top
+         of a marker. LBL_PX below is the one place the label size lives, and
+         these two constants are derived from it — raising the type without
+         raising them silently narrows every box the solver reasons about,
+         which is exactly how the baseline caption ended up printed through
+         "Volume threshold". */
+      const w = g.text.length * LBL_CH + 4;
       const half = w / 2;
-      const up = g.y - 15, down = g.y + 23, mid = g.y + 4;
+      const up = g.y - (LBL_H + 4), down = g.y + LBL_H + 12, mid = g.y + 4;
+      const asc = LBL_H - 4, desc = 3;
       const candidates: { lx: number; ly: number; anchor: string; box: Box }[] = [
         { lx: g.x, ly: up, anchor: 'middle',
-          box: { x0: g.x - half, y0: up - 11, x1: g.x + half, y1: up + 3 } },
+          box: { x0: g.x - half, y0: up - asc, x1: g.x + half, y1: up + desc } },
         { lx: g.x, ly: down, anchor: 'middle',
-          box: { x0: g.x - half, y0: down - 11, x1: g.x + half, y1: down + 3 } },
+          box: { x0: g.x - half, y0: down - asc, x1: g.x + half, y1: down + desc } },
         { lx: g.x + 12, ly: mid, anchor: 'start',
-          box: { x0: g.x + 10, y0: mid - 11, x1: g.x + 10 + w, y1: mid + 3 } },
+          box: { x0: g.x + 10, y0: mid - asc, x1: g.x + 10 + w, y1: mid + desc } },
         { lx: g.x - 12, ly: mid, anchor: 'end',
-          box: { x0: g.x - 10 - w, y0: mid - 11, x1: g.x - 10, y1: mid + 3 } },
+          box: { x0: g.x - 10 - w, y0: mid - asc, x1: g.x - 10, y1: mid + desc } },
         { lx: g.x + 9, ly: up + 1, anchor: 'start',
-          box: { x0: g.x + 7, y0: up - 10, x1: g.x + 7 + w, y1: up + 4 } },
+          box: { x0: g.x + 7, y0: up + 1 - asc, x1: g.x + 7 + w, y1: up + 1 + desc } },
         { lx: g.x - 9, ly: up + 1, anchor: 'end',
-          box: { x0: g.x - 7 - w, y0: up - 10, x1: g.x - 7, y1: up + 4 } },
+          box: { x0: g.x - 7 - w, y0: up + 1 - asc, x1: g.x - 7, y1: up + 1 + desc } },
         { lx: g.x + 9, ly: down - 1, anchor: 'start',
-          box: { x0: g.x + 7, y0: down - 12, x1: g.x + 7 + w, y1: down + 2 } },
+          box: { x0: g.x + 7, y0: down - 1 - asc, x1: g.x + 7 + w, y1: down - 1 + desc } },
         { lx: g.x - 9, ly: down - 1, anchor: 'end',
-          box: { x0: g.x - 7 - w, y0: down - 12, x1: g.x - 7, y1: down + 2 } },
+          box: { x0: g.x - 7 - w, y0: down - 1 - asc, x1: g.x - 7, y1: down - 1 + desc } },
       ];
       const inside = (b: Box) =>
         b.x0 >= 4 && b.x1 <= W - 4 && b.y0 >= 4 && b.y1 <= H - PAD.b - 2;
@@ -177,10 +189,13 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
             <line x1={PAD.l} x2={W - PAD.r}
                   y1={Y(base.sensitivity_pct)} y2={Y(base.sensitivity_pct)}
                   className="ref" />
+            {/* Shortened with the type size: the old wording ran the full
+                width of the plot, which at this size leaves nowhere for a
+                point sitting near the baseline to put its own label. */}
             <text x={PAD.l + 4} y={Y(base.sensitivity_pct) - 7}
                   className="ref-l">
-              detector alone, {pct(base.sensitivity_pct)} — below this line
-              the filter has cost aneurysms
+              detector alone, {pct(base.sensitivity_pct)} — below it the
+              filter has cost aneurysms
             </text>
           </g>
         ) : null}

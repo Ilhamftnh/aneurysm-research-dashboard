@@ -41,7 +41,7 @@
 }
 .brand-text { display: grid; gap: 1px; line-height: 1.2; }
 .brand-text strong { font-size: .9rem; font-weight: 680; letter-spacing: -.015em; }
-.brand-text small { color: var(--shell-muted); font-size: .72rem; }
+.brand-text small { color: var(--shell-muted); font-size: 0.75rem; }
 
 .nav-pills { display: flex; gap: 8px; margin: 0 auto; flex-wrap: wrap;
   justify-content: center; }
@@ -102,6 +102,15 @@
   margin-right: auto;
   font-size: .99rem;
   font-weight: 660;
+}
+
+/* The walkthrough position reads as a location marker, not as a heading
+   competing with the page's own. */
+.toolbar-title.is-step {
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--text-3);
 }
 
 .research-status {
@@ -171,7 +180,7 @@
   .nav-pill { gap: 6px; padding: 8px 13px; font-size: .8rem; }
   .toolbar { flex-wrap: wrap; min-height: 50px; gap: 6px 10px; }
   .toolbar-title { font-size: .87rem; }
-  .research-status { font-size: .72rem; }
+  .research-status { font-size: 0.75rem; }
   .toolbar-dataset { flex: 0 0 100%; }
   .toolbar-dataset select { flex: 1 1 auto; min-height: 32px; }
   .content { scroll-margin-top: 150px; }
