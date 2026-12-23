@@ -23,6 +23,7 @@ from __future__ import annotations
 import functools
 import gzip
 import io
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -309,6 +310,7 @@ def candidate_overlays(subject_id: str, plane: str, index: int,
 
 # ------------------------------------------------ arteries for the 3D view
 
+_ARTERY_LOCK = threading.Lock()
 ARTERIES = store.PREPROCESSED.parent.parent / "results" / "dashboard" / "arteries"
 
 
@@ -325,6 +327,11 @@ def artery_volume(subject_id: str) -> bytes:
     path = ARTERIES / f"{subject_id}.v1.bin.gz"
     if path.exists():
         return path.read_bytes()
+    with _ARTERY_LOCK:                          # one at a time: small server
+        return path.read_bytes() if path.exists() else _make_arteries(subject_id, path)
+
+
+def _make_arteries(subject_id: str, path) -> bytes:
     from scipy import ndimage as nd
 
     a = _load(str(volume_path(subject_id)))
@@ -335,18 +342,24 @@ def artery_volume(subject_id: str) -> bytes:
     bright = np.clip(nd.gaussian_filter(a, .6) - nd.gaussian_filter(a, 5), 0, None)
 
     tube = np.zeros(a.shape, np.float32)
+    # Worked in blocks of planes, each with enough margin that the smoothing
+    # sees the same neighbours: the result is identical and the memory small.
     for s in (.9, 1.7):
-        def d(*order):
-            return nd.gaussian_filter(a, s, order=order) * s * s
-        h = {"xx": d(2, 0, 0), "yy": d(0, 2, 0), "zz": d(0, 0, 2),
-             "xy": d(1, 1, 0), "xz": d(1, 0, 1), "yz": d(0, 1, 1)}
-        for x in range(a.shape[0]):             # one plane at a time: low memory
-            m = np.stack([h["xx"][x], h["xy"][x], h["xz"][x],
-                          h["xy"][x], h["yy"][x], h["yz"][x],
-                          h["xz"][x], h["yz"][x], h["zz"][x]], -1)
+        pad = int(4 * s + .5) + 1
+        for lo in range(0, a.shape[0], 16):
+            hi = min(lo + 16, a.shape[0])
+            start = max(0, lo - pad)
+            block = a[start:hi + pad]
+
+            def d(*order):
+                g = nd.gaussian_filter(block, s, order=order)
+                return g[lo - start:hi - start] * s * s
+            xx, yy, zz = d(2, 0, 0), d(0, 2, 0), d(0, 0, 2)
+            xy, xz, yz = d(1, 1, 0), d(1, 0, 1), d(0, 1, 1)
+            m = np.stack([xx, xy, xz, xy, yy, yz, xz, yz, zz], -1)
             w = np.linalg.eigvalsh(m.reshape(*m.shape[:-1], 3, 3))
             t = np.where(w[..., 1] < 0, np.sqrt(np.abs(w[..., 0] * w[..., 1])), 0)
-            np.maximum(tube[x], t, out=tube[x])
+            np.maximum(tube[lo:hi], t, out=tube[lo:hi])
 
     def scale(v):
         v = v * head
