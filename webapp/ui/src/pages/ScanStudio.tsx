@@ -1,487 +1,244 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+/* Compare on real scans.
+ *
+ * Everything needed for the comparison is on one screen: choose a scan, choose
+ * the filter, and see the same view before and after it. A removed candidate
+ * stays in the right-hand picture as a grey cross, so nothing has to be
+ * remembered from one side to the other. The panel on the right explains the
+ * selected candidate with its own measurements.
+ */
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { Icon } from '../shell/Icon';
 import {
-  api, fmt, type Candidate, type Clf, type Dataset, type Geometry, type Maybe,
+  api, type Candidate, type Clf, type Dataset, type Geometry, type Maybe,
   type ScanReview, type ScanRow, type Setting,
 } from '../api';
 import { Loading, Segmented, Unavailable, useDataset } from '../ui/primitives';
-import { Viewport } from '../three/Viewport';
-import { createStudioScene, type StudioHandle } from '../three/StudioScene';
+import { CountUp } from '../live/bits';
+import { MeasureChart } from '../live/MeasureChart';
+import { VesselCompare } from '../live/VesselCompare';
+import { MODEL_NAME, NO_FILTER, SETTING_NAME, SETTING_NOTE, WITH_FILTER } from '../naming';
+import type { FeatureValue } from '../radiomics';
+import { LEAD_SCAN } from './Start';
 import '../styles/scan-review.css';
+import '../styles/radiomics.css';
 
 type Coordinate = [number, number, number];
 type Lesion = NonNullable<ScanReview['lesions']>[number];
-type Finding = { kind: 'candidate'; item: Candidate } | { kind: 'reference'; item: Lesion };
 type Filter = { classifier: Clf; setting: Setting };
-type LesionOutcome = 'missed' | 'kept' | 'removed' | 'unavailable';
-const LESION_LABELS: Record<LesionOutcome, string> = {
-  missed: 'Missed by the first model', kept: 'Kept a matching mark',
-  removed: 'Removed by the filter', unavailable: 'Decision unavailable',
-};
+type Picked = { kind: 'candidate'; item: Candidate } | { kind: 'missed'; item: Lesion };
 
 const PLANES = [
-  { key: 'axial', title: 'Axial', description: 'Horizontal slices stack from the base to the top of the head.',
-    depth: 2, horizontal: 0, vertical: 1 },
-  { key: 'coronal', title: 'Coronal', description: 'Front-facing slices move from the front to the back of the head.',
-    depth: 1, horizontal: 0, vertical: 2 },
-  { key: 'sagittal', title: 'Sagittal', description: 'Side-facing slices move from one side of the head to the other.',
-    depth: 0, horizontal: 1, vertical: 2 },
+  { key: 'axial', title: 'Axial', depth: 2, horizontal: 0, vertical: 1 },
+  { key: 'coronal', title: 'Coronal', depth: 1, horizontal: 0, vertical: 2 },
+  { key: 'sagittal', title: 'Sagittal', depth: 0, horizontal: 1, vertical: 2 },
 ] as const;
 type Plane = (typeof PLANES)[number];
-const PLANE_OPTIONS = PLANES.map(({ key, title }) => ({ value: key, label: title }));
-const MODEL_NAMES: Record<Clf, string> = { rf: 'Random Forest', svm: 'SVM' };
-const CLASSIFIERS = ['rf', 'svm'] as const;
-const DEFAULT_FILTER: Filter = { classifier: 'rf', setting: 'aggressive' };
-
-const WINDOW_PRESETS = {
-  standard: { label: 'Standard', low: 1, high: 99.5 },
-  vessels: { label: 'High signal', low: 38, high: 99.9 },
-} as const;
-type WindowPreset = keyof typeof WINDOW_PRESETS;
-
+const SLAB = 6;                       // slices either side in the thick view
 const OPPOSITE: Record<string, string> = { L: 'R', R: 'L', A: 'P', P: 'A', S: 'I', I: 'S' };
-const DIRECTION: Record<string, string> = {
-  L: 'Left', R: 'Right', A: 'Anterior', P: 'Posterior', S: 'Superior', I: 'Inferior',
-};
-
-function keep(candidate: Candidate, filter: Filter): boolean | undefined {
-  return candidate.keep[filter.classifier]?.[filter.setting];
-}
-
-function decision(candidate: Candidate, filter: Filter): string {
-  const kept = keep(candidate, filter);
-  if (kept === undefined) return 'Decision unavailable';
-  return kept ? 'Kept' : 'Removed';
-}
-
-function shortId(id: string, studyId: string): string {
-  return id.startsWith(studyId + '_') ? id.slice(studyId.length + 1) : id;
-}
-
-function bounded(value: number, size: number) {
-  return Math.max(0, Math.min(size - 1, Math.round(value)));
-}
-
-function sliceAt(position: Coordinate, shape: Coordinate): Coordinate {
-  return [bounded(position[0], shape[0]), bounded(position[1], shape[1]), bounded(position[2], shape[2])];
-}
+const DIRECTION: Record<string, string> = { L: 'Left', R: 'Right', A: 'Front', P: 'Back', S: 'Top', I: 'Bottom' };
+const plural = (n: number, one: string) => (n === 1 ? one : one + 's');
+const keep = (c: Candidate, f: Filter) => c.keep[f.classifier]?.[f.setting];
+const bounded = (v: number, size: number) => Math.max(0, Math.min(size - 1, Math.round(v)));
+const sliceAt = (p: Coordinate, s: Coordinate): Coordinate => [bounded(p[0], s[0]), bounded(p[1], s[1]), bounded(p[2], s[2])];
 
 export function ScanStudio() {
-  const { dataset } = useDataset();
-  return <ScanDataset key={dataset} dataset={dataset} />;
+  const { dataset, setDataset } = useDataset();
+  return <ScanDataset key={dataset} dataset={dataset} onDataset={setDataset} />;
 }
 
-function ScanDataset({ dataset }: { dataset: Dataset }) {
+function ScanDataset({ dataset, onDataset }: { dataset: Dataset; onDataset: (d: Dataset) => void }) {
   const [result, setResult] = useState<Maybe<{ rows: ScanRow[] }> | null>(null);
   const [subject, setSubject] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
-
   useEffect(() => {
-    let current = true;
-    api.scans(dataset).then(response => {
-      if (!current) return;
-      setResult(response);
-      if (!response.available) return;
-      const viewable = response.rows.filter(row => row.has_volume);
-      const initial = viewable.find(row => row.missed > 0 && row.true_positives > 0)
-        ?? viewable.find(row => row.missed > 0)
-        ?? viewable.find(row => row.true_positives > 0)
-        ?? viewable[0] ?? response.rows[0];
-      setSubject(initial?.subject_id ?? null);
+    let on = true;
+    api.scans(dataset).then(r => {
+      if (!on) return;
+      setResult(r);
+      if (!r.available) return;
+      const open = r.rows.filter(row => row.has_volume);
+      setSubject((open.find(row => row.subject_id === LEAD_SCAN) ?? open.find(row => row.true_positives > 0) ?? open[0] ?? r.rows[0])?.subject_id ?? null);
     });
-    return () => { current = false; };
-  }, [dataset, attempt]);
-
+    return () => { on = false; };
+  }, [dataset]);
   const scans = result?.available ? result.rows : [];
   const study = scans.find(row => row.subject_id === subject);
-
   return (
-    <section className="scan-review" aria-label="Retrospective scan review">
-      <div className="sr-study">
-        <div>
-          <h1>Compare results on a brain scan</h1>
-          <p>See which spots the first model marked and what the second model kept.</p>
-        </div>
-        {scans.length > 0 && (
-          <label className="sr-control sr-study-select">
-            <span>Recorded scan</span>
-            <select value={subject ?? ''} onChange={event => setSubject(event.target.value)}>
-              {scanGroups(scans).map(group => (
-                <optgroup key={group.label} label={`${group.label} (${group.rows.length})`}>
-                  {group.rows.map(row => (
-                    <option key={row.subject_id} value={row.subject_id}>
-                      {row.subject_id} — {scanSummary(row)}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </label>
-        )}
-      </div>
-
-      {!result && <Loading what="the study list" />}
-      {result && !result.available && (
-        <ReviewError reason={result.reason} onRetry={() => {
-          setResult(null);
-          setAttempt(previous => previous + 1);
-        }} />
-      )}
-      {result?.available && scans.length === 0 && (
-        <Unavailable reason="This dataset has no recorded scans." />
-      )}
-      {study && <StudyReview key={study.subject_id} study={study} />}
+    <section className="scan-review" aria-label="Compare a scan before and after the filter">
+      <header className="sc-head">
+        <h1>Before and after the filter</h1>
+        <label><span>Test scans from</span><select value={dataset} onChange={e => onDataset(e.target.value as Dataset)}>
+          <option value="internal">Lausanne</option><option value="external">Royal Brisbane</option></select></label>
+        <label className="sc-scan"><span>Scan</span>
+          <select value={subject ?? ''} onChange={e => setSubject(e.target.value)}>
+            {examples(scans).length > 0 && <optgroup label="Good examples to start with">
+              {examples(scans).map(({ row, label }) => <option key={'x' + row.subject_id} value={row.subject_id}>{label}</option>)}</optgroup>}
+            {groups(scans).map(g => <optgroup key={g.label} label={`${g.label} (${g.rows.length})`}>
+              {g.rows.map(row => <option key={row.subject_id} value={row.subject_id}>{row.subject_id}: {row.false_positives} false positives</option>)}</optgroup>)}
+          </select></label>
+      </header>
+      {!result ? <Loading what="the scans" /> : !result.available ? <Unavailable reason={result.reason} />
+        : !study ? <Unavailable reason="This test set has no recorded scans." /> : <Study key={study.subject_id} study={study} />}
     </section>
   );
 }
 
-function ReviewError({ reason, onRetry }: { reason: string; onRetry: () => void }) {
-  return (
-    <div className="sr-error">
-      <Unavailable reason={reason} />
-      <button type="button" className="sr-button" onClick={onRetry}>Retry</button>
-    </div>
-  );
+/* One example of each situation worth seeing, chosen by rule. */
+function examples(scans: ScanRow[]) {
+  const open = scans.filter(r => r.has_volume);
+  return [
+    { row: open.find(r => r.subject_id === LEAD_SCAN) ?? open.find(r => r.aneurysms === 1 && !r.missed), label: 'One aneurysm, found' },
+    { row: open.find(r => r.aneurysms > 1 && !r.missed), label: 'More than one aneurysm' },
+    { row: open.find(r => r.missed > 0), label: 'One aneurysm, missed' },
+    { row: open.find(r => r.aneurysms === 0), label: 'Healthy scan, no aneurysm' },
+  ].filter((e): e is { row: ScanRow; label: string } => !!e.row);
+}
+function groups(scans: ScanRow[]) {
+  const ex = new Set(examples(scans).map(e => e.row.subject_id)), rest = scans.filter(r => !ex.has(r.subject_id));
+  return [
+    { label: '3D U-Net missed an aneurysm', rows: rest.filter(r => r.missed > 0) },
+    { label: 'Aneurysm found', rows: rest.filter(r => r.aneurysms > 0 && !r.missed) },
+    { label: 'Healthy scans', rows: rest.filter(r => r.aneurysms === 0) },
+  ].filter(g => g.rows.length);
 }
 
-function StudyReview({ study }: { study: ScanRow }) {
-  const [result, setResult] = useState<Maybe<ScanReview> | null>(null);
-  const [attempt, setAttempt] = useState(0);
-
+function Study({ study }: { study: ScanRow }) {
+  const [review, setReview] = useState<Maybe<ScanReview> | null>(null);
   useEffect(() => {
     if (!study.has_volume) return;
-    let current = true;
-    api.review(study.subject_id).then(response => {
-      if (!current) return;
-      setResult(response.available && response.subject_id !== study.subject_id
-        ? { available: false, reason: 'The response did not match the selected study.' }
-        : response);
-    });
-    return () => { current = false; };
-  }, [study.subject_id, study.has_volume, attempt]);
-
-  if (!study.has_volume) return <Unavailable reason={`The image volume for ${study.subject_id} is unavailable.`} />;
-  if (!result) return <Loading what={`study ${study.subject_id}`} />;
-  if (!result.available) return (
-    <ReviewError reason={`${study.subject_id} · ${result.reason}`} onRetry={() => {
-      setResult(null);
-      setAttempt(previous => previous + 1);
-    }} />
-  );
-  return <StudyWorkspace review={result} study={study} />;
+    let on = true;
+    api.review(study.subject_id).then(r => { if (on) setReview(r); });
+    return () => { on = false; };
+  }, [study]);
+  if (!study.has_volume) return <Unavailable reason={`The image file for ${study.subject_id} is not available.`} />;
+  if (!review) return <Loading what="the scan" />;
+  if (!review.available) return <Unavailable reason={review.reason} />;
+  return <Workspace review={review} study={study} />;
 }
 
-function StudyWorkspace({ review, study }: { review: ScanReview; study: ScanRow }) {
-  const [filter, setFilter] = useState(DEFAULT_FILTER);
-  const [planeKey, setPlaneKey] = useState<Plane['key']>('axial');
-  const [windowPreset, setWindowPreset] = useState<WindowPreset>('standard');
-  const [showReference, setShowReference] = useState(true);
-  const [showRemoved, setShowRemoved] = useState(false);
-  const [show3D, setShow3D] = useState(false);
-  const [selection, setSelection] = useState<Finding | null>(() => {
-    const candidate = review.candidates.find(item => item.label === 'FP' && keep(item, DEFAULT_FILTER) === false)
-      ?? review.candidates.find(item => item.label === 'TP') ?? review.candidates[0];
-    return candidate ? { kind: 'candidate', item: candidate } : null;
+function Workspace({ review, study }: { review: ScanReview; study: ScanRow }) {
+  const [filter, setFilter] = useState<Filter>({ classifier: 'rf', setting: 'aggressive' });
+  const [view, setView] = useState<'slices' | '3d'>('slices');
+  const [planeKey, setPlane] = useState<Plane['key']>('axial');
+  const [thick, setThick] = useState<'thick' | 'thin'>('thick');
+  const [geometry, setGeometry] = useState<Maybe<Geometry> | null>(null);
+  const plane = PLANES.find(p => p.key === planeKey)!;
+  const marks = review.candidates;
+  const missed = review.lesions?.filter(l => !l.candidate_ids.length) ?? [];
+  const wrong = useMemo(() => marks.filter(c => c.label === 'FP'), [marks]);
+  const found = useMemo(() => marks.filter(c => c.label === 'TP'), [marks]);
+  const removed = wrong.filter(c => keep(c, filter) === false), left = wrong.filter(c => keep(c, filter));
+  const foundLesions = review.lesions?.filter(l => l.candidate_ids.length) ?? [];
+  const byId = new Map(marks.map(c => [c.candidate_id, c]));
+  const stillFound = review.lesions ? foundLesions.filter(l => l.candidate_ids.some(id => { const c = byId.get(id); return c && keep(c, filter); })).length : found.filter(c => keep(c, filter)).length;
+  const foundBefore = study.aneurysms - study.missed;
+
+  const [picked, setPicked] = useState<Picked | null>(() => {
+    const c = found[0] ?? (missed.length ? undefined : wrong[0]);
+    return c ? { kind: 'candidate', item: c } : missed[0] ? { kind: 'missed', item: missed[0] } : null;
   });
-  const [startingExample, setStartingExample] = useState(selection !== null);
-  const [cursor, setCursor] = useState<Coordinate>(() => selection ? sliceAt(selection.item.pos, review.shape) : [
-    Math.floor(review.shape[0] / 2), Math.floor(review.shape[1] / 2),
-    Math.floor(review.shape[2] / 2),
-  ]);
-
-  const ordered = [...review.candidates].sort((a, b) =>
-    a.candidate_id.localeCompare(b.candidate_id, undefined, { numeric: true }));
-  const matches = new Map(ordered.map(candidate => [candidate.candidate_id, candidate]));
-  const falseAlarms = ordered.filter(candidate => candidate.label === 'FP');
-  const summaries = CLASSIFIERS.map(classifier => ({
-    classifier,
-    ...summarizeFilter(review.lesions, falseAlarms, matches, { classifier, setting: filter.setting }),
-  }));
-  const activeSummary = summaries.find(summary => summary.classifier === filter.classifier) ?? summaries[0];
-  const { removedAlarms, falseAlarmsRemaining, unknownAlarms, lost, aneurysmsKept, unknownAneurysms } = activeSummary;
-  const missed = review.lesions?.filter(lesion => lesion.candidate_ids.length === 0) ?? [];
-  const aneurysmsMarked = study.aneurysms - study.missed;
-  const exampleMatch = ordered.find(candidate => candidate.label === 'TP' && keep(candidate, filter))
-    ?? ordered.find(candidate => candidate.label === 'TP');
-  const plane = PLANES.find(item => item.key === planeKey) ?? PLANES[0];
-
-  const selectFinding = (finding: Finding) => {
-    setStartingExample(false);
-    if (finding.kind === 'reference') setShowReference(true);
-    setSelection(finding);
-    setCursor(sliceAt(finding.item.pos, review.shape));
+  const [cursor, setCursor] = useState<Coordinate>(() => sliceAt(picked?.item.pos ?? review.shape.map(n => n / 2) as Coordinate, review.shape));
+  const pick = (p: Picked) => { setPicked(p); setCursor(sliceAt(p.item.pos, review.shape)); };
+  const next = (list: Candidate[]) => {
+    const at = picked?.kind === 'candidate' ? list.findIndex(c => c.candidate_id === picked.item.candidate_id) : -1;
+    pick({ kind: 'candidate', item: list[(at + 1) % list.length] });
   };
-  const moveCursor = (location: Coordinate) => {
-    setStartingExample(false);
-    setCursor(location);
+  /* One row per kind of spot. Each click moves to the next one, and the count
+     says which one is on screen. */
+  const jump = (list: Candidate[], mark: ReactNode, name: string) => {
+    const at = picked?.kind === 'candidate' ? list.findIndex(c => c.candidate_id === picked.item.candidate_id) : -1;
+    return <button type="button" className={at >= 0 ? 'on' : ''} onClick={() => next(list)}>{mark}{name}
+      <small>{at >= 0 ? `${at + 1} of ${list.length}` : list.length}</small><Icon name="chevron" size={14} /></button>;
   };
+  useEffect(() => {
+    if (view !== '3d' || geometry) return;
+    let on = true;
+    api.geometry(review.subject_id).then(r => { if (on) setGeometry(r); });
+    return () => { on = false; };
+  }, [view, geometry, review.subject_id]);
 
-  const orientationNote = review.axes
-    ? review.obliquity_deg != null && review.obliquity_deg > 1
-      ? 'This scan was taken at an angle, so the letters show the closest head directions.'
-      : 'The letters show directions on the person’s head.'
-    : 'Head direction labels are unavailable for this scan.';
-
-  const n = study.aneurysms;
-  const beforeAneurysmText = n ? `${aneurysmsMarked} of ${n}` : 'None in reference';
-  const afterAneurysmText = !n ? beforeAneurysmText
-    : aneurysmsKept === undefined || unknownAneurysms ? 'Unavailable' : `${aneurysmsKept} of ${n}`;
-  const afterFalseAlarmText = unknownAlarms ? 'unavailable' : falseAlarmsRemaining;
-  const removalText = unknownAlarms ? 'Unavailable' : `${removedAlarms.length} of ${falseAlarms.length}`;
-  const falseAlarmRate = falseAlarms.length && !unknownAlarms
-    ? `${Math.round(100 * removedAlarms.length / falseAlarms.length)}% removed`
-    : falseAlarms.length ? 'Some filter decisions are missing' : 'No false alarms to remove';
+  const capBefore = <><h2>{NO_FILTER}</h2><p><b>{marks.length}</b> {plural(marks.length, 'candidate')} on this scan</p></>;
+  const keptAll = marks.filter(c => keep(c, filter)).length;
+  const capAfter = <><h2>{WITH_FILTER}</h2><p><b>{keptAll}</b> kept, <b>{marks.length - keptAll}</b> removed</p></>;
+  const half = thick === 'thick' ? SLAB : 0;
 
   return (
     <>
-      <div className="sr-controls" aria-label="Comparison settings">
-        <label className="sr-control sr-control-inline">
-          <span>Second-stage model</span>
-          <select value={filter.classifier} onChange={event => {
-            const classifier = event.target.value as Clf;
-            setStartingExample(false);
-            setFilter(current => ({ ...current, classifier }));
-          }}>
-            <option value="rf">Random Forest</option>
-            <option value="svm">Support Vector Machine (SVM)</option>
-          </select>
-        </label>
-        <label className="sr-control sr-control-inline">
-          <span>Filter setting</span>
-          <select value={filter.setting} onChange={event => {
-            const setting = event.target.value as Setting;
-            setStartingExample(false);
-            setFilter(current => ({ ...current, setting }));
-          }}>
-            <option value="conservative">Conservative</option>
-            <option value="primary">Primary (planned)</option>
-            <option value="aggressive">Aggressive</option>
-          </select>
-        </label>
-        <details className="sr-inline-help">
-          <summary>How the models differ</summary>
-          <p>The detector makes the first list of spots. Random Forest combines votes from many decision trees. An SVM uses a boundary between patterns learned during training. A stricter setting removes more marks on average and can remove marks that match aneurysms.</p>
-        </details>
+      <div className="sc-tools">
+        <div><span>Filter model</span><Segmented<Clf> label="Filter model" value={filter.classifier} onChange={classifier => setFilter(f => ({ ...f, classifier }))}
+          options={[{ value: 'rf', label: MODEL_NAME.rf }, { value: 'svm', label: MODEL_NAME.svm }]} /></div>
+        <div><span>Setting</span><Segmented<Setting> label="Setting" value={filter.setting} onChange={setting => setFilter(f => ({ ...f, setting }))}
+          options={(Object.keys(SETTING_NAME) as Setting[]).map(value => ({ value, label: SETTING_NAME[value] }))} /></div>
+        <p>{keptAll === marks.length ? 'This filter setting removed nothing on this scan.' : SETTING_NOTE[filter.setting].plain}</p>
       </div>
 
-      <dl className="sr-metrics" aria-label="Results on this scan" aria-live="polite">
-        <div><dt>Aneurysms marked</dt>
-          <dd><span className="n">{beforeAneurysmText}{n > 0 && <> <span aria-hidden="true">→</span><span className="vh"> to </span> {afterAneurysmText}</>}</span>
-            <small>{n ? 'First model only → after the filter' : 'The study recorded none on this scan'}</small></dd></div>
-        <div><dt>False alarms left</dt>
-          <dd><span className="n">{falseAlarms.length} <span aria-hidden="true">→</span><span className="vh"> to </span> {afterFalseAlarmText}</span>
-            <small>Marks that did not match an aneurysm</small></dd></div>
-        <div className="sr-metric-removal"><dt>False alarms removed</dt>
-          <dd><span className="n">{removalText}</span><small>{falseAlarmRate}</small></dd></div>
-      </dl>
-      <p className="sr-comparison-note">
-        {study.missed > 0 && <>The first model missed <strong>{study.missed}</strong>.{' '}</>}
-        {review.lesions && !unknownAneurysms && n > 0 &&
-          <>The filter removed the last matching mark for <strong>{lost.length}</strong>.{' '}</>}
-        The models are scored against aneurysm locations recorded in the study. <a href="#scan-guide">What is an aneurysm?</a>
-      </p>
+      <div className="sc-work">
+        <div className="sc-stage panel-dark">
+          {view === '3d' ? (!geometry ? <Loading what="the arteries" /> : !geometry.available ? <Unavailable reason={geometry.reason} />
+            : <VesselCompare geometry={geometry} kept={c => !!keep(byId.get(c.candidate_id) ?? c, filter)} left={capBefore} right={capAfter} spin={false}
+                selected={picked?.kind === 'candidate' ? picked.item.candidate_id : undefined}
+                onSelect={c => pick({ kind: 'candidate', item: byId.get(c.candidate_id) ?? c })} />)
+            : <>
+              <div className="sc-panes">
+                <SliceView caption={capBefore} name={NO_FILTER} plane={plane} review={review} cursor={cursor} half={half} picked={picked} onCursor={setCursor} onPick={pick} filter={null} missed={missed} />
+                <SliceView caption={capAfter} name={WITH_FILTER} plane={plane} review={review} cursor={cursor} half={half} picked={picked} onCursor={setCursor} onPick={pick} filter={filter} missed={missed} />
+              </div>
+              <SharedSlider plane={plane} shape={review.shape} cursor={cursor} onCursor={setCursor} />
+            </>}
+          <div className="sc-foot">
+            <Segmented<'slices' | '3d'> label="View" value={view} onChange={setView} options={[{ value: 'slices', label: 'Scan images' }, { value: '3d', label: '3D arteries' }]} />
+            {view === 'slices' ? <><Segmented<Plane['key']> label="Direction of view" value={planeKey} onChange={setPlane} options={PLANES.map(p => ({ value: p.key, label: p.title }))} />
+              <Segmented<'thick' | 'thin'> label="Slice thickness" value={thick} onChange={setThick} options={[{ value: 'thick', label: `${SLAB * 2 + 1} slices` }, { value: 'thin', label: '1 slice' }]} /></>
+              : <span>Drag to turn both pictures</span>}
+            <ul className="key"><li><i className="real" />Real aneurysm</li><li><i className="false" />False positive</li><li><span className="x" aria-hidden="true">×</span>Removed</li>
+              {missed.length > 0 && <li><i className="sq-miss" />Missed by the 3D U-Net</li>}</ul>
+          </div>
+        </div>
 
-      <div className="sr-workspace">
-        <section className="sr-viewer" aria-label="Side-by-side scan comparison">
-          <div className="sr-viewer-header">
-            <h2>Same scan, two results</h2>
-            <span title={review.subject_id}>{review.subject_id}</span>
-          </div>
-          <div className="sr-view-tools">
-            <Segmented options={PLANE_OPTIONS} value={planeKey} onChange={setPlaneKey} label="Brain section" />
-            <label className="sr-control sr-control-inline">
-              <span>Image contrast</span>
-              <select value={windowPreset} onChange={event => setWindowPreset(event.target.value as WindowPreset)}>
-                {Object.entries(WINDOW_PRESETS).map(([value, preset]) =>
-                  <option key={value} value={value}>{preset.label}</option>)}
-              </select>
-            </label>
-          </div>
-          <p className="sr-plane-intro"><strong>{plane.title}</strong> · {plane.description} <a href="#scan-guide">How to read the scan</a></p>
-          <div className="sr-planes">
-            <SliceView plane={plane} review={review} cursor={cursor} selection={selection} preset={windowPreset}
-              onCursor={moveCursor} onSelect={selectFinding} showReference={showReference} showRemoved={false} filter={null} />
-            <SliceView plane={plane} review={review} cursor={cursor} selection={selection} preset={windowPreset}
-              onCursor={moveCursor} onSelect={selectFinding} showReference={showReference} showRemoved={showRemoved} filter={filter} />
-          </div>
-          <SharedSlider plane={plane} shape={review.shape} cursor={cursor} onCursor={moveCursor} />
-          <ul className="sr-legend" aria-label="Map symbols">
-            <li><span aria-hidden="true" className="sr-key-ring" /> Model mark</li>
-            {showReference && <li><span aria-hidden="true" className="sr-key-reference" /> Aneurysm recorded in study</li>}
-            {showRemoved && <li><span aria-hidden="true" className="sr-key-removed">×</span> Removed mark (comparison only)</li>}
-          </ul>
-          <div className="sr-overlays">
-            <label className="sr-check">
-              <input type="checkbox" checked={showReference} onChange={event => {
-                setShowReference(event.target.checked);
-                if (!event.target.checked && selection?.kind === 'reference') setSelection(null);
-              }} /> Show study annotations
-            </label>
-            <label className="sr-check">
-              <input type="checkbox" checked={showRemoved} onChange={event => setShowRemoved(event.target.checked)} /> Show removed marks in comparison
-            </label>
-          </div>
-          <p className="sr-viewer-note">The slider changes both images. Click either image to move the shared crosshair. Marks show the centers of model flags or study annotations. {orientationNote}</p>
-          <details className="sr-reading-help">
-            <summary>What am I looking at?</summary>
-            <p>The scan is a stack of thin images of the head. Bright branching lines often show flowing blood. Brightness alone cannot identify an aneurysm. Use the squares to locate aneurysms recorded in the study and the letters on the image to tell left, right, front, back, top, and bottom.</p>
-          </details>
-        </section>
-
-        <aside className="sr-findings" aria-label="Locations to explore">
-          <div className="sr-findings-header">
-            <h2>Explore locations</h2>
-          </div>
-          {startingExample && selection?.kind === 'candidate' && selection.item.label === 'FP'
-            && keep(selection.item, filter) === false && <p className="sr-start-example">
-              The scan opens at a false alarm. The highlighted ring in the baseline image shows the mark the filter removed.
-            </p>}
-          <div className="sr-examples">
-            {removedAlarms[0] && <button type="button" className="sr-button" onClick={() =>
-              selectFinding({ kind: 'candidate', item: removedAlarms[0] })}>Show a removed false alarm</button>}
-            {exampleMatch && <button type="button" className="sr-button" onClick={() => {
-              setShowReference(true);
-              selectFinding({ kind: 'candidate', item: exampleMatch });
-            }}>Show a mark matching an aneurysm</button>}
-            {lost[0] && <button type="button" className="sr-button" onClick={() =>
-              selectFinding({ kind: 'reference', item: lost[0] })}>Show an aneurysm lost to the filter</button>}
-            {missed[0] && <button type="button" className="sr-button" onClick={() =>
-              selectFinding({ kind: 'reference', item: missed[0] })}>Show an aneurysm the first model missed</button>}
-          </div>
-          <FindingDetail selection={selection} marks={matches} filter={filter} showReference={showReference} />
-          <details className="sr-findings-list">
-            <summary>Show all {ordered.length} model marks</summary>
-            <div className="sr-findings-scroll">
-              {ordered.map((candidate, index) => (
-                <button key={candidate.candidate_id} type="button" className="sr-finding"
-                  aria-pressed={selection?.kind === 'candidate' && selection.item.candidate_id === candidate.candidate_id}
-                  onClick={() => selectFinding({ kind: 'candidate', item: candidate })}>
-                  <span>Mark {index + 1}</span>
-                  <span>{decision(candidate, filter)}{showReference && candidate.label === 'TP' ? ' · Aneurysm match' : ''}</span>
-                </button>
-              ))}
-              {ordered.length === 0 && <p className="sr-list-note">The detector made no marks on this scan.</p>}
-            </div>
-          </details>
-          {showReference && <details className="sr-findings-list">
-            <summary>Show aneurysms recorded in the study</summary>
-            <div className="sr-findings-scroll">
-              {review.lesions?.map((lesion, index) => {
-                const outcome = referenceDecision(lesion, matches, filter);
-                return <button key={lesion.lesion_id} type="button" className={`sr-finding${outcome === 'kept' ? '' : ' sr-finding-missed'}`}
-                  aria-pressed={selection?.kind === 'reference' && selection.item.lesion_id === lesion.lesion_id}
-                  onClick={() => selectFinding({ kind: 'reference', item: lesion })}>
-                  <span>Aneurysm {index + 1}</span><span>{LESION_LABELS[outcome]}</span>
-                </button>;
-              })}
-              {review.lesions?.length === 0 && <p className="sr-list-note">The study recorded no aneurysms on this scan.</p>}
-              {!review.lesions && <p className="sr-list-note">{review.annotation_reason ?? 'Study locations are unavailable.'}</p>}
-            </div>
-          </details>}
-        </aside>
-      </div>
-
-      <details className="sr-3d sr-outcomes">
-        <summary>Compare both second-stage models on this scan</summary>
-        <div className="sr-outcome-table" tabIndex={0} aria-label="Model counts table">
-          <table>
-            <thead><tr><th scope="col">Framework</th><th scope="col">Aneurysms marked</th>
-              <th scope="col">False alarms left</th><th scope="col">False alarms removed</th></tr></thead>
+        <aside className="card sc-side" aria-label="Counts and selected candidate">
+          <table aria-live="polite">
+            <thead><tr><td /><th scope="col">Before</th><th scope="col">After</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Detector only</th><td>{beforeAneurysmText}</td><td>{falseAlarms.length}</td><td>0</td></tr>
-              {summaries.map(summary => <tr key={summary.classifier}>
-                <th scope="row">Detector + {MODEL_NAMES[summary.classifier]}</th>
-                <td>{!n ? beforeAneurysmText : summary.aneurysmsKept == null || summary.unknownAneurysms
-                  ? 'Unavailable' : `${summary.aneurysmsKept} of ${n}`}</td>
-                <td>{summary.unknownAlarms ? 'Unavailable' : summary.falseAlarmsRemaining}</td>
-                <td>{summary.unknownAlarms ? 'Unavailable' : summary.removedAlarms.length}</td>
-              </tr>)}
+              <tr><th scope="row">False positives</th><td>{wrong.length}</td><td><CountUp value={left.length} from={wrong.length} /></td></tr>
+              <tr><th scope="row">Aneurysms found</th><td>{study.aneurysms ? foundBefore : '—'}</td><td className={stillFound < foundBefore ? 'bad' : ''}>{study.aneurysms ? stillFound : '—'}</td></tr>
             </tbody>
           </table>
-        </div>
-        <p>Both second-stage rows use the filter strength selected above.</p>
-      </details>
-
-      <details className="sr-3d" onToggle={event => setShow3D(event.currentTarget.open)}>
-        <summary>Explore the scan in 3D</summary>
-        <p>A view made from the brightest regions of this scan with the selected two-stage result.</p>
-        {show3D && <Reconstruction review={review} filter={filter} showReference={showReference} showRemoved={showRemoved}
-          selected={selection?.kind === 'candidate' ? selection.item.candidate_id : undefined}
-          choose={candidate => selectFinding({ kind: 'candidate', item: matches.get(candidate.candidate_id) ?? candidate })} />}
-      </details>
+          <p className="sc-sum">{study.aneurysms ? <>This scan has {study.aneurysms} {plural(study.aneurysms, 'aneurysm')}.</> : 'This is a healthy scan. It has no aneurysm.'}</p>
+          <div className="sc-jump">
+            <h3>Show me on the scan</h3>
+            <div className="sc-go">
+              {found.length > 0 && jump(found, <i className="dot real" />, 'Real aneurysm')}
+              {removed.length > 0 && jump(removed, <span className="x" aria-hidden="true">×</span>, 'False positive, removed')}
+              {left.length > 0 && jump(left, <i className="dot" />, 'False positive, not removed')}
+              {missed.length > 0 && <button type="button" className={picked?.kind === 'missed' ? 'on' : ''} onClick={() => pick({ kind: 'missed', item: missed[0] })}><i className="sq-miss" />Aneurysm the 3D U-Net missed</button>}
+            </div>
+          </div>
+          <Why picked={picked} filter={filter} />
+        </aside>
+      </div>
     </>
   );
 }
 
-const plural = (n: number, one: string) => (n === 1 ? one : one + 's');
-
-/* 59 identifiers in a row told a reader nothing about which scan was worth
-   opening, so the one that happens to sort first was the only one anyone
-   saw. Each is now described by what is in it, and the list is grouped with
-   the scans that cost the detector something at the top — those are the
-   ones an examiner asks about. */
-function scanSummary(row: ScanRow) {
-  const parts: string[] = [];
-  if (row.aneurysms === 0) parts.push('control scan, no aneurysm');
-  else parts.push(`${row.aneurysms} ${plural(row.aneurysms, 'aneurysm')}`);
-  if (row.missed > 0) parts.push(`${row.missed} missed by the detector`);
-  parts.push(`${row.false_positives} ${plural(row.false_positives, 'false alarm')}`);
-  if (!row.has_volume) parts.push('volume unavailable');
-  return parts.join(' · ');
-}
-
-function scanGroups(scans: ScanRow[]) {
-  const groups = [
-    { label: 'Detector missed an aneurysm', rows: scans.filter(r => r.missed > 0) },
-    { label: 'Aneurysm found by the detector',
-      rows: scans.filter(r => r.aneurysms > 0 && r.missed === 0) },
-    { label: 'Control scans, no aneurysm recorded', rows: scans.filter(r => r.aneurysms === 0) },
-  ];
-  return groups.filter(g => g.rows.length > 0);
-}
-
-function summarizeFilter(lesions: ScanReview['lesions'], falseAlarms: Candidate[], marks: ReadonlyMap<string, Candidate>, filter: Filter) {
-  const removedAlarms = falseAlarms.filter(candidate => keep(candidate, filter) === false);
-  const falseAlarmsRemaining = falseAlarms.filter(candidate => keep(candidate, filter) === true).length;
-  const decisions = lesions?.map(lesion => ({ lesion, outcome: referenceDecision(lesion, marks, filter) }));
-  return {
-    removedAlarms, falseAlarmsRemaining,
-    unknownAlarms: falseAlarms.length - removedAlarms.length - falseAlarmsRemaining,
-    lost: decisions?.filter(item => item.outcome === 'removed').map(item => item.lesion) ?? [],
-    aneurysmsKept: decisions?.filter(item => item.outcome === 'kept').length,
-    unknownAneurysms: decisions?.some(item => item.outcome === 'unavailable'),
-  };
-}
-
-function referenceDecision(lesion: Lesion, marks: ReadonlyMap<string, Candidate>, filter: Filter): LesionOutcome {
-  if (lesion.candidate_ids.length === 0) return 'missed';
-  const decisions = lesion.candidate_ids.map(id => {
-    const candidate = marks.get(id);
-    return candidate ? keep(candidate, filter) : undefined;
-  });
-  if (decisions.some(value => value === true)) return 'kept';
-  return decisions.every(value => value === false) ? 'removed' : 'unavailable';
-}
-
-function FindingDetail({ selection, marks, filter, showReference }: {
-  selection: Finding | null; marks: ReadonlyMap<string, Candidate>; filter: Filter; showReference: boolean;
-}) {
-  if (!selection) return <p className="sr-inspector-empty">Choose an example to move both images to the same spot.</p>;
-  const candidate = selection.kind === 'candidate' ? selection.item : null;
-  const score = candidate && (filter.classifier === 'rf' ? candidate.rf_score : candidate.svm_score);
+/* Why the filter kept or removed it: the decision, then the measurements. */
+function Why({ picked, filter }: { picked: Picked | null; filter: Filter }) {
+  const { dataset } = useDataset();
+  const id = picked?.kind === 'candidate' ? picked.item.candidate_id : null;
+  const [values, setValues] = useState<{ id: string; f: FeatureValue[] } | null>(null);
+  useEffect(() => {
+    if (!id) return; let on = true;
+    api.candidateFeatures(id, dataset).then(r => { if (on && r.available) setValues({ id, f: r.features }); });
+    return () => { on = false; };
+  }, [id, dataset]);
+  if (!picked) return <p className="sc-why">Select a mark in either picture.</p>;
+  if (picked.kind === 'missed') return <div className="sc-why"><h3>Missed aneurysm</h3><p>The 3D U-Net did not mark this aneurysm. The filter only checks marked spots, so it could not bring it back.</p></div>;
+  const c = picked.item, real = c.label === 'TP', on = keep(c, filter);
+  const right = real === !!on;
   return (
-    <div className="sr-inspector" aria-live="polite">
-      <p><strong>{selection.kind === 'reference' ? 'Study aneurysm' : 'Model mark'}</strong></p>
-      <dl>
-        <div><dt>Detector only</dt><dd>{selection.kind === 'reference' && !selection.item.candidate_ids.length ? 'Missed' : 'Marked'}</dd></div>
-        <div><dt>After the filter</dt><dd>{selection.kind === 'candidate'
-          ? decision(selection.item, filter)
-          : LESION_LABELS[referenceDecision(selection.item, marks, filter)]}</dd></div>
-        <div><dt>Study annotation</dt><dd>{!showReference ? 'Hidden' : !candidate || candidate.label === 'TP' ? 'Aneurysm match' : 'No match (false alarm)'}</dd></div>
-      </dl>
-      {score != null && <details className="sr-score">
-        <summary>Model score</summary>
-        <p>{fmt(score, 4)}. The filter uses this number to decide which marks to keep. A score is different from a chance of having an aneurysm.</p>
-      </details>}
+    <div className="sc-why" aria-live="polite">
+      <h3>{real ? 'Real aneurysm' : 'False positive'}: <span className={right ? 'yes' : 'no'}>{on ? 'kept' : 'removed'}</span></h3>
+      <p>{right ? 'The filter made the right decision.' : real ? 'The filter made a mistake.' : 'The filter did not catch this one.'}</p>
+      <MeasureChart compact groups={['shape', 'texture', 'location']} series={[{ id: 'c', name: real ? 'This aneurysm' : 'This false positive', values: values?.id === id ? values.f : null }]} />
+      <a href="#radiomics">What these measurements mean</a>
     </div>
   );
 }
@@ -489,108 +246,84 @@ function FindingDetail({ selection, marks, filter, showReference }: {
 function SharedSlider({ plane, shape, cursor, onCursor }: {
   plane: Plane; shape: Coordinate; cursor: Coordinate; onCursor: (next: Coordinate) => void;
 }) {
+  const [playing, setPlaying] = useState(false);
   const index = cursor[plane.depth];
   const count = shape[plane.depth];
+  const latest = useRef({ cursor, onCursor });
+  latest.current = { cursor, onCursor };
+  const go = (value: number) => {
+    const location = [...latest.current.cursor] as Coordinate;
+    location[plane.depth] = bounded(value, count);
+    latest.current.onCursor(location);
+  };
+  useEffect(() => {
+    if (!playing) return;
+    let step = 1;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      const at = latest.current.cursor[plane.depth];
+      if (at + step >= count || at + step < 0) step = -step;
+      go(at + step);
+    }, 90);
+    return () => clearInterval(timer);
+  }, [playing, plane, count]);
   return (
     <div className="sr-slice-input">
-      <div><label htmlFor="sr-slice-index">{plane.title} slice</label><output aria-hidden="true">{index + 1} of {count}</output></div>
+      <button type="button" onClick={() => setPlaying(value => !value)} aria-label={playing ? 'Pause' : 'Play through the scan'}>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
+          {playing ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 4.8v14.4L19.5 12z" />}</svg>
+      </button>
+      <label htmlFor="sr-slice-index" className="vh">{plane.title} slice</label>
       <input id="sr-slice-index" type="range" min={1} max={count} value={index + 1}
+        style={{ '--fill': `${index / Math.max(1, count - 1) * 100}%` } as React.CSSProperties}
         aria-valuetext={`${index + 1} of ${count}`}
-        onChange={event => {
-          const location = [...cursor] as Coordinate;
-          location[plane.depth] = bounded(Number(event.target.value) - 1, count);
-          onCursor(location);
-        }} />
+        onChange={event => { setPlaying(false); go(Number(event.target.value) - 1); }} />
+      <output aria-hidden="true">{index + 1} / {count}</output>
     </div>
   );
 }
 
-function SliceView({ plane, review, cursor, selection, preset, onCursor, onSelect, showReference, showRemoved, filter }: {
-  plane: Plane; review: ScanReview; cursor: Coordinate; selection: Finding | null;
-  preset: WindowPreset; onCursor: (next: Coordinate) => void; onSelect: (finding: Finding) => void;
-  showReference: boolean; showRemoved: boolean; filter: Filter | null;
+function SliceView({ caption, name, plane, review, cursor, half, picked, onCursor, onPick, filter, missed }: {
+  caption: ReactNode; name: string; plane: Plane; review: ScanReview; cursor: Coordinate; half: number; picked: Picked | null;
+  onCursor: (c: Coordinate) => void; onPick: (p: Picked) => void; filter: Filter | null; missed: Lesion[];
 }) {
   const { horizontal, vertical, depth, key, title } = plane;
-  const numSlices = review.shape[depth];
-  const index = cursor[depth];
-  const width = review.shape[horizontal];
-  const height = review.shape[vertical];
-  const ratio = width * (review.spacing_mm?.[horizontal] ?? 1)
-    / (height * (review.spacing_mm?.[vertical] ?? 1));
+  const count = review.shape[depth], index = cursor[depth];
+  const width = review.shape[horizontal], height = review.shape[vertical];
+  const ratio = width * (review.spacing_mm?.[horizontal] ?? 1) / (height * (review.spacing_mm?.[vertical] ?? 1));
   const stage = useRef<HTMLDivElement>(null);
-  const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
+  const [box, setBox] = useState({ width: 0, height: 0 });
   useLayoutEffect(() => {
-    const element = stage.current;
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      setStageSize({ width, height });
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
+    const ro = new ResizeObserver(([e]) => setBox({ width: e.contentRect.width, height: e.contentRect.height }));
+    ro.observe(stage.current!);
+    return () => ro.disconnect();
   }, []);
-  const imageWidth = Math.min(stageSize.width, stageSize.height * ratio);
-  const horizontalDirection = review.axes?.[horizontal];
-  const verticalDirection = review.axes?.[vertical];
-  const left = horizontalDirection ? OPPOSITE[horizontalDirection] : '';
-  const bottom = verticalDirection ? OPPOSITE[verticalDirection] : '';
-  const toPercent = (coordinate: Coordinate) => ({
-    left: `${(coordinate[horizontal] + 0.5) / width * 100}%`,
-    top: `${(height - coordinate[vertical] - 0.5) / height * 100}%`,
-  });
-  const jump = (event: MouseEvent<HTMLImageElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const location = [...cursor] as Coordinate;
-    location[horizontal] = bounded((event.clientX - rect.left) / rect.width * width - 0.5, width);
-    location[vertical] = bounded((rect.bottom - event.clientY) / rect.height * height - 0.5, height);
-    onCursor(location);
+  const w = Math.min(box.width, box.height * ratio);
+  const h = review.axes?.[horizontal], v = review.axes?.[vertical];
+  const at = (c: Coordinate) => ({ left: `${(c[horizontal] + .5) / width * 100}%`, top: `${(height - c[vertical] - .5) / height * 100}%` });
+  const near = (p: Coordinate) => Math.abs(bounded(p[depth], count) - index) <= half;
+  const jump = (e: MouseEvent<HTMLImageElement>) => {
+    const r = e.currentTarget.getBoundingClientRect(), to = [...cursor] as Coordinate;
+    to[horizontal] = bounded((e.clientX - r.left) / r.width * width - .5, width);
+    to[vertical] = bounded((r.bottom - e.clientY) / r.height * height - .5, height);
+    onCursor(to);
   };
-
-  const { low, high } = WINDOW_PRESETS[preset];
-  const src = `/api/scan/${encodeURIComponent(review.subject_id)}/slice.png?plane=${key}&index=${index}&lo=${low}&hi=${high}`;
-  const inSlice = (pos: Coordinate) => bounded(pos[depth], numSlices) === index;
-  const sliceMarks = review.candidates.filter(candidate => inSlice(candidate.pos));
-  const visible = filter ? sliceMarks.filter(candidate => keep(candidate, filter) === true) : sliceMarks;
-  const removed = filter && showRemoved ? sliceMarks.filter(candidate => keep(candidate, filter) === false) : [];
-  const reference = showReference ? review.lesions?.filter(lesion => inSlice(lesion.pos)) : [];
-  const caption = filter ? `Detector + ${MODEL_NAMES[filter.classifier]}` : 'Detector only';
-  const candidateMark = (candidate: Candidate, wasRemoved = false) => {
-    const selected = selection?.kind === 'candidate' && selection.item.candidate_id === candidate.candidate_id;
-    const name = shortId(candidate.candidate_id, review.subject_id);
-    return <button type="button" key={candidate.candidate_id} tabIndex={selected ? 0 : -1}
-      className={`sr-point${wasRemoved ? ' sr-removed-point' : ''}${selected ? ' sr-point-active' : ''}`}
-      style={toPercent(candidate.pos)} aria-label={wasRemoved ? `Removed mark ${name} (comparison only)` : `Model mark ${name}`}
-      aria-pressed={selected} onClick={() => onSelect({ kind: 'candidate', item: candidate })}>
-      {wasRemoved && <span aria-hidden="true">×</span>}
-    </button>;
-  };
+  const src = `/api/scan/${encodeURIComponent(review.subject_id)}/slice.png?plane=${key}&index=${index}&slab=${half}&hi=99.8&gamma=2.4`;
   return (
-    <figure className="sr-plane">
-      <figcaption>
-        <span><strong>{caption}</strong><small>{filter ? 'Two-stage framework' : 'Baseline'}</small></span>
-        <span className="sr-slice-count">{visible.length} {visible.length === 1 ? 'mark' : 'marks'} on this slice</span>
-      </figcaption>
-      <div className="sr-plane-stage" ref={stage}>
-        <SliceImage key={src} src={src} label={`${caption}, ${title.toLowerCase()} slice ${index + 1} of scan ${review.subject_id}`}
-          width={imageWidth} height={imageWidth / ratio} onClick={jump}>
-          <span className="sr-crosshair" style={toPercent(cursor)} aria-hidden="true" />
-          {visible.map(candidate => candidateMark(candidate))}
-          {removed.map(candidate => candidateMark(candidate, true))}
-          {reference?.map(lesion => {
-            const active = selection?.kind === 'reference' && selection.item.lesion_id === lesion.lesion_id;
-            return <button type="button" key={lesion.lesion_id} tabIndex={active ? 0 : -1}
-              className={`sr-point sr-reference-point${active ? ' sr-point-active' : ''}`}
-              style={toPercent(lesion.pos)} aria-label="Aneurysm recorded in the study" aria-pressed={active}
-              onClick={() => onSelect({ kind: 'reference', item: lesion })} />;
+    <figure className="sc-pane">
+      <figcaption>{caption}</figcaption>
+      <div ref={stage}>
+        <SliceImage key={review.subject_id + key} src={src} label={`${name}, ${title.toLowerCase()} view, slice ${index + 1} of ${count}`} width={w} height={w / ratio} onClick={jump}>
+          {review.candidates.filter(c => near(c.pos)).map(c => {
+            const gone = filter ? keep(c, filter) === false : false, real = c.label === 'TP';
+            const on = picked?.kind === 'candidate' && picked.item.candidate_id === c.candidate_id;
+            return <button key={c.candidate_id} type="button" className={'sc-mark' + (real ? ' real' : '') + (gone ? ' gone' : '') + (on ? ' on' : '')} style={at(c.pos)}
+              aria-pressed={on} aria-label={`${real ? 'Real aneurysm' : 'False positive'}${filter ? gone ? ', removed' : ', kept' : ''}`} onClick={() => onPick({ kind: 'candidate', item: c })}>{gone && '×'}</button>;
           })}
-          {horizontalDirection && verticalDirection && (
-            <>
-              <abbr title={DIRECTION[left]} className="sr-orientation sr-ori-left">{left}</abbr>
-              <abbr title={DIRECTION[horizontalDirection]} className="sr-orientation sr-ori-right">{horizontalDirection}</abbr>
-              <abbr title={DIRECTION[verticalDirection]} className="sr-orientation sr-ori-top">{verticalDirection}</abbr>
-              <abbr title={DIRECTION[bottom]} className="sr-orientation sr-ori-bottom">{bottom}</abbr>
-            </>
-          )}
+          {missed.filter(l => near(l.pos)).map(l => <button key={l.lesion_id} type="button" className="sc-mark miss" style={at(l.pos)} aria-label="Aneurysm missed by the 3D U-Net" onClick={() => onPick({ kind: 'missed', item: l })} />)}
+          {h && v && <>
+            <abbr title={DIRECTION[OPPOSITE[h]]} className="sr-orientation sr-ori-left">{OPPOSITE[h]}</abbr><abbr title={DIRECTION[h]} className="sr-orientation sr-ori-right">{h}</abbr>
+            <abbr title={DIRECTION[v]} className="sr-orientation sr-ori-top">{v}</abbr><abbr title={DIRECTION[OPPOSITE[v]]} className="sr-orientation sr-ori-bottom">{OPPOSITE[v]}</abbr></>}
         </SliceImage>
       </div>
     </figure>
@@ -602,69 +335,26 @@ function SliceImage({ src, label, width, height, onClick, children }: {
   onClick: (event: MouseEvent<HTMLImageElement>) => void;
   children: ReactNode;
 }) {
-  const [state, setState] = useState<'loading' | 'ready' | 'unavailable'>('loading');
+  /* The previous slice stays up until the next one has arrived, so scrolling
+     never flashes to an empty frame. */
+  const [shown, setShown] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let on = true;
+    const next = new Image();
+    next.onload = () => { if (on) { setShown(src); setFailed(false); } };
+    next.onerror = () => { if (on) setFailed(true); };
+    next.src = src;
+    return () => { on = false; };
+  }, [src]);
   return (
     <>
       <div className="sr-slice-content" style={{ width, height }}>
-        <img alt={label} src={src} hidden={state !== 'ready'} onClick={onClick}
-          onLoad={() => setState('ready')} onError={() => setState('unavailable')} />
-        {state === 'ready' && width > 0 && children}
+        {shown && !failed && <img alt={label} src={shown} onClick={onClick} />}
+        {shown && !failed && width > 0 && children}
       </div>
-      {state === 'loading' && <span className="sr-slice-status" aria-hidden="true">Loading slice</span>}
-      {state === 'unavailable' && <span className="sr-slice-status" role="status">Slice unavailable</span>}
+      {!shown && !failed && <span className="sr-slice-status" aria-hidden="true">Loading slice</span>}
+      {failed && <span className="sr-slice-status" role="status">Slice unavailable</span>}
     </>
-  );
-}
-
-function Reconstruction({ review, filter, showReference, showRemoved, selected, choose }: {
-  review: ScanReview; filter: Filter; showReference: boolean; showRemoved: boolean;
-  selected?: string; choose: (candidate: Candidate) => void;
-}) {
-  const [result, setResult] = useState<Maybe<Geometry> | null>(null);
-  const scene = useRef<StudioHandle | null>(null);
-  useEffect(() => {
-    let current = true;
-    api.geometry(review.subject_id).then(response => {
-      if (current) setResult(response);
-    });
-    return () => { current = false; };
-  }, [review.subject_id]);
-
-  useEffect(() => {
-    const handle = scene.current;
-    if (!handle || !result?.available || result.subject_id !== review.subject_id) return;
-    handle.load({
-      ...result,
-      candidates: showReference ? review.candidates
-        : review.candidates.map(candidate => ({ ...candidate, label: 'FP' })),
-      lesions: showReference ? review.lesions ?? [] : [],
-    });
-    handle.set('showGroundTruth', showReference);
-    handle.setModel(filter.classifier, filter.setting);
-    handle.set('filtered', true);
-    handle.set('showRejected', showRemoved);
-    handle.select('');
-    if (selected) handle.select(selected);
-  }, [result, review, showReference]);
-
-  useEffect(() => {
-    const handle = scene.current;
-    if (!handle) return;
-    handle.setModel(filter.classifier, filter.setting);
-    handle.set('filtered', true);
-    handle.set('showRejected', showRemoved);
-    handle.select(selected ?? '');
-  }, [filter, selected, showRemoved]);
-
-  if (!result) return <Loading what="the reconstruction" />;
-  if (!result.available) return <Unavailable reason={result.reason} />;
-  if (result.subject_id !== review.subject_id) {
-    return <Unavailable reason="The reconstruction did not match the selected study." />;
-  }
-  return (
-    <Viewport className="sr-reconstruction-view"
-      create={host => createStudioScene(host, { onSelect: choose })}
-      onReady={handle => { scene.current = handle; }}
-      badge={review.subject_id} hint="Drag to rotate · scroll to zoom · select a marker" />
   );
 }

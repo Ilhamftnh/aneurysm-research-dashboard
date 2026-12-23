@@ -9,7 +9,7 @@
  * along its length.
  */
 
-.chart-cap { margin: 14px 0 0; font-size: 0.8rem; line-height: 1.6;
+.chart-cap { margin: 20px 0 0; font-size: 0.8rem; line-height: 1.6;
   color: var(--text-3); max-width: var(--measure); }
 .chart-cap strong { color: var(--text-2); }
 
@@ -19,26 +19,25 @@
    panels are never merged onto a shared axis — a count and a percentage do
    not belong on one ruler. Every bar carries its value as text, so the chart
    reads without colour, without hover and without estimating a length. */
-.dcmp { display: grid; gap: clamp(18px, 2.4vw, 30px);
+.dcmp { display: grid; gap: clamp(25px, 2.4vw, 42px);
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
 .dcmp-panel { margin: 0; border: 1px solid var(--divider);
-  border-radius: var(--r-lg); padding: 16px 18px 14px; background: var(--surface); }
-.dcmp-panel figcaption { display: flex; align-items: baseline; gap: 10px;
-  flex-wrap: wrap; margin-bottom: 14px; }
+  border-radius: var(--r-lg); padding: 22px 25px 20px; background: var(--surface); }
+.dcmp-panel figcaption { display: flex; align-items: baseline; gap: 14px;
+  flex-wrap: wrap; margin-bottom: 20px; }
 .dcmp-panel figcaption b { font-size: 0.95rem; font-weight: 650; }
 .dcmp-dir { font-size: 0.75rem; color: var(--text-3); border: 1px solid var(--divider);
-  border-radius: var(--r-pill); padding: 2px 9px; }
+  border-radius: var(--r-pill); padding: 2px 13px; }
 
-.dcmp-group + .dcmp-group { margin-top: 14px; padding-top: 13px;
+.dcmp-group + .dcmp-group { margin-top: 20px; padding-top: 18px;
   border-top: 1px solid var(--divider); }
-.dcmp-cohort { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+.dcmp-cohort { display: flex; align-items: baseline; gap: 11px; flex-wrap: wrap;
   margin: 0 0 7px; }
 .dcmp-cohort b { font-size: 0.85rem; font-weight: 600; }
-.dcmp-cohort span { font-size: 0.75rem; color: var(--text-3);
-  text-transform: uppercase; letter-spacing: 0.06em; }
+.dcmp-cohort span { font-size: 0.75rem; color: var(--text-3);  }
 
 .dcmp-row { display: grid; grid-template-columns: minmax(84px, 118px) minmax(0, 1fr) auto;
-  align-items: center; gap: 10px; padding: 3px 0; }
+  align-items: center; gap: 14px; padding: 3px 0; }
 .dcmp-k { font-size: 0.75rem; color: var(--text-2); line-height: 1.25; }
 .dcmp-track { height: 14px; border-radius: 4px; background: rgba(80, 90, 90, .07); }
 .dcmp-fill { display: block; height: 100%; border-radius: 4px;
@@ -47,10 +46,10 @@
    the page; the row label repeats it in words. */
 .dcmp-row.base .dcmp-fill { background: var(--k-detector); }
 .dcmp-row.filt .dcmp-fill { background: var(--accent); }
-.dcmp-v { font-family: var(--mono); font-variant-numeric: tabular-nums;
+.dcmp-v { font-variant-numeric: normal;
   font-size: 0.76rem; color: var(--text); text-align: right; white-space: nowrap; }
 
-.dcmp-what { margin: 12px 0 0; font-size: 0.75rem; line-height: 1.55;
+.dcmp-what { margin: 17px 0 0; font-size: 0.75rem; line-height: 1.55;
   color: var(--text-3); }
 
 /* -------------------------------------------------------------- bars */
@@ -60,8 +59,8 @@
 .bar-row {
   position: relative;
   display: grid; grid-template-columns: 190px minmax(0, 1fr) 58px;
-  align-items: center; gap: 14px;
-  padding: 7px 10px; border: 0; border-radius: var(--r-sm);
+  align-items: center; gap: 20px;
+  padding: 7px 14px; border: 0; border-radius: var(--r-sm);
   background: transparent; cursor: pointer; text-align: left;
   transition: background var(--t-fast) var(--ease);
 }
@@ -77,33 +76,33 @@
   background: rgba(80,90,90,.07); overflow: hidden; }
 .bar-fill { display: block; height: 100%; border-radius: 4px;
   transition: width var(--t-slow) var(--ease); }
-.bar-value { font-family: var(--mono); font-variant-numeric: tabular-nums;
+.bar-value { font-variant-numeric: normal;
   font-size: 0.86rem; text-align: right; color: var(--text); }
 
 .bars-axis { display: flex; justify-content: space-between;
-  margin: 4px 68px 0 214px; font-family: var(--mono); font-size: 0.75rem;
+  margin: 4px 68px 0 214px; font-size: 0.75rem;
   color: var(--text-3); }
 
 .bar-tip {
   position: absolute; left: 204px; top: calc(100% - 4px); z-index: 60;
-  padding: 11px 14px; border-radius: var(--r); min-width: 230px;
+  padding: 15px 20px; border-radius: var(--r); min-width: 230px;
   font-size: 0.78rem; pointer-events: none;
   animation: pop-in var(--t-fast) var(--ease);
 }
 .bar-tip strong { display: block; margin-bottom: 7px; font-size: 0.82rem; }
 .bar-tip .g, .scatter-tip .g { display: grid;
-  grid-template-columns: 1fr auto; gap: 3px 16px; color: var(--text-3); }
+  grid-template-columns: 1fr auto; gap: 3px 22px; color: var(--text-3); }
 .bar-tip .g b, .scatter-tip .g b { color: var(--text); }
 
 /* ----------------------------------------------------------- scatter */
 
 .scatter-wrap { position: relative; }
-.scatter { width: 100%; height: auto; display: block;
+.scatter { width: 100%; max-width: 880px; margin-inline: auto; height: auto; display: block;
   background: var(--surface); border-radius: var(--r);
   box-shadow: var(--shadow-1); }
 .scatter .grid { stroke: var(--divider); stroke-width: 1; }
 .scatter .axis { stroke: var(--divider-firm); stroke-width: 1; }
-.scatter .tick { font-family: var(--mono); font-size: 16px;
+.scatter .tick { font-size: 16px;
   fill: var(--text-3); }
 .scatter .tick.end { text-anchor: end; }
 .scatter .tick.mid, .scatter .axis-label.mid { text-anchor: middle; }
@@ -136,7 +135,7 @@
   pointer-events: none; }
 .scatter .pt-l.on { fill: var(--text); font-weight: 650; }
 .scatter .pt:hover .pt-l, .scatter .pt.hot .pt-l { fill: var(--text); }
-.scatter .ring { fill: none; stroke: var(--surface); stroke-width: 2; }
+.scatter .ring { fill: none; stroke: rgba(13, 26, 31, .5); stroke-width: 1.5; }
 .scatter .pt { cursor: pointer; }
 .scatter .pt circle:first-child {
   transition: r var(--t-base) var(--spring); }
@@ -147,7 +146,7 @@
 
 .scatter-tip {
   position: absolute; right: 16px; top: 16px; z-index: 20;
-  padding: 12px 15px; border-radius: var(--r); min-width: 230px;
+  padding: 17px 21px; border-radius: var(--r); min-width: 230px;
   font-size: 0.78rem; pointer-events: none;
 }
 .scatter-tip strong { display: block; margin-bottom: 7px; }
@@ -162,11 +161,11 @@
 .seg-fp-drop { background: var(--d-fp-drop); }
 .seg-tp-drop { background: var(--d-tp-drop); }
 
-.red-key, .dist-key { list-style: none; margin: 14px 0 0; padding: 0;
+.red-key, .dist-key { list-style: none; margin: 20px 0 0; padding: 0;
   display: flex; flex-direction: column; gap: 1px; }
 .red-key li, .dist-key li {
   display: grid; grid-template-columns: 12px 132px 68px 62px 1fr;
-  align-items: center; gap: 10px; padding: 6px 0;
+  align-items: center; gap: 14px; padding: 6px 0;
   border-bottom: 1px solid var(--divider); font-size: 0.82rem;
 }
 .red-key li:last-child, .dist-key li:last-child { border-bottom: 0; }
@@ -189,7 +188,7 @@
 
 /* --------------------------------------------------------- confusion */
 
-.cm { display: flex; flex-direction: column; gap: 14px; }
+.cm { display: flex; flex-direction: column; gap: 20px; }
 .cm-grid {
   display: grid; grid-template-columns: auto 1fr 1fr; gap: 1px;
   background: var(--divider); border-radius: var(--r); overflow: hidden;
@@ -199,22 +198,20 @@
 /* The table's own rows and sections are laid out by the grid above, so they
    carry no box of their own; the cells are the grid items. */
 .cm-grid thead, .cm-grid tbody, .cm-grid tr { display: contents; }
-.cm-grid th, .cm-grid td { background: var(--surface); padding: 11px 14px;
+.cm-grid th, .cm-grid td { background: var(--surface); padding: 15px 20px;
   text-align: left; font-weight: inherit; }
 .cm-corner { background: var(--surface-sunk) !important; }
-.cm-h, .cm-rh {
-  font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.055em;
-  text-transform: uppercase; color: var(--text-3);
+.cm-h, .cm-rh { font-size: 0.75rem;  color: var(--text-3);
   background: var(--surface-sunk) !important;
   display: flex; align-items: center;
 }
 .cm-rh { white-space: nowrap; }
 .cm-cell { display: flex; flex-direction: column; gap: 2px; }
-.cm-cell b { font-family: var(--mono); font-size: 1.32rem; font-weight: 600;
+.cm-cell b { font-size: 1.32rem; font-weight: 600;
   line-height: 1.05; }
 .cm-cell em { font-style: normal; font-size: 0.75rem; color: var(--text-3); }
 .cm-cell.tp b { color: var(--ok); }
-.cm-cell.fp b { color: var(--warn); }
+.cm-cell.fp b { color: var(--fp-text); }
 .cm-cell.fn b { color: var(--bad); }
 .cm-cell.tn b { color: var(--text-2); }
 .cm-cell.undef { background: repeating-linear-gradient(
@@ -222,10 +219,9 @@
   var(--surface-sunk) 7px, var(--surface-sunk) 14px) !important; }
 .cm-cell.undef b { color: var(--text-3); }
 
-.cm-derived { display: flex; flex-wrap: wrap; gap: 26px; margin: 0; }
+.cm-derived { display: flex; flex-wrap: wrap; gap: 36px; margin: 0; }
 .cm-derived dt { font-size: 0.75rem; color: var(--text-3);
-  font-family: var(--mono); text-transform: uppercase;
-  letter-spacing: 0.05em; }
+   }
 .cm-derived dd { margin: 2px 0 0; font-size: 1.02rem; font-weight: 600; }
 .cm-note { font-size: 0.8rem; color: var(--text-3); line-height: 1.6;
   max-width: var(--measure); margin: 0; }
@@ -245,7 +241,7 @@
    "scans with an aneurysm" was the one strong green in the application and
    read as a result rather than as a count. Interface accent for the share
    being counted, decision red where the share IS a failure. */
-.dist-seg.has, .sw.has     { background: var(--accent); }
+.dist-seg.has, .sw.has     { background: #8795A1; }
 .dist-seg.found, .sw.found { background: var(--d-tp-keep); }
 .dist-seg.lost, .sw.lost   { background: var(--d-tp-drop); }
 
@@ -259,15 +255,15 @@
 /* The detector's own misses get a hatched fill, not a third colour: they are
    a different KIND of failure, not a third severity on the same scale. */
 .s-detect { background: repeating-linear-gradient(
-  -45deg, #8A5200, #8A5200 5px, #A8680C 5px, #A8680C 10px); }
+  -45deg, #8A5200, #8A5200 5px, var(--d-fp-keep) 5px, var(--d-fp-keep) 10px); }
 
-.miss-list { list-style: none; margin: 16px 0 0; padding: 0;
+.miss-list { list-style: none; margin: 22px 0 0; padding: 0;
   counter-reset: miss; }
 .miss-list li {
   display: grid;
   grid-template-columns: 12px 54px minmax(0, 190px) 1fr 54px;
-  gap: 12px; align-items: baseline;
-  padding: 12px 0; border-bottom: 1px solid var(--divider);
+  gap: 17px; align-items: baseline;
+  padding: 17px 0; border-bottom: 1px solid var(--divider);
 }
 .miss-list li:last-child { border-bottom: 0; }
 .miss-list .sw { width: 11px; height: 11px; border-radius: 3px;
@@ -275,23 +271,25 @@
 .miss-list .found  .sw { background: var(--d-tp-keep); }
 .miss-list .filter .sw { background: var(--d-tp-drop); }
 .miss-list .detect .sw { background: repeating-linear-gradient(
-  -45deg, #8A5200, #8A5200 3px, #A8680C 3px, #A8680C 6px); }
-.miss-list .n { font-family: var(--mono); font-size: 1.3rem;
+  -45deg, #8A5200, #8A5200 3px, var(--d-fp-keep) 3px, var(--d-fp-keep) 6px); }
+.miss-list .n { font-size: 1.3rem;
   font-weight: 600; text-align: right; }
 .miss-list .found  .n { color: var(--ok); }
 .miss-list .filter .n { color: var(--bad); }
-.miss-list .detect .n { color: var(--warn); }
+.miss-list .detect .n { color: var(--text-2); }
 .miss-list .k { font-size: 0.88rem; color: var(--text); font-weight: 550; }
 .miss-list .d { font-size: 0.83rem; color: var(--text-2); line-height: 1.55; }
-.miss-list .p { font-family: var(--mono); font-size: 0.78rem;
+.miss-list .p { font-size: 0.78rem;
   color: var(--text-3); text-align: right; }
 
 .miss.compact .miss-list .d { display: none; }
 .miss.compact .miss-list li {
-  grid-template-columns: 12px 46px 1fr 54px; padding: 9px 0; }
+  grid-template-columns: 12px 46px 1fr 54px; padding: 13px 0; }
 
 @media (max-width: 760px) {
   .miss-list li { grid-template-columns: 12px 48px 1fr; row-gap: 3px; }
   .miss-list .d { grid-column: 2 / -1; }
   .miss-list .p { display: none; }
 }
+
+.s-detect, .miss-list .detect .sw { background: #ECEBE8; }

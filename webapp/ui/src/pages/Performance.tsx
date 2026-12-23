@@ -11,7 +11,7 @@
  *   Processing time. Never instrumented. Shown as "not evaluated", not as a
  *   plausible figure.
  *
- *   ROC, PR and FROC curves. Only three locked operating points exist per
+ *   ROC, PR and FROC curves. Only three locked settings exist per
  *   classifier; a continuous curve through three points would be an
  *   interpolation presented as a measurement.
  *
@@ -40,38 +40,38 @@ type SortKey =
 
 const LEVELS: { value: Level; label: string }[] = [
   { value: 'headline', label: 'Summary' },
-  { value: 'candidate', label: 'By flag' },
+  { value: 'candidate', label: 'By candidate' },
   { value: 'lesion', label: 'By aneurysm' },
   { value: 'scan', label: 'By scan' },
   { value: 'patient', label: 'By person' },
 ];
 
 const LEVEL_GUIDE: Record<Level, string> = {
-  headline: 'Compare what each setup found and how many false alarms it left.',
-  candidate: 'Each flag is one spot marked by the first model. One aneurysm can have several flags.',
-  lesion: 'Each marked aneurysm counts once, even if several flags point to it.',
-  scan: 'Each scan counts once. On scans with an aneurysm, finding at least one counts as a hit.',
+  headline: 'Compare what each setup found and how many false positives it left.',
+  candidate: 'Each candidate is one spot marked by the 3D U-Net. One aneurysm can have several candidates.',
+  lesion: 'Each marked aneurysm counts once, even if it has several candidates.',
+  scan: 'Each scan counts once. On scans with an aneurysm, one mark is enough to count as a true positive.',
   patient: 'Each person counts once, including people who had more than one scan.',
 };
 
 const METRIC_GUIDE: Record<string, string> = {
   Sensitivity: 'Out of all aneurysms marked in the dataset, the percentage the system found.',
-  Precision: 'How often a flag corresponds to a marked aneurysm. This study’s headline version counts distinct aneurysms, which can differ from counting all matching flags.',
-  'FP per scan': 'The average number of false alarms left on each scan. A false alarm is a flag that did not match a marked aneurysm in the dataset.',
-  'FP rejected': 'The percentage of the first model’s false alarms removed by the extra filter.',
+  Precision: 'The share of remaining candidates that are real aneurysms. Each aneurysm is counted once.',
+  'FP per scan': 'The average number of false positives left on each scan. A false positive is a candidate that is not an aneurysm.',
+  'FP rejected': 'The percentage of the 3D U-Net’s false positives that the filter removed.',
   F1: 'One score that combines precision and sensitivity. It ranges from zero to one, with higher values when both measures are higher.',
-  Specificity: 'Among scans with no aneurysm marked in the dataset, the share the software left with zero flags.',
-  Accuracy: 'The share of decisions that agree with the study’s labels. It can look high when most flagged spots are false alarms.',
+  Specificity: 'Among scans with no aneurysm marked in the dataset, the share with no marks left.',
+  Accuracy: 'The share of decisions that agree with the study’s labels. It can look high when most candidates are false positives.',
 };
 
 const settingLabel = (setting: string) =>
-  ({ Reference: 'For comparison', Primary: 'Primary (planned)' })[setting] ?? setting;
+  ({ Reference: 'For comparison', Primary: 'Primary' })[setting] ?? setting;
 
 const MODEL_LABELS: Record<string, string> = {
-  baseline: 'Baseline · first model only',
-  'prior-art': 'Size filter · reference method',
-  rf: 'Two-stage · Random Forest',
-  svm: 'Two-stage · Support Vector Machine',
+  baseline: '3D U-Net only',
+  'prior-art': '3D U-Net + size rule',
+  rf: '3D U-Net + Random Forest filter',
+  svm: '3D U-Net + SVM filter',
 };
 const modelLabel = (row: MatrixRow) => MODEL_LABELS[row.family] ?? row.model;
 
@@ -203,9 +203,9 @@ export function Performance({ sub }: { sub?: string | null }) {
   return (
     <>
       <section className="section tight">
-        <h2>Compare all model settings</h2>
+        <h2>All results in one table</h2>
         <p className="lede">
-          <strong>{datasetName}</strong> · {m.rows.length} model settings, {m.scans} scans
+          <strong>{datasetName}</strong> · {m.rows.length} systems, {m.scans} scans
           from {m.patients} people, and {m.lesions} aneurysms marked in the dataset.
           Use the information buttons to see what each measure means.
         </p>
@@ -230,8 +230,8 @@ export function Performance({ sub }: { sub?: string | null }) {
           {LEVEL_GUIDE[level]}
         </p>
         {level !== 'headline' && (
-          <Disclosure summary="What do the count headings mean?">
-            <p className="prose">A hit agrees with a marked aneurysm. A false alarm is a flag without a match. A miss is a marked aneurysm or positive case that the software failed to find. A correct clear is a negative case with no flag left. The table shows where a measure cannot be calculated.</p>
+          <Disclosure summary="What the four counts mean">
+            <p className="prose">A true positive is a real aneurysm that is marked. A false positive is a mark with no aneurysm. A false negative is an aneurysm that is not marked. A true negative is a healthy case with no mark.</p>
           </Disclosure>
         )}
 
@@ -245,18 +245,18 @@ export function Performance({ sub }: { sub?: string | null }) {
                     {th('sensitivity_pct', 'Aneurysms found', 'Sensitivity')}
                     {th('precision_pct', 'Precision', 'Precision')}
                     {th('f1', 'F1 score', 'F1')}
-                    {th('fp_per_scan', 'False alarms / scan', 'FP per scan')}
-                    {th('fp_rejected_pct', 'False alarms removed', 'FP rejected')}
-                    <th className="num">Flags left</th>
+                    {th('fp_per_scan', 'False positives / scan', 'FP per scan')}
+                    {th('fp_rejected_pct', 'False positives removed', 'FP rejected')}
+                    <th className="num">Candidates left</th>
                   </>
                 ) : (
                   <>
-                    <th className="num">Hits</th>
-                    <th className="num">False alarms</th>
-                    <th className="num">Misses</th>
-                    <th className="num">Correct clears</th>
-                    <th className="num">Hit rate</th>
-                    <th className="num">Clear rate</th>
+                    <th className="num">True positives</th>
+                    <th className="num">False positives</th>
+                    <th className="num">False negatives</th>
+                    <th className="num">True negatives</th>
+                    <th className="num">Sensitivity</th>
+                    <th className="num">Specificity</th>
                   </>
                 )}
                 <th scope="col"><span className="vh">Evidence</span></th>
@@ -333,7 +333,7 @@ export function Performance({ sub }: { sub?: string | null }) {
                               {r.lesion.tp} found of {r.lesion.annotated};{' '}
                               {r.lesion.lost_to_filter} discarded by the
                               filter; {r.lesion.never_proposed} never proposed
-                              by the detector
+                              by the 3D U-Net
                             </dd>
                             <dt>Precision</dt>
                             <dd>
@@ -376,18 +376,18 @@ export function Performance({ sub }: { sub?: string | null }) {
       </section>
 
       <section className="section">
-        <Disclosure summary="Why we compare these measures">
+        <Disclosure summary="Why accuracy is not used here">
           <Note kind="info">
             <strong>Accuracy alone can be misleading.</strong>{' '}
-            Rejecting every flag would score {pct(100 * m.fp_proposed / m.candidates)}
-            {' '}accuracy here while missing every aneurysm. This table shows how many aneurysms each setting found and how many false alarms were left.
+            Removing every candidate would score {pct(100 * m.fp_proposed / m.candidates)}
+            {' '}accuracy here while missing every aneurysm. This table shows how many aneurysms each setting found and how many false positives were left.
           </Note>
-          <p className="prose">Each filter was evaluated at three saved settings. See the <a href="#training">model development page</a> for the first model’s separate experiment with more settings.</p>
+          <p className="prose">Each filter was evaluated at three saved settings. See the <a href="#training">model development page</a> for the 3D U-Net’s separate experiment with more settings.</p>
         </Disclosure>
       </section>
 
       <section className="section">
-        <Disclosure summary="Metric definitions, formulas and denominators"
+        <Disclosure summary="Definition and formula of each measure"
                     count={`${m.metrics.length} metrics`}>
           <div className="metric-defs">
             {m.metrics.map(d => (
@@ -405,7 +405,7 @@ export function Performance({ sub }: { sub?: string | null }) {
           </div>
         </Disclosure>
 
-        <Disclosure summary="How these numbers were produced">
+        <Disclosure summary="Notes on how the numbers were calculated">
           <ul className="prose">
             {m.notes.map(n => <li key={n}>{n}</li>)}
           </ul>

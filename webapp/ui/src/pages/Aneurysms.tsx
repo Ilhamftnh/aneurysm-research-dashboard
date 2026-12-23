@@ -92,7 +92,7 @@ const STEPS: Step[] = [
   },
   {
     id: 'rupture', short: 'Rupture', stage: 'aneurysm', mode: 'rupture',
-    title: 'If the wall gives way',
+    title: 'If an aneurysm bursts',
     body: <>When an aneurysm ruptures, blood escapes from the artery into the
       space around the brain. This is called a <b>subarachnoid
       haemorrhage</b> and it is a medical emergency. Most aneurysms never
@@ -103,25 +103,25 @@ const STEPS: Step[] = [
   },
   {
     id: 'detection', short: 'Why detect', stage: 'detection',
-    title: 'Why finding one may matter',
+    title: 'Why aneurysms should be found early',
     body: <>An aneurysm that has been found can be assessed: its size, shape
       and location help doctors judge the risk and decide whether to monitor
       or treat it. One that is missed on a scan cannot be assessed. That is
-      why a detector must find aneurysms reliably, and also why it must not
-      bury the reader in false alarms.</>,
-    look: 'Switch between the three outcomes a detector can produce.',
-    alt: 'The artery with markers showing where an AI detector flagged a ' +
+      why a system must find aneurysms reliably. It must also not give the
+      doctor a long list of false positives.</>,
+    look: 'Switch between the three possible results.',
+    alt: 'The artery with markers showing where the 3D U-Net marked a ' +
          'region and where the reference annotation lies.',
   },
   {
     id: 'research', short: 'This research', stage: 'detection',
-    title: 'Where this project fits',
-    body: <>This project works on recorded TOF-MRA scans. A first-stage
-      detector proposes candidate regions; a second-stage filter removes the
-      ones that are likely false positives. It detects and filters. It does
+    title: 'What this project does',
+    body: <>This project works on recorded brain scans. First a 3D U-Net marks
+      every spot that might be an aneurysm. Then a radiomics filter removes
+      the marks that are probably false positives. It does
       not measure rupture risk, recommend treatment, or diagnose
       anyone.</>,
-    look: 'The figures below are from the held-out test set (Chapter 4).',
+    look: 'These figures come from scans kept aside for testing.',
     alt: 'The same detection illustration as the previous step.',
   },
 ];
@@ -130,20 +130,18 @@ const DETECTIONS: {
   value: Detection; label: string; title: string; body: string;
   tone: 'ok' | 'warn' | 'bad';
 }[] = [
-  { value: 'true', label: 'True detection', tone: 'ok',
-    title: 'A real aneurysm, and the detector flagged it.',
-    body: 'The bracket (where the AI looked) sits on the ring (the ' +
-          'reference annotation). This is the outcome everything else is ' +
-          'measured against.' },
-  { value: 'false', label: 'False alarm', tone: 'warn',
-    title: 'Nothing is wrong, and the detector flagged it anyway.',
-    body: 'The bulge it reacted to is the outer wall of a normal branch ' +
-          'point. No harm is done, but a reader has to stop, check and ' +
-          'dismiss it.' },
+  { value: 'true', label: 'True positive', tone: 'ok',
+    title: 'A real aneurysm, marked by the 3D U-Net',
+    body: 'The bracket shows the mark. The ring shows the real aneurysm. ' +
+          'They are in the same place.' },
+  { value: 'false', label: 'False positive', tone: 'warn',
+    title: 'No aneurysm, but the 3D U-Net marked it',
+    body: 'It marked the wall of a normal branch point. A doctor has to stop ' +
+          'and check it.' },
   { value: 'missed', label: 'Missed aneurysm', tone: 'bad',
-    title: 'A real aneurysm, and no flag.',
-    body: 'The reference ring is there but no bracket. This is the error ' +
-          'that matters most, and a false-alarm filter can add to it.' },
+    title: 'A real aneurysm that was not marked',
+    body: 'There is a ring but no bracket. This is the most serious mistake. ' +
+          'A filter can also cause it, by removing a real aneurysm.' },
 ];
 
 export function Aneurysms({ sub }: { sub?: string | null }) {
@@ -231,7 +229,7 @@ export function Aneurysms({ sub }: { sub?: string | null }) {
           <Viewport
             className="learn-vp"
             create={host => createAnatomyScene(host, {
-              realBrain: true, onModel: setModel, spin: true })}
+              realBrain: true, onModel: setModel, spin: true, zoom: false })}
             onReady={h => {
               scene.current = h;
               const s = STEPS[curRef.current];
@@ -283,11 +281,8 @@ export function Aneurysms({ sub }: { sub?: string | null }) {
             own area it can be placed first on narrow screens and stay beside
             the stage on wide ones. */}
         <header className="learn-intro">
-          <p className="eyebrow">Learn · Illustrated guide</p>
           <h1>What is a brain aneurysm?</h1>
-          <p>Seven short steps, from where the arteries are to what this
-            project's detector does. Scroll at your own pace or jump with
-            the step bar.</p>
+          <p>Scroll, and the model follows. Drag it to look around.</p>
         </header>
 
         <div className="learn-acts">
@@ -352,7 +347,7 @@ export function Aneurysms({ sub }: { sub?: string | null }) {
                   </div>
                   <div className="learn-ctl">
                     <Segmented<Detection>
-                      label="What the detector did" size="sm" value={detection}
+                      label="What the 3D U-Net did" size="sm" value={detection}
                       onChange={d => { setDetection(d);
                         scene.current?.setDetection(d); }}
                       options={DETECTIONS.map(d => ({ value: d.value,
@@ -362,10 +357,10 @@ export function Aneurysms({ sub }: { sub?: string | null }) {
                       <p>{det.body}</p>
                     </div>
                     <p className="legend-inline">
-                      <span><i className="k-ai" />Bracket: where the AI
-                        looked</span>
-                      <span><i className="k-gt" />Ring: reference
-                        annotation</span>
+                      <span><i className="k-ai" />Bracket: marked by the
+                        3D U-Net</span>
+                      <span><i className="k-gt" />Ring: real
+                        aneurysm</span>
                     </p>
                   </div>
                   <p className="learn-note">Screening is not shown to prevent
@@ -378,33 +373,31 @@ export function Aneurysms({ sub }: { sub?: string | null }) {
                 <>
                   <dl className="learn-figs">
                     <div>
-                      <dt>Stage 1 detector</dt>
-                      <dd><b>40 of 41</b> aneurysms proposed (97.56%), with
-                        <b> 31.56</b> false positives per scan</dd>
+                      <dt>3D U-Net only</dt>
+                      <dd><b>40 of 41</b> aneurysms marked, with
+                        <b> 31.6</b> false positives per scan</dd>
                     </div>
                     <div className="gain">
-                      <dt>After the filter (Hybrid-RF, aggressive)</dt>
-                      <dd><b>38 of 41</b> kept (92.68%), with <b>5.53</b>{' '}
+                      <dt>3D U-Net + radiomics filter (Random Forest, Aggressive)</dt>
+                      <dd><b>38 of 41</b> kept, with <b>5.5</b>{' '}
                         false positives per scan</dd>
                     </div>
                   </dl>
                   <div className="learn-two">
                     <div>
-                      <p className="t">Never proposed: 1 aneurysm</p>
-                      <p>The detector never marked it at any threshold, so no
-                        filter could recover it.</p>
+                      <p className="t">Missed by the 3D U-Net: 1</p>
+                      <p>It was never marked, so the filter could not bring
+                        it back.</p>
                     </div>
                     <div>
-                      <p className="t">Proposed, then removed: 2 aneurysms</p>
-                      <p>The detector found them, but the filter rejected
-                        them along with the false positives. This is the cost
-                        of the 82.49% false-positive reduction.</p>
+                      <p className="t">Removed by the filter: 2</p>
+                      <p>The 3D U-Net found them, but the filter removed them
+                        by mistake.</p>
                     </div>
                   </div>
-                  <p className="learn-note">Held-out test set: 59 TOF-MRA
-                    scans, 41 annotated aneurysms (Lausanne cohort).
-                    Source: Chapter 4, Table 4.2. Results are research
-                    measurements, not clinically validated.</p>
+                  <p className="learn-note">From 59 test scans containing 41 aneurysms (thesis
+                    Chapter 4, Table 4.2). Research measurements, not
+                    clinically validated.</p>
                 </>
               ) : null}
             </section>
@@ -414,52 +407,48 @@ export function Aneurysms({ sub }: { sub?: string | null }) {
 
       <section className="section after">
         <header>
-          <h2>So what is a false alarm, exactly?</h2>
+          <h2>What a false positive is</h2>
         </header>
         <p className="lede">
-          A place the AI marked as possibly an aneurysm, where the reference
-          scan does not have one. It is usually a normal piece of anatomy that
-          genuinely looks like the target: a branch point, a loop of vessel,
-          or an imaging artefact.
+          A spot that the 3D U-Net marked, but that is not an aneurysm. It is
+          often a normal part of an artery that looks similar, such as a
+          branch or a bend.
         </p>
         <div className="fa-figures">
           <div className="figure">
-            <span className="k">The detector alone</span>
-            <span className="v">31.56</span>
+            <span className="k">3D U-Net only</span>
+            <span className="v">31.6</span>
             <span className="n">
-              false positives per scan, at 97.56% of aneurysms found
+              false positives per scan. It found 97.6% of the aneurysms.
             </span>
           </div>
           <div className="figure">
-            <span className="k">Of every 50 flags</span>
+            <span className="k">Of every 50 marked spots</span>
             <span className="v">49</span>
             <span className="n">
-              are not an aneurysm — that is what 2.10% precision means
+              are false positives
             </span>
           </div>
           <div className="figure gain">
-            <span className="k">After the second stage</span>
-            <span className="v">5.53</span>
+            <span className="k">3D U-Net + radiomics filter</span>
+            <span className="v">5.5</span>
             <span className="n">
-              false positives per scan, at 92.68% of aneurysms found
+              false positives per scan. It found 92.7% of the aneurysms.
             </span>
           </div>
         </div>
         <Note kind="info">
-          Cutting false alarms is the point of this project. The cost, two
-          aneurysms the filter removed, is on the{' '}
-          <a href="#comparison">comparison page</a> at the same size as the
-          gain.
+          The filter also removed two real aneurysms by mistake. See both
+          numbers on the <a href="#overview">results dashboard</a>.
         </Note>
       </section>
 
       <section className="section">
         <header>
-          <h2>The numbers, with their provenance</h2>
+          <h2>Sources of the numbers on this page</h2>
           <p className="prose">
-            Each figure carries its population, its denominator, its source
-            and its caveat. Two are from the published literature and were
-            read at source; two are measurements from this project.
+            Two numbers come from published studies. Two were measured in this
+            project.
           </p>
         </header>
         {facts ? (
@@ -470,11 +459,11 @@ export function Aneurysms({ sub }: { sub?: string | null }) {
                 {f.ci ? <p className="ci num">{f.ci}</p> : null}
                 <p className="hd">{f.headline}</p>
                 <p className="ex">{f.explanation}</p>
-                <Disclosure summary="Population, denominator and caveat">
+                <Disclosure summary="Who was counted, and the limits">
                   <dl className="fact-dl">
                     <dt>Population</dt><dd>{f.population}</dd>
-                    <dt>Denominator</dt><dd>{f.denominator}</dd>
-                    <dt>Caveat</dt><dd>{f.caveat}</dd>
+                    <dt>Counted</dt><dd>{f.denominator}</dd>
+                    <dt>Limit</dt><dd>{f.caveat}</dd>
                   </dl>
                 </Disclosure>
                 <p className="cite">

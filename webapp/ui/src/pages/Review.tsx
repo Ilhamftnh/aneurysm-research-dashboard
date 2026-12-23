@@ -49,7 +49,7 @@ export function Examiner() {
   return (
     <>
       <section className="section tight">
-        <h2>Hard questions, answered from the evidence</h2>
+        <h2>Questions and answers for examiners</h2>
         <p className="lede">
           {data.total} questions a sceptical examiner, a clinical AI engineer
           or a neuroradiology reviewer would actually ask, answered from the
@@ -116,33 +116,30 @@ export function Limitations() {
   return (
     <>
       <section className="section tight">
-        <h2>What this does not show</h2>
+        <h2>Limits of this study</h2>
         <p className="lede">
-          The limits of the work, in one place. Every figure is from the final
-          system; internal figures are the held-out test set of 59 scans and
-          41 annotated aneurysms, evaluated once.
+          What the results do not show. Lausanne numbers come from 59 test scans
+          with 41 aneurysms.
         </p>
       </section>
 
       <section className="section">
         <Note kind="bad">
           <strong>This is not ready for clinical use, and nothing here should
-          be read as suggesting otherwise.</strong> Three findings block it
-          independently: scan-level specificity is 0%, so no scan is ever
-          cleared; external sensitivity falls to 45.78% with a statistically
-          significant loss of true lesions; and no reader study exists, so the
-          workflow benefit is modelled rather than measured.
+          be read as suggesting otherwise.</strong> There are three reasons. Every healthy scan still has a false positive.
+          At a new hospital, sensitivity falls to 45.78%. And no doctor has
+          tested the system, so any time saving is only calculated.
         </Note>
       </section>
 
       <section className="section">
-        <header><h2>The three blocking findings</h2></header>
+        <header><h2>Three reasons it is not ready for clinics</h2></header>
         <ol className="lim">
           <li>
-            <h3>The system never returns a clean scan</h3>
+            <h3>Every healthy scan still has a mark</h3>
             <p className="prose">
               Scan-level specificity is <b>0%</b>. All 22 control scans in the
-              test dataset still produce at least one flagged region at 5.53
+              test dataset still produce at least one candidate at 5.53
               false positives per scan. A tool that cannot say “nothing here”
               cannot reduce a worklist, only reorder it. Externally it is
               undefined — every Brisbane subject has an aneurysm, so there are
@@ -150,7 +147,7 @@ export function Limitations() {
             </p>
           </li>
           <li>
-            <h3>External sensitivity falls, and the loss is significant</h3>
+            <h3>It finds fewer aneurysms at a new hospital</h3>
             <p className="prose">
               Frozen and run on a second institution’s scans, false-positive
               reduction transfers (80.65% rejected, 20.46 → 3.96 FP/scan) but
@@ -158,7 +155,7 @@ export function Limitations() {
               internal result this loss <b>is</b> significant — McNemar{' '}
               <i>p</i> = 0.016 for the Random Forest and <i>p</i> = 0.001 for
               the SVM. Under domain shift the filter removes true aneurysms
-              along with false alarms.
+              along with false positives.
             </p>
             <p className="prose">
               The project identifies a specific, testable mechanism rather
@@ -172,7 +169,7 @@ export function Limitations() {
             </p>
           </li>
           <li>
-            <h3>No clinical benefit has been measured</h3>
+            <h3>No benefit for doctors or patients was measured</h3>
             <p className="prose">
               Every “time saved” figure is candidates removed × 6.0 s of
               assumed review time. <b>No radiologist was timed. No reader
@@ -184,12 +181,12 @@ export function Limitations() {
       </section>
 
       <section className="section">
-        <header><h2>Limitations of the method</h2></header>
-        <Disclosure summary="The filter costs sensitivity" >
+        <header><h2>Limits of the method</h2></header>
+        <Disclosure summary="The filter removes a few real aneurysms" >
           <p className="prose">
             Stage 1 proposes candidates covering 40 of 41 test aneurysms
-            (97.56%); Stage 2 reduces this to 38 (92.68%, Hybrid-RF) or 37
-            (90.24%, Hybrid-SVM). Internally the change is not statistically
+            (97.56%); Stage 2 reduces this to 38 (92.68%, Random Forest) or 37
+            (90.24%, SVM). Internally the change is not statistically
             significant (McNemar <i>p</i> = 0.25–0.50), but with 41 lesions the
             test has little power, so “not significant” is not “no loss”. That
             exchange is the central design decision of this work, not a free
@@ -197,17 +194,17 @@ export function Limitations() {
             rather than a statistical one.
           </p>
         </Disclosure>
-        <Disclosure summary="One aneurysm is never proposed at all">
+        <Disclosure summary="The 3D U-Net missed one aneurysm">
           <p className="prose">
             A single test lesion (<code>sub-480_ses-20140208</code>) is absent
             from the Stage-1 candidate set at every threshold and is
             unrecoverable by any Stage-2 classifier. Raising system
-            sensitivity above 97.56% requires a stronger detector, not a
+            sensitivity above 97.56% requires a stronger 3D U-Net, not a
             better filter. The scan is inspectable in the{' '}
-            <a href="#studio">Scan review</a>.
+            <a href="#studio">scan page</a>.
           </p>
         </Disclosure>
-        <Disclosure summary="Feature stability is uneven">
+        <Disclosure summary="Some measurements are less reliable than others">
           <p className="prose">
             Of the eleven deployed features, four are perfectly stable across
             patient-grouped folds and four reach 0.8, but three fall at or
@@ -218,7 +215,7 @@ export function Limitations() {
             happened to retain, not as a finding.
           </p>
         </Disclosure>
-        <Disclosure summary="No calibrated uncertainty, no abstention, no local explanation">
+        <Disclosure summary="The system does not say how sure it is, or why">
           <p className="prose">
             The system emits a score and a keep/reject flag at a fixed
             threshold. Global LASSO coefficients and Random Forest importances
@@ -227,7 +224,7 @@ export function Limitations() {
             or comparable attributions were computed.
           </p>
         </Disclosure>
-        <Disclosure summary="Precision does not transfer to a screening setting">
+        <Disclosure summary="Precision would be lower in the general population">
           <p className="prose">
             It is computed at 62.7% scan-level prevalence against a true
             population prevalence of about 3.2%. It is a relative measure for
@@ -239,11 +236,9 @@ export function Limitations() {
 
       <section className="section">
         <header>
-          <h2>Clinical and industry readiness</h2>
+          <h2>How ready each part is</h2>
           <p className="prose">
-            Nine dimensions a neuroradiologist, a healthcare AI engineer, a
-            hospital IT team and a product reviewer would each press on,
-            assessed against this project’s own measurements.
+            Nine parts of the project, each rated against its own results.
           </p>
         </header>
         {rows ? (
@@ -265,7 +260,7 @@ export function Limitations() {
       </section>
 
       <section className="section">
-        <header><h2>What would move this forward</h2></header>
+        <header><h2>Next steps</h2></header>
         <ol className="prose numbered">
           <li>
             <b>Replace the bounding-box spatial prior with atlas-based
@@ -276,7 +271,7 @@ export function Limitations() {
           <li>
             <b>Strengthen Stage 1, not Stage 2.</b> No filter can recover a
             candidate that was never generated, so the ceiling at 97.56% is a
-            detector problem.
+            limit of the 3D U-Net.
           </li>
           <li>
             <b>Run a prospective reader study.</b> Until a radiologist is

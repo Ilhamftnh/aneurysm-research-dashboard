@@ -1,808 +1,315 @@
-/* Overview: what the filter did, in plain language first.
+/* Results dashboard.
  *
- * Order follows what a first-time reader needs rather than what the data
- * model looks like: one finding in a sentence, then why the two measures
- * pull against each other, then the figures, then the per-dataset detail,
- * then the glossary. Charts come after the explanation on purpose. An
- * earlier version opened with four of them above the fold and readers
- * reported not knowing where to look.
+ * One row of controls drives everything below it: the dataset, the filter
+ * model and the setting. "3D U-Net only" is a setting like the others, so
+ * before and after are always one click apart.
  *
- * Terminology follows Chapter 4 (Results and Findings): Baseline (3D U-Net),
- * Volume rule, Hybrid-SVM and Hybrid-RF at the Conservative, Primary and
- * Aggressive settings; false alarms are "removed", aneurysms "kept", "never
- * found by the first stage" or "removed by the filter".
- *
- * Every figure is read from /api/matrix. "False alarms removed" is
- * fp_removed (first-stage false alarms minus false alarms kept), never
- * candidates_rejected, which also counts candidates on real aneurysms. The
- * two plain-language metric explanations in "What this study trades off"
- * are the API's own metrics[] strings, so this page cannot drift away from
- * the definitions the thesis uses.
+ * Every tile and chart answers one question, written as its heading. All
+ * figures come from /api/matrix, /api/candidates and /api/statistics.
+ * "Removed" is fp_removed (false positives only), never candidates_rejected,
+ * which also counts real aneurysms.
  */
-import { useEffect, useState, type ReactNode } from 'react';
-import { api, fmt, int, pct, type Matrix, type MatrixRow, type MetricDef, type Maybe } from '../api';
-import { systemName, systemPlain } from '../naming';
-import { DATASETS } from '../shell/routes';
-import { Icon } from '../shell/Icon';
-import { Disclosure, Loading, Unavailable } from '../ui/primitives';
-import { HeroFigure } from '../three/HeroFigure';
-import { useReveal, useTween, usePrefersReducedMotion } from '../ui/motion';
-import '../styles/research-overview.css';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { api, fmt, int, pct, type Clf, type FieldMark, type Matrix, type MatrixRow, type Maybe, type Setting, type StatRow } from '../api';
+import { MODEL_NAME, NO_FILTER, SETTING_NAME, SETTING_NOTE, systemName, systemShort } from '../naming';
+import { Chart, C, edgeOf, axisText, valueAxis } from '../charts/Chart';
+import { ScoreChart } from '../charts/ScoreChart';
+import { CountUp, Switch } from '../live/bits';
+import { Disclosure, Loading, Unavailable, useDataset } from '../ui/primitives';
+import { RevealSection } from '../ui/Reveal';
+import '../styles/results.css';
 
-type Results = {
-  scans: number;
-  candidates: number;
-  fpProposed: number;
-  lesions: number;
-  baseline: MatrixRow;
-  filters: MatrixRow[];
-  metrics: MetricDef[];
-};
-type Ready = Results & { available: true };
-
-const CONTEXT: Record<string, { role: string; short: string }> = {
-  internal: { role: 'Internal test', short: 'Held-out scans from the development source' },
-  external: { role: 'External validation', short: 'Scans from a second hospital' },
-};
-
-const rowKey = (row: MatrixRow) => row.family + ':' + row.setting;
-
-/* Chapter 4 names (Table 4.6). */
-/* systemName and systemPlain live in ../naming so this page and Model
-   comparison cannot describe the same configuration differently. */
-
-const fpRemoved = (row: MatrixRow, baseline: MatrixRow) => row.family === 'baseline'
-  ? null : row.fp_removed ?? baseline.candidate.fp - row.candidate.fp;
-
-/* Primary ranking: fewest false alarms per scan; ties keep more aneurysms. */
-const rank = (a: MatrixRow, b: MatrixRow) =>
-  ((a.fp_per_scan ?? Infinity) - (b.fp_per_scan ?? Infinity)) || (b.lesion.tp - a.lesion.tp);
-const lowest = (rows: MatrixRow[]) => [...rows].sort(rank)[0];
-
-function readResults(response: Maybe<Matrix>): Maybe<Results> {
-  if (!response.available) return response;
-  const baseline = response.rows.find(row => row.family === 'baseline');
-  const filters = response.rows.filter(row =>
-    (row.family === 'rf' || row.family === 'svm' || row.family === 'prior-art')
-      && row.fp_per_scan != null);
-  return baseline && filters.length
-    ? { available: true, scans: response.scans, candidates: response.candidates,
-        fpProposed: response.fp_proposed, lesions: response.lesions, baseline, filters,
-        metrics: response.metrics ?? [] }
-    : { available: false, reason: 'Baseline or filter results for this dataset are missing from the results table.' };
-}
-
-const plural = (n: number, one: string, many = one + 's') => (n === 1 ? one : many);
-
-/* Where to go next, and what is actually on each page.
- *
- * These were four bare pills. A title alone does not tell a reader whether a
- * page is worth opening — "Full results by level" could be anything — so
- * each one now carries a line describing what it holds. The wording is taken
- * from what those pages actually do, not from their route titles. */
-const NEXT: { href: string; title: string; desc: string }[] = [
-  { href: '#candidates', title: 'Candidate explorer',
-    desc: 'Every flagged region in the cohort, one row each, filterable by model and setting.' },
-  { href: '#performance', title: 'Full results by level',
-    desc: 'Every recorded figure and column, at candidate, aneurysm, scan and patient level, with each denominator.' },
-  { href: '#dataset', title: 'Datasets and methods',
-    desc: 'The two cohorts broken down by patient, scan, aneurysm and candidate.' },
-  { href: '#limitations', title: 'Study limitations',
-    desc: 'Examiner questions, each marked by how far these results support it — directly, partially or not at all.' },
-];
-
-/* ------------------------------------------------------- inline glossary */
-
-/* The full list still lives in the Terms section at the foot of the page.
-   These are the five a reader meets before reaching it, so they are
-   explained where they first appear instead. Focusable, so the definition
-   is reachable without a mouse; the aria-label carries it for screen
-   readers, which is why the bubble itself is hidden from them. */
-const GLOSS: Record<string, string> = {
-  'false alarm': 'A region the system flagged that turned out not to be an aneurysm. The thesis tables call this a false positive.',
-  'candidate': 'A region the first stage marked as worth a look. A candidate still kept after filtering is called a flagged region.',
-  'sensitivity': 'Of the aneurysms actually present in the scans, the share the system managed to find.',
-  'specificity': 'Of the scans that contain no aneurysm at all, the share the system left completely unflagged.',
-  'control scan': 'A scan with no annotated aneurysm in it — a healthy case, used to see how often the system cries wolf.',
-};
-
-function Term({ k, children }: { k: keyof typeof GLOSS | string; children: ReactNode }) {
-  const def = GLOSS[k];
-  if (!def) return <>{children}</>;
-  return (
-    <dfn className="ro-term" tabIndex={0}>
-      {children}
-      {/* read inline by assistive technology, which cannot reach the bubble:
-          visibility:hidden takes that out of the accessibility tree */}
-      <span className="vh"> — {def}</span>
-      <span className="ro-term-pop" aria-hidden="true">{def}</span>
-    </dfn>
-  );
-}
+type Level = 'none' | Setting;
+const LEVELS: { value: Level; label: string }[] = [{ value: 'none', label: NO_FILTER },
+  ...(Object.keys(SETTING_NAME) as Setting[]).map(value => ({ value, label: SETTING_NAME[value] }))];
+const find = (m: Matrix, clf: Clf, level: Level) => m.rows.find(r => level === 'none' ? r.family === 'baseline'
+  : r.family === clf && r.setting === SETTING_NAME[level]);
 
 export function Overview() {
-  const [results, setResults] = useState<Array<Maybe<Results> | null>>(
-    () => DATASETS.map(() => null));
-  const [choice, setChoice] = useState('lowest');
-  const [hot, setHot] = useState<string | null>(null);
-  const whyRef = useReveal<HTMLElement>();
-  const heroGrid = useReveal<HTMLDivElement>();
-  const compareRef = useReveal<HTMLElement>();
-  const termsRef = useReveal<HTMLElement>();
-
+  const { dataset, setDataset } = useDataset();
+  const [both, setBoth] = useState<Record<string, Maybe<Matrix>>>({});
+  const [marks, setMarks] = useState<Record<string, FieldMark[]>>({});
+  const [stats, setStats] = useState<StatRow[]>([]);
+  const [clf, setClf] = useState<Clf>('rf');
+  const [level, setLevel] = useState<Level>('aggressive');
   useEffect(() => {
-    let active = true;
-    DATASETS.forEach(({ key }, index) => {
-      api.matrix(key).then(response => {
-        if (!active) return;
-        const next = readResults(response);
-        setResults(current => current.map((item, i) => (i === index ? next : item)));
-      });
-    });
-    return () => { active = false; };
+    let on = true;
+    for (const d of ['internal', 'external'] as const) {
+      api.matrix(d).then(r => on && setBoth(p => ({ ...p, [d]: r })));
+      api.fieldMarks(d).then(r => on && r.available && setMarks(p => ({ ...p, [d]: r.rows })));
+    }
+    api.stats().then(r => { if (on && r.available) setStats((r as unknown as { rows: StatRow[] }).rows); });
+    return () => { on = false; };
   }, []);
 
-  const available = results.flatMap(r => (r?.available ? [r] : []));
-  const options = [...new Map(available.flatMap(r =>
-    r.filters.map(row => [rowKey(row), row] as const))).values()];
-  const pick = (data: Ready) => choice === 'lowest'
-    ? lowest(data.filters)
-    : data.filters.find(row => rowKey(row) === choice) ?? null;
-
-  const internalIndex = DATASETS.findIndex(d => d.key === 'internal');
-  const internal = results[internalIndex];
-  const lead = internal?.available ? internal : null;
-  const row = lead ? pick(lead) : null;
-  const leadName = DATASETS[internalIndex]?.name ?? 'Internal test';
-  const series = lead ? [lead.baseline, ...lead.filters].sort((a, b) => -rank(a, b)) : [];
+  const got = both[dataset];
+  if (!got) return <Loading what="the results" />;
+  if (!got.available) return <Unavailable reason={got.reason} />;
+  const m = got, base = find(m, clf, 'none'), row = find(m, clf, level);
+  if (!row || !base) return <Unavailable reason="Some rows are missing from the results table." />;
+  const rows = marks[dataset], off = level === 'none';
+  const L = row.lesion;
 
   return (
-    <div className="research-overview">
-      {/* ------------------------------------------- 1. the finding, in words */}
-      <section className="ro-lede" aria-labelledby="ro-title">
-        <h1 id="ro-title">Results analysis</h1>
-        <p className="ro-scope">
-          Recorded research results on previously collected TOF-MRA scans.
-          Not clinically validated. No new scans are analysed.
-        </p>
+    <div className="results">
+      <header className="page-head">
+        <h1>Results dashboard</h1>
+        <p>Choose a test set, a filter and a setting. Every chart updates. Point at any underlined word to see what it means.</p>
+      </header>
 
-        {!internal ? <Loading what="results" />
-          : !lead ? <Unavailable reason={(internal as { reason: string }).reason} />
-          : !row ? <Unavailable reason="This configuration was not evaluated on the internal test set." />
-          : <>
-            <div className="ro-lede-main">
-              <p className="ro-finding">{findingText(lead, row, leadName)}</p>
-              <HeroFigure />
-              <Ring value={row.fp_rejected_pct} caption={`${systemName(row)} — ${systemPlain(row)} · ${leadName} ${CONTEXT.internal.role.toLowerCase()}`} />
-            </div>
-            <Headline data={lead} row={row} />
-          </>}
+      <div className="d-bar" role="group" aria-label="Choose what to show">
+        <div><span>Test scans</span><Switch label="Test scans" value={dataset} onChange={setDataset}
+          options={[{ value: 'internal', label: 'Lausanne' }, { value: 'external', label: 'Royal Brisbane' }]} /></div>
+        <div><span>Filter model</span><Switch<Clf> label="Filter model" value={clf} onChange={setClf}
+          options={[{ value: 'rf', label: MODEL_NAME.rf }, { value: 'svm', label: MODEL_NAME.svm }]} /></div>
+        <div className="d-wide"><span>Setting</span><Switch<Level> label="Setting" value={level} onChange={setLevel} options={LEVELS} /></div>
+        <p>{off ? <>Showing stage 1 by itself: the 3D U-Net with no filter.</>
+          : <>Showing 3D U-Net + {MODEL_NAME[clf]} filter. <b>{SETTING_NAME[level as Setting]}:</b> {SETTING_NOTE[level as Setting].plain} The goal in training was to keep {level === 'conservative' ? '' : 'at least '}{SETTING_NOTE[level as Setting].keep} of the aneurysms.</>}</p>
+      </div>
+
+      <section className="d-kpis" aria-label="Main numbers" aria-live="polite">
+        <Kpi term="fp-scan" name="False positives per scan" better="Lower is better" value={row.fp_per_scan} dp={1} before={fmt(base.fp_per_scan, 1)} share={(row.fp_per_scan ?? 0) / (base.fp_per_scan || 1)} colour={C.fp} off={off} />
+        <Kpi term="fp-removed" name="False positives removed" better="Higher is better" value={row.fp_rejected_pct ?? 0} dp={1} unit="%" before="0%" share={(row.fp_rejected_pct ?? 0) / 100} colour={C.base} off={off} />
+        <Kpi term="sensitivity" name="Sensitivity" better="Higher is better" value={row.sensitivity_pct} dp={1} unit="%" before={pct(base.sensitivity_pct)} share={(row.sensitivity_pct ?? 0) / 100} colour={C.tp} off={off} note={`${L.tp} of ${L.annotated} aneurysms found`} />
+        <Kpi term="precision" name="Precision" better="Higher is better" value={row.precision_pct} dp={1} unit="%" before={pct(base.precision_pct)} share={(row.precision_pct ?? 0) / 100} colour={C.tp} off={off} />
       </section>
 
-      {/* ------------------------------------ 2. why these two numbers lead */}
-      <section id="ro-why" className="ro-why reveal" ref={whyRef} aria-labelledby="ro-why-title">
-        <header className="ro-section-head">
-          <h2 id="ro-why-title">False-positive reduction and aneurysms retained</h2>
-          <p>
-            Two numbers pull against each other here. Tightening the filter throws out more
-            false alarms, but every step risks discarding an aneurysm the detector had already
-            found. Every result on this page is one point on that trade-off.
-          </p>
-        </header>
-        <TradeOff lead={lead} row={row} />
-      </section>
+      <div className="d-grid">
+        <Card span={7} title="What the filter removed and kept" sub={`All ${int(m.candidates)} candidates from the 3D U-Net`}>
+          <Split total={row.candidate.fp + (row.candidate.tn ?? 0)} name="False positives" parts={[
+            { n: row.candidate.tn ?? 0, t: 'removed', c: 'good' }, { n: row.candidate.fp, t: 'kept', c: 'fp' }]} />
+          <Split total={row.candidate.tp + row.candidate.fn} name="Real aneurysms" parts={[
+            { n: row.candidate.tp, t: 'kept', c: 'tp' }, { n: row.candidate.fn, t: 'removed by mistake', c: 'lost' }]} />
+          <p className="d-say">{off ? 'Without a filter, every candidate is kept.' : !row.fp_removed ? `The ${MODEL_NAME[clf]} filter removed nothing at this setting. Its cut-off is so low that every candidate passes. Choose Primary or Aggressive to see the filter work.` : <>The filter removed <b>{int(row.fp_removed)}</b> false positives. It also removed <b>{row.candidate.fn}</b> {row.candidate.fn === 1 ? 'candidate that was' : 'candidates that were'} a real aneurysm.</>}</p>
+        </Card>
+        <Card span={5} title={`What happened to the ${L.annotated} aneurysms`} sub="Each aneurysm is counted once">
+          <Outcomes row={row} />
+        </Card>
 
-      {/* ------------------------------------------- 3. every other setting
-          The cards above report one configuration. This section exists to
-          show the others and let the reader change which one the whole page
-          reports, so it holds only what is not already said above: the
-          picker, the eight systems side by side, and what the filtering
-          cost in aneurysms. An earlier version repeated the headline figure,
-          the sensitivity and the false-alarm rate here a second and third
-          time beside a decorative anatomical render. */}
-      <section id="ro-detail" className="ro-detail" aria-labelledby="ro-detail-title">
-        <header className="ro-section-head">
-          <h2 id="ro-detail-title">Filter configurations and missed aneurysms</h2>
-          <p>
-            Eight systems were recorded on this dataset. Change the setting here and every
-            figure on the page follows it.
-          </p>
-        </header>
+        <Card span={12} title="Confusion matrices: before and after the filter" sub="Read each column from top to bottom. Blue cells are correct. Red and purple cells are mistakes.">
+          <Matrices base={base} row={row} off={off} />
+        </Card>
 
-        <div className="ro-actionbar">
-          <div className="ro-actionbar-box">
-            <b id="ro-config-l">Showing</b>
-            <label className="ro-actionbar-select">
-              <span className="vh">Filter configuration shown on this page</span>
-              <select value={choice} onChange={e => setChoice(e.target.value)}
-                      disabled={!options.length} aria-describedby="ro-config-note">
-                <option value="lowest">Fewest false alarms per scan</option>
-                {options.map(o => (
-                  <option key={rowKey(o)} value={rowKey(o)}>
-                    {systemName(o)} — {systemPlain(o)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <a className="btn primary ro-cta" href="#aneurysms/aneurysm">View 3D illustration <Icon name="chevron" size={15} /></a>
-        </div>
-        <p id="ro-config-note" className="ro-config-note">
-          Primary was the setting planned in advance; Conservative and Aggressive were fixed on
-          development data alongside it.
-        </p>
+        <Card span={12} title="Model comparison" sub="All 8 systems on the same scans. The selected system is in colour. Select a row to change it.">
+          <Models m={m} stats={stats} picked={row} onPick={r => { if (r.family === 'baseline') setLevel('none'); else if (r.family !== 'prior-art') { setClf(r.family as Clf); setLevel(r.setting.toLowerCase() as Setting); } }} />
+        </Card>
 
-        <div className="ro-hero-grid reveal" ref={heroGrid}>
-          {!internal ? <article className="ro-k ro-k-main"><Loading what="internal test results" /></article>
-            : !lead ? <article className="ro-k ro-k-main"><Unavailable reason={(internal as { reason: string }).reason} /></article>
-            : !row ? <article className="ro-k ro-k-main"><Unavailable reason="This configuration was not evaluated on the internal test set." /></article>
-            : <>
-              <SystemsCard data={lead} row={row} name={leadName} series={series} hot={hot} setHot={setHot} />
-              <CostCard row={row} />
-            </>}
-        </div>
-      </section>
+        <Card span={6} title="Sensitivity against false positives" sub="The best place is the top left: many aneurysms found, few false positives.">
+          <Tradeoff m={m} picked={row} />
+        </Card>
+        <Card span={6} title="Results at two hospitals" sub="The system was trained on Lausanne scans. Royal Brisbane was new to it.">
+          {both.external?.available && both.internal?.available
+            ? <Sites home={both.internal} away={both.external} clf={clf} level={off ? 'aggressive' : level} /> : <Loading what="both hospitals" />}
+        </Card>
 
-      {/* ------------------------------------------- 4. the two datasets */}
-      <section id="ro-compare" className="ro-compare reveal" ref={compareRef} aria-labelledby="ro-compare-title">
-        <header className="ro-section-head">
-          <h2 id="ro-compare-title">Results by dataset</h2>
-          <p>
-            The same configuration, run on the internal test set and then on scans from a
-            different hospital it had never seen. Compare the size of each drop. The two
-            datasets are not interchangeable, so the point is the pattern, not a head-to-head.
-          </p>
-        </header>
-        <Comparison results={results} pick={pick} />
-        <p className="ro-next">
-          <a className="btn primary" href="#comparison">
-            All systems and settings: Model comparison <Icon name="chevron" size={15} />
-          </a>
-        </p>
-      </section>
+        <Card span={6} title="False positives on each scan" sub={`One bar for each of the ${m.scans} scans, from most to fewest`}>
+          {rows ? <PerScan rows={rows} clf={clf} level={level} scans={m.scans} /> : <Loading what="each scan" />}
+        </Card>
 
-      {/* ------------------------------------------------------- 5. glossary */}
-      <section id="ro-terms" className="ro-terms-section reveal" ref={termsRef} aria-labelledby="ro-terms-title">
-        <h2 id="ro-terms-title">Terms</h2>
-        <dl className="ro-terms">
-          <div><dt>Candidate</dt><dd>A region marked by the first stage (3D U-Net). A candidate kept after filtering is a flagged region.</dd></div>
-          <div><dt>Annotated aneurysm</dt><dd>An aneurysm marked in the study’s reference annotations.</dd></div>
-          <div><dt>False alarm</dt><dd>A candidate that matches no annotated aneurysm.</dd></div>
-          <div><dt>Kept / removed</dt><dd>What the second stage does to each candidate.</dd></div>
-          <div><dt>Never found by the first stage</dt><dd>An annotated aneurysm with no matching candidate. No filter can recover it.</dd></div>
-          <div><dt>Removed by the filter</dt><dd>An annotated aneurysm that had a matching candidate, but none was kept.</dd></div>
-          <div><dt>Sensitivity</dt><dd>Annotated aneurysms found, divided by all annotated aneurysms.</dd></div>
-          <div><dt>Specificity (scan level)</dt><dd>Control scans with no flagged region, divided by all control scans. Undefined when a dataset has no control scans.</dd></div>
-          <div><dt>Conservative, Primary, Aggressive</dt><dd>Second-stage thresholds fixed on development data before testing, from least to most strict.</dd></div>
-        </dl>
-        <nav className="ro-next-grid" aria-label="Where to go next">
-          {NEXT.map(n => (
-            <a className="ro-next-card" key={n.href} href={n.href}>
-              <span className="ro-next-k">{n.title}</span>
-              <Icon name="chevron" size={14} />
-              <span className="ro-next-d">{n.desc}</span>
-            </a>
-          ))}
-        </nav>
-      </section>
+        <Card span={6} title="How the filter scored the candidates" sub={`${MODEL_NAME[clf]} score. Candidates to the left of the cut-off are removed.`}>
+          <ul className="rx-key"><li><i className="sq fp" />False positive, kept</li><li><i className="sq tp" />Aneurysm, kept</li><li><i className="sq off" />False positive, removed</li><li><i className="sq lost" />Aneurysm, removed by mistake</li></ul>
+          {rows ? <ScoreChart key={dataset + clf} rows={rows} clf={clf} setting={off ? null : level as Setting} height={300} /> : <Loading what="the scores" />}
+        </Card>
+      </div>
+
+      <RevealSection className="r-exact"><Exact m={m} /></RevealSection>
     </div>
   );
 }
 
-/* ====================================================== lede and trade-off */
-
-/* One sentence, built from the figures rather than written beside them, so
-   it cannot fall out of step with the table. "About N in 10" keeps the
-   proportion readable without implying more precision than a rounded
-   percentage carries. */
-/* "its Aggressive setting", or just the system's name where there is no
-   setting to name. Used in the opening sentence so the headline figure is
-   never quoted without the configuration it belongs to. */
-function settingPhrase(row: MatrixRow) {
-  if (row.family === 'prior-art') return 'the volume rule';
-  if (row.family === 'rf' || row.family === 'svm') return `its ${row.setting} setting`;
-  return systemName(row);
+function Card({ span, title, sub, children }: { span: number; title: string; sub: string; children: ReactNode }) {
+  return <RevealSection className={`card d-card s${span}`} aria-label={title}><header><h2>{title}</h2><p>{sub}</p></header>{children}</RevealSection>;
 }
 
-function findingText(data: Ready, row: MatrixRow, name: string) {
-  const before = data.baseline.fp_per_scan;
-  const after = row.fp_per_scan;
-  const share = row.fp_rejected_pct;
-  const inTen = share == null ? null : Math.round(share / 10);
-  const L = row.lesion;
-  return `On ${int(data.scans)} TOF-MRA ${plural(data.scans, 'scan')} from ${name}, `
-    + `the detector on its own marked about ${Math.round(before ?? 0)} false alarms on an `
-    + `average scan. Adding the radiomics filter at ${settingPhrase(row)} removed `
-    + (inTen != null ? `about ${inTen} in every 10 of them` : 'a large share of them')
-    + `, bringing the average down to ${fmt(after)} — and it still found `
-    + `${int(L.tp)} of the ${int(L.annotated)} aneurysms those scans contained.`;
-}
-
-/* The KPI row, after the reference mockup: four cards on one line — the
-   reading load, the reduction, the aneurysms found and the aneurysms missed
-   — with the healthy-scan card kept as a full-width strip beneath them.
-   That last one is the figure a first-time reader otherwise meets as a bare
-   "specificity 0.0%" further down and reads as a broken system, so it keeps
-   its own sentence rather than being squeezed into a fifth column.
-
-   Setting names are the row's own (Conservative, Primary, Aggressive), which
-   are Chapter 4's. The mockup's "strict" and "balanced" appear nowhere in
-   the manuscript, and the pre-registration argument needs a setting called
-   Primary to point at.
-
-   Every figure here comes off the matrix row; nothing is typed in. */
-function Headline({ data, row }: { data: Ready; row: MatrixRow }) {
-  const L = row.lesion;
-  const sc = row.scan;
-  const base = data.baseline;
-  const missed = Math.max(0, L.annotated - L.tp);
-  const removed = fpRemoved(row, base) ?? 0;
-  const delta = (base.fp_per_scan ?? 0) - (row.fp_per_scan ?? 0);
-  const removedShare = data.fpProposed ? removed / data.fpProposed : 0;
-
-  /* The planned setting is shown alongside whenever the reader is looking at
-     another setting of the same classifier, so the comparison the thesis
-     makes is always on screen. */
-  const planned = (row.family === 'rf' || row.family === 'svm') && row.setting !== 'Primary'
-    ? data.filters.find(r => r.family === row.family && r.setting === 'Primary') ?? null
-    : null;
-  const steps = [
-    { key: 'base', label: 'Detector alone', v: base.fp_per_scan },
-    ...(planned ? [{ key: 'mid', label: planned.setting, v: planned.fp_per_scan }] : []),
-    { key: 'on', label: row.family === 'prior-art' ? 'Volume rule' : row.setting, v: row.fp_per_scan },
-  ];
-  const top = Math.max(1, ...steps.map(st => st.v ?? 0));
-
-  /* One square per annotated aneurysm. Found is solid, removed by the filter
-     is hatched, never found is hollow: three shapes, so the split survives
-     greyscale and colour-blindness rather than living in the colour alone. */
-  const squares = [
-    ...Array.from({ length: L.tp }, () => 'found'),
-    ...Array.from({ length: L.lost_to_filter }, () => 'lost'),
-    ...Array.from({ length: L.never_proposed }, () => 'never'),
-  ];
-  const gridLabel = `${int(L.tp)} of ${int(L.annotated)} annotated aneurysms found; `
-    + `${int(L.lost_to_filter)} removed by the filter; `
-    + `${int(L.never_proposed)} never found by the first stage.`;
-
+function Kpi({ term, name, value, dp, unit = '', before, better, share, colour, off, note }: {
+  term: string; name: string; value: number | null; dp: number; unit?: string; before: string; better: string; share: number; colour: string; off: boolean; note?: string }) {
   return (
-    <ul className="ro-kpis">
-      <li>
-        <div className="ro-kpi-h">
-          <span className="k">False alarms per scan</span>
-          {delta > 0 && <span className="ro-kpi-chip">−{fmt(delta)}</span>}
-        </div>
-        <b className="v">{fmt(row.fp_per_scan)}</b>
-        <div className="ro-kpi-steps">
-          {steps.map(st => (
-            <div key={st.key} className={'ro-kpi-step ' + st.key}>
-              <span className="l">{st.label}</span>
-              <span className="t"><i style={{ width: `${Math.max(3, ((st.v ?? 0) / top) * 100)}%` }} /></span>
-              <span className="x">{fmt(st.v)}</span>
-            </div>
-          ))}
-        </div>
-        <span className="n">
-          A <Term k="false alarm">false alarm</Term> is a flagged region that is not an aneurysm.
-        </span>
-      </li>
-
-      <li>
-        <div className="ro-kpi-h">
-          <span className="k">False alarms removed</span>
-          <span className="ro-kpi-chip">{pct(row.fp_rejected_pct, 1)}</span>
-        </div>
-        <b className="v">{int(removed)}<em>of {int(data.fpProposed)}</em></b>
-        <span className="ro-kpi-bar" aria-hidden="true">
-          <i style={{ width: `${(removedShare * 100).toFixed(1)}%` }} />
-        </span>
-        <span className="n">{int(row.candidate.fp)} still reach the reader.</span>
-      </li>
-
-      <li>
-        <div className="ro-kpi-h">
-          <span className="k">Aneurysms found</span>
-          <span className="ro-kpi-chip">{pct(L.sensitivity_pct, 1)}</span>
-        </div>
-        <b className="v">{int(L.tp)}<em>of {int(L.annotated)}</em></b>
-        <span className="ro-kpi-dots" role="img" aria-label={gridLabel}>
-          {squares.map((kind, i) => <i key={i} className={kind} />)}
-        </span>
-        <ul className="ro-dot-key" aria-hidden="true">
-          <li><i className="found" />Found</li>
-          <li><i className="lost" />Removed by the filter</li>
-          <li><i className="never" />Never flagged</li>
-        </ul>
-        <span className="n">Each square is one annotated aneurysm.</span>
-      </li>
-
-      <li className={missed > 0 ? 'miss' : undefined}>
-        <div className="ro-kpi-h">
-          <span className="k">Aneurysms missed</span>
-          <span className="ro-kpi-chip">{int(missed)} total</span>
-        </div>
-        <b className="v">{int(missed)}<em>of {int(L.annotated)}</em></b>
-        <span className="ro-kpi-dots small" aria-hidden="true">
-          {squares.filter(k => k !== 'found').map((kind, i) => <i key={i} className={kind} />)}
-        </span>
-        <span className="n">
-          {int(L.lost_to_filter)} removed by the filter · {int(L.never_proposed)} never
-          found by the first stage, which no filter can recover.
-        </span>
-      </li>
-
-      <li className={'ro-kpi-spec' + (sc.control > 0 && sc.tn === 0 ? ' warn' : '')}>
-        <span className="k">Healthy scans left unflagged</span>
-        <b className="v">{sc.control > 0 ? <>{int(sc.tn)}<em>of {int(sc.control)}</em></> : <>n/a</>}</b>
-        <span className="n">
-          {sc.control === 0
-            ? <>This dataset has no <Term k="control scan">control scans</Term>, so this cannot be measured here.</>
-            : sc.tn === 0
-              ? <>Every <Term k="control scan">control scan</Term> still ends up with at least one
-                  flagged region. The filter thins the pile; it does not clear a scan.</>
-              : <>Control scans the system left completely alone
-                  (<Term k="specificity">specificity</Term> {pct(sc.specificity_pct, 1)}).</>}
-        </span>
-      </li>
-    </ul>
+    <div className="card d-kpi" data-term={term}>
+      <h2>{name}</h2>
+      <p className="d-num">{value == null ? '—' : <><CountUp value={value} dp={dp} ms={900} />{unit}</>}</p>
+      <span className="d-meter" aria-hidden="true"><i style={{ width: `${Math.max(1, Math.min(1, share) * 100)}%`, background: colour, '--edge': edgeOf(colour) } as CSSProperties} /></span>
+      <p>{off ? note ?? better : <>{note ? note + '. ' : ''}{NO_FILTER}: <b>{before}</b></>}</p>
+      {!off && <p className="d-better">{better}</p>}
+    </div>
   );
 }
 
-/* The two plain-language definitions come from the API's metrics[] block,
-   which is generated from the same source as the thesis definitions. If a
-   metric is missing the card is simply not rendered rather than filled with
-   wording invented here. */
-function TradeOff({ lead, row }: { lead: Ready | null; row: MatrixRow | null }) {
-  if (!lead) return null;
-  const find = (name: string) => lead.metrics.find(m => m.name.toLowerCase() === name);
-  const sens = find('sensitivity');
-  const fps = find('fp per scan');
-  const planned = row && (row.family === 'rf' || row.family === 'svm')
-    ? lead.filters.find(r => r.family === row.family && r.setting === 'Primary')
-    : null;
-  const matchesPlanned = !!(row && planned && row.setting !== 'Primary'
-    && row.lesion.tp === planned.lesion.tp
-    && (row.fp_rejected_pct ?? 0) > (planned.fp_rejected_pct ?? 0));
+function Split({ name, total, parts }: { name: string; total: number; parts: { n: number; t: string; c: string }[] }) {
+  return (
+    <div className="d-split">
+      <h3>{name} <span>{int(total)}</span></h3>
+      <div>{parts.map(p => { const w = p.n / (total || 1) * 100; return <span key={p.t} className={p.c} style={{ width: `${w}%` }} title={`${int(p.n)} ${p.t}`}>
+        {w > 24 && <><b>{int(p.n)}</b> {p.t}</>}</span>; })}</div>
+      <p>{parts.filter(p => p.n && p.n / (total || 1) <= .24).map(p => <span key={p.t}><i className={'sq ' + (p.c === 'good' ? 'off' : p.c)} />{int(p.n)} {p.t}</span>)}</p>
+    </div>
+  );
+}
 
+function Outcomes({ row }: { row: MatrixRow }) {
+  const L = row.lesion;
+  const option = useMemo(() => {
+    const data = [{ value: L.tp, name: 'Found', c: C.tp }, { value: L.lost_to_filter, name: 'Removed by the filter', c: C.lost }, { value: L.never_proposed, name: 'Missed by the 3D U-Net', c: C.off }];
+    return {
+      tooltip: { trigger: 'item', formatter: (p: { name: string; value: number; percent: number }) => `<b>${p.value} of ${L.annotated}</b> (${p.percent.toFixed(1)}%)<br/>${p.name}` },
+      graphic: [{ id: 'n', type: 'text', left: 'center', top: '40%', silent: true, style: { text: `${L.tp} of ${L.annotated}`, font: '600 20px "Mona Sans Variable"', fill: C.ink, textAlign: 'center' } },
+        { id: 't', type: 'text', left: 'center', top: '53%', silent: true, style: { text: 'found', font: '500 13px "Mona Sans Variable"', fill: C.quiet, textAlign: 'center' } }],
+      series: [{ type: 'pie', radius: ['64%', '94%'], label: { show: false }, padAngle: 1.5, itemStyle: { borderRadius: 6 }, data: data.map(d => ({ value: d.value, name: d.name, itemStyle: { color: d.c, borderColor: edgeOf(d.c), borderWidth: 1 } })) }],
+    };
+  }, [L]);
+  return <div className="d-donut"><Chart option={option} height={190} label={`${L.tp} of ${L.annotated} aneurysms found`} />
+    <ul><li><i className="sq tp" /><b>{L.tp}</b> found</li><li><i className="sq lost" /><b>{L.lost_to_filter}</b> removed by the filter</li><li><i className="sq off" /><b>{L.never_proposed}</b> missed by the 3D U-Net</li></ul></div>;
+}
+
+type Unit = 'candidate' | 'scan' | 'patient';
+function Matrices({ base, row, off }: { base: MatrixRow; row: MatrixRow; off: boolean }) {
+  const [unit, setUnit] = useState<Unit>('candidate');
+  const each = { candidate: 'candidates', scan: 'scans', patient: 'patients' }[unit];
   return (
     <>
-      <div className="ro-why-grid">
-        {sens && (
-          <article>
-            <h3>Sensitivity — the aneurysms found</h3>
-            <p className="ro-why-plain">{sens.plain}</p>
-            <p className="ro-why-note">{sens.note}</p>
-          </article>
-        )}
-        {fps && (
-          <article>
-            <h3>False alarms per scan — the reading load</h3>
-            <p className="ro-why-plain">{fps.plain}</p>
-            <p className="ro-why-note">{fps.note}</p>
-          </article>
-        )}
+      <Switch<Unit> label="What to count" value={unit} onChange={setUnit} options={[{ value: 'candidate', label: 'Count candidates' }, { value: 'scan', label: 'Count scans' }, { value: 'patient', label: 'Count patients' }]} />
+      <div className="d-cms">
+        <Confusion title={NO_FILTER} cells={base[unit]} unit={unit} />
+        <Confusion title={off ? 'Choose a setting above to compare' : systemName(row)} cells={off ? null : row[unit]} unit={unit} />
       </div>
-      {matchesPlanned && row && planned && (
-        <p className="ro-why-foot">
-          The setting shown, {row.setting}, removes more false alarms than {planned.setting},
-          the setting planned in advance ({pct(row.fp_rejected_pct, 1)} against {pct(planned.fp_rejected_pct, 1)}),
-          and on this dataset it finds the same {int(row.lesion.tp)} of {int(row.lesion.annotated)} aneurysms.
-          The extra reduction is not paid for in missed aneurysms here. {planned.setting} remains
-          the pre-planned setting and is one click away above.
-        </p>
-      )}
+      <p className="d-say">{unit === 'candidate' ? `This counts the ${each} from the 3D U-Net. An aneurysm that the 3D U-Net never marked has no candidate, so it is not in this table.`
+        : `A ${unit} counts as marked if at least one candidate is left on it. ${row[unit].control ? '' : `This test set has no healthy ${each}, so the right column is empty.`}`}</p>
     </>
   );
 }
 
-/* ================================================================ cards */
-
-/* The eight recorded systems on one scale, with the selected one picked
-   out. The headline share, the false-alarm rate and the sensitivity all
-   appear in the KPI row above, so none of them is repeated here as a
-   display figure: what this card adds is where the chosen setting sits
-   among the others. */
-function SystemsCard({ data, row, name, series, hot, setHot }: {
-  data: Ready; row: MatrixRow; name: string; series: MatrixRow[];
-  hot: string | null; setHot: (k: string | null) => void;
-}) {
+function Confusion({ title, cells, unit }: { title: string; cells: { tp: number; fp: number; fn: number; tn: number | null } | null; unit: Unit }) {
+  const has = unit === 'candidate' ? ['Real aneurysm', 'Not an aneurysm'] : ['Has an aneurysm', 'Healthy'];
+  const did = unit === 'candidate' ? ['Kept', 'Removed'] : ['Marked', 'Not marked'];
+  const cell = (n: number, of: number, k: string, name: string, term: string) => (
+    <td className={k + (n ? '' : ' zero')} data-term={term}><b>{int(n)}</b><span>{name}</span><small>{of ? `${pct(n / of * 100)} of column` : 'none in this set'}</small></td>);
   return (
-    <article className="ro-k ro-k-main" aria-labelledby="ro-main-l">
-      <div className="ro-k-top">
-        <div>
-          <span className="k" id="ro-main-l">False alarms per scan</span>
-          <strong className="v-sub">Every recorded system and setting</strong>
-        </div>
-        <span className="ro-k-chip">{name}</span>
-      </div>
-      <div className="ro-k-bars">
-        <Bars rows={series} selected={row} hot={hot} setHot={setHot} />
-      </div>
-      <p className="ro-k-note">
-        Highest first, so shorter is better. The highlighted row is {systemName(row)}
-        {' '}— {systemPlain(row)} — at {fmt(row.fp_per_scan)} false alarms per scan.
-        The detector alone is {fmt(data.baseline.fp_per_scan)}.
-      </p>
-    </article>
-  );
-}
-
-function CostCard({ row }: { row: MatrixRow }) {
-  const L = row.lesion;
-  const sc = row.scan;
-  const found = L.annotated - L.never_proposed;
-  return (
-    <article className="ro-k ro-k-dark" aria-labelledby="ro-cost-l">
-      <span className="ro-k-tag">
-        {int(L.lost_to_filter)} removed by the filter · {int(L.never_proposed)} never found
-      </span>
-      <h3 id="ro-cost-l">What the filtering cost</h3>
-      <ol className="ro-cost-flow">
-        <li><b>{int(L.annotated)}</b><span>annotated aneurysms</span></li>
-        <li><b>{int(found)}</b><span>found by the first stage</span></li>
-        <li><b>{int(L.tp)}</b><span>kept after filtering</span></li>
-      </ol>
-      <p>
-        Sensitivity {pct(L.sensitivity_pct, 1)} ({int(L.tp)} of {int(L.annotated)}).
-        {sc.control > 0 && (
-          <> Scan level: {int(sc.tn)} of {int(sc.control)} control scans cleared
-            (specificity {pct(sc.specificity_pct, 1)})
-            {sc.tn === 0 && <> — at least one region is still flagged on every healthy scan</>}.</>
-        )}
-      </p>
-    </article>
-  );
-}
-
-/* ================================================================ comparison */
-
-function Comparison({ results, pick }: {
-  results: Array<Maybe<Results> | null>; pick: (d: Ready) => MatrixRow | null;
-}) {
-  const groups = DATASETS.map(({ key, name }, i) => {
-    const data = results[i];
-    const row = data?.available ? pick(data) : null;
-    return { key, name, data, row };
-  });
-  const ready = groups.flatMap(g => (g.data?.available ? [g.data] : []));
-  if (groups.some(g => g.data == null)) return <Loading what="dataset comparison" />;
-  if (!ready.length) return <Unavailable reason="Neither dataset has results available." />;
-
-  const max = Math.max(10, ...ready.map(d => Math.ceil((d.baseline.fp_per_scan ?? 0) / 10) * 10));
-
-  /* Two panels, not one. The false-alarm panel alone made the external
-     cohort look like the better result, because its reading load drops to a
-     smaller number there. The measure that does not transfer is sensitivity,
-     which the limitations page calls a blocking finding, so it is shown
-     beside it at the same size rather than folded into the counts table. */
-  const panels: Panel[] = [
-    {
-      key: 'fp',
-      title: 'False alarms per scan',
-      hint: 'Lower is better',
-      max,
-      value: r => r.fp_per_scan,
-      text: r => fmt(r.fp_per_scan),
-      spoken: r => `${fmt(r.fp_per_scan)} false alarms per scan`,
-    },
-    {
-      key: 'sens',
-      title: 'Aneurysms found',
-      hint: 'Higher is better',
-      max: 100,
-      value: r => r.lesion.sensitivity_pct,
-      text: r => `${int(r.lesion.tp)} of ${int(r.lesion.annotated)}`,
-      note: r => pct(r.lesion.sensitivity_pct, 1),
-      spoken: r => `${int(r.lesion.tp)} of ${int(r.lesion.annotated)} aneurysms found, ${pct(r.lesion.sensitivity_pct, 1)}`,
-    },
-  ];
-
-  return (
-    <>
-      <div className="ro-cmp-pair">
-        {panels.map(panel => <ComparePanel key={panel.key} panel={panel} groups={groups} />)}
-      </div>
-      <p className="ro-cmp-read">{compareReading(groups)}</p>
-
-      {/* The full counts are what an examiner checks and what a first-time
-          reader skips. Collapsed, not removed. */}
-      <Disclosure summary="Show all counts and denominators" count={`${ready.length * 2} rows`}>
-        <div className="ro-table-wrap" tabIndex={0}>
-          <table className="ro-table">
-            <caption>Values plotted above, with counts and denominators</caption>
-            <thead>
-              <tr>
-                <th scope="col">Dataset</th>
-                <th scope="col">System</th>
-                <th scope="col">False alarms per scan</th>
-                <th scope="col">False alarms removed</th>
-                <th scope="col">Aneurysms found (sensitivity)</th>
-                <th scope="col">Never found by first stage</th>
-                <th scope="col">Removed by the filter</th>
-                <th scope="col">Specificity (scan level)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {groups.flatMap(g => {
-                if (!g.data?.available || !g.row) return [];
-                const d = g.data;
-                return [d.baseline, g.row].map((r, j) => (
-                  <tr key={g.key + j} className={j ? 'after' : 'base'}>
-                    {j === 0 && <th scope="rowgroup" rowSpan={2}>{g.name}<small>{CONTEXT[g.key]?.role} · {int(d.scans)} scans</small></th>}
-                    <td>{systemName(r)}</td>
-                    <td className="num"><b>{fmt(r.fp_per_scan)}</b></td>
-                    <td className="num">{j === 0 ? '—' : <>{int(fpRemoved(r, d.baseline))} of {int(d.fpProposed)} ({pct(r.fp_rejected_pct, 1)})</>}</td>
-                    <td className="num">{int(r.lesion.tp)} of {int(r.lesion.annotated)} ({pct(r.lesion.sensitivity_pct, 1)})</td>
-                    <td className="num">{int(r.lesion.never_proposed)}</td>
-                    <td className={'num' + (r.lesion.lost_to_filter ? ' loss' : '')}>{j === 0 ? '—' : int(r.lesion.lost_to_filter)}</td>
-                    <td className="num">{r.scan.control === 0
-                      ? <span className="ro-na">Undefined: no control scans</span>
-                      : <>{int(r.scan.tn)} of {int(r.scan.control)} ({pct(r.scan.specificity_pct, 1)})</>}</td>
-                  </tr>
-                ));
-              })}
-            </tbody>
-          </table>
-        </div>
-        <ul className="ro-notes">
-          <li>Every Royal Brisbane scan contains an aneurysm, so scan-level specificity cannot be calculated there.</li>
-          <li>The first stage found fewer Royal Brisbane aneurysms (never found counts above), so lower sensitivity there is mostly a first-stage result.</li>
-        </ul>
-      </Disclosure>
-    </>
-  );
-}
-
-type Group = { key: string; name: string; data: Maybe<Results> | null; row: MatrixRow | null };
-
-type Panel = {
-  key: string;
-  title: string;
-  hint: string;
-  max: number;
-  value: (r: MatrixRow) => number | null;
-  text: (r: MatrixRow) => string;
-  note?: (r: MatrixRow) => string;
-  spoken: (r: MatrixRow) => string;
-};
-
-/* One measure, both cohorts, detector and filter. Both panels are built from
-   the same component so the two cannot drift apart in layout or wording. */
-function ComparePanel({ panel, groups }: { panel: Panel; groups: Group[] }) {
-  const label = groups.map(g => g.data?.available && g.row
-    ? `${g.name}: detector alone ${panel.spoken(g.data.baseline)}, `
-      + `${systemName(g.row)} ${panel.spoken(g.row)}`
-    : `${g.name}: not available`).join('. ');
-
-  return (
-    <figure className="ro-cmp">
-      <figcaption className="ro-cmp-h">
-        <b>{panel.title}</b><span>{panel.hint}</span>
-      </figcaption>
-      <div className="ro-cmp-plot" role="img" aria-label={`${panel.title}. ${label}`}>
-        {groups.map(g => (
-          <div className="ro-cmp-group" key={g.key}>
-            <div className="ro-cmp-label">
-              <small>{CONTEXT[g.key]?.role}</small>
-              <b>{g.name}</b>
-            </div>
-            {g.data?.available && g.row ? (
-              <div className="ro-cmp-bars">
-                <Bar cls="base" label="Detector alone" r={g.data.baseline} panel={panel} />
-                <Bar cls="after" label={systemName(g.row)} r={g.row} panel={panel} />
-              </div>
-            ) : <p className="ro-na">{g.data && !g.data.available ? g.data.reason : 'Configuration not evaluated on this dataset.'}</p>}
-          </div>
-        ))}
-      </div>
+    <figure className="d-cm">
+      <figcaption>{title}</figcaption>
+      {!cells ? <div className="d-cm-none">No filter is selected</div> :
+        <table>
+          <thead><tr><td /><th scope="colgroup" colSpan={2}>The truth</th></tr><tr><td /><th scope="col">{has[0]}</th><th scope="col">{has[1]}</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span>System</span>{did[0]}</th>{cell(cells.tp, cells.tp + cells.fn, 'ok', 'True positive', 'tp')}{cell(cells.fp, cells.fp + (cells.tn ?? 0), 'fp', 'False positive', 'fp')}</tr>
+            <tr><th scope="row"><span>System</span>{did[1]}</th>{cell(cells.fn, cells.tp + cells.fn, 'fn', 'False negative', 'fn')}{cell(cells.tn ?? 0, cells.fp + (cells.tn ?? 0), 'ok', 'True negative', 'tn')}</tr>
+          </tbody>
+        </table>}
     </figure>
   );
 }
 
-function Bar({ cls, label, r, panel }: { cls: string; label: string; r: MatrixRow; panel: Panel }) {
-  const v = panel.value(r);
+function Models({ m, stats, picked, onPick }: { m: Matrix; stats: StatRow[]; picked: MatrixRow; onPick: (r: MatrixRow) => void }) {
+  const top = Math.max(...m.rows.map(r => r.fp_per_scan ?? 0), 1);
+  const ci = (r: MatrixRow, metric: string) => {       // recorded for the reference systems and the Primary setting
+    if (r.setting !== 'Primary' && r.family !== 'baseline' && r.family !== 'prior-art') return null;
+    const key = { baseline: 'Baseline', 'prior-art': 'Volume threshold', rf: 'Hybrid-RF', svm: 'Hybrid-SVM' }[r.family];
+    return stats.find(s => s.Test.startsWith('Bootstrap') && s.Comparison === key && s.Metric === metric && (s.Cohort === 'External') === (m.dataset === 'external')) ?? null;
+  };
+  const bar = (share: number, text: string, colour: string, c: StatRow | null, scale: number) => (
+    <span className="d-cell"><span className="d-track"><i style={{ width: `${Math.max(.6, share * 100)}%`, background: colour, '--edge': edgeOf(colour) } as CSSProperties} />
+      {c && c.CI_low != null && c.CI_high != null && <em style={{ left: `${c.CI_low / scale * 100}%`, width: `${(c.CI_high - c.CI_low) / scale * 100}%` }} title={`95% confidence interval: ${c.CI_low.toFixed(1)} to ${c.CI_high.toFixed(1)}`} />}</span><b>{text}</b></span>);
+  const scaleFp = top * 1.06;
   return (
-    <div className={'ro-cmp-bar ' + cls}>
-      <span className="name">{label}</span>
-      <span className="track"><i style={{ width: v == null ? 0 : Math.min(100, (v / panel.max) * 100) + '%' }} /></span>
-      <b>{panel.text(r)}{panel.note && <small>{panel.note(r)}</small>}</b>
+    <div className="tbl-wrap" tabIndex={0}>
+      <table className="d-models">
+        <thead><tr><th>System</th><th>False positives per scan</th><th>Sensitivity</th><th className="n">Precision</th><th className="n">F1</th><th className="n">Aneurysms removed by filter</th></tr></thead>
+        <tbody>{m.rows.map(r => {
+          const on = r.label === picked.label, can = r.family !== 'prior-art';
+          return <tr key={r.label} className={(on ? 'on' : '') + (can ? ' can' : '')} onClick={() => can && onPick(r)}>
+            <th scope="row">{can ? <button type="button" aria-pressed={on}>{systemShort(r)}</button> : systemShort(r)}</th>
+            <td>{bar((r.fp_per_scan ?? 0) / scaleFp, fmt(r.fp_per_scan, 1), on ? C.fp : C.other, ci(r, 'FP per scan'), scaleFp)}</td>
+            <td>{bar((r.sensitivity_pct ?? 0) / 100, pct(r.sensitivity_pct), on ? C.tp : C.other, ci(r, 'Sensitivity (%)'), 100)}</td>
+            <td className="n">{pct(r.precision_pct)}</td><td className="n">{fmt(r.f1, 3)}</td><td className="n">{r.family === 'baseline' ? '—' : r.lesion.lost_to_filter}</td></tr>;
+        })}</tbody>
+      </table>
+      <p className="d-say"><i className="d-ci" aria-hidden="true" />The thin black line is the 95% confidence interval. It was calculated for the 3D U-Net, the size rule and the Primary settings.</p>
     </div>
   );
 }
 
-/* What the two panels add up to, written from the figures rather than beside
-   them. The pattern this dataset shows — the reduction transfers, the
-   detection does not — is asserted only when the numbers still say so. */
-function compareReading(groups: Group[]) {
-  const pairs = groups.flatMap(g => (g.data?.available && g.row
-    ? [{ name: g.name, base: g.data.baseline, row: g.row }] : []));
-  if (pairs.length < 2) return 'Both cohorts are needed before the two can be compared.';
-  const [a, b] = pairs;
-  const sensDrop = (p: typeof a) => (p.base.lesion.sensitivity_pct ?? 0) - (p.row.lesion.sensitivity_pct ?? 0);
-  const removes = (p: typeof a) => p.row.fp_rejected_pct ?? 0;
-  const bothRemove = removes(a) > 50 && removes(b) > 50;
-  const worseOutside = (b.row.lesion.sensitivity_pct ?? 0) < (a.row.lesion.sensitivity_pct ?? 0);
-
-  return bothRemove && worseOutside
-    ? `The false-alarm reduction transfers: ${pct(removes(a), 1)} of them removed on `
-      + `${a.name}, ${pct(removes(b), 1)} on ${b.name}. Detection does not. On ${b.name} the `
-      + `detector already found fewer aneurysms before any filtering `
-      + `(${pct(b.base.lesion.sensitivity_pct, 1)} against ${pct(a.base.lesion.sensitivity_pct, 1)}), `
-      + `and the filter takes it to ${pct(b.row.lesion.sensitivity_pct, 1)}, a further `
-      + `${fmt(sensDrop(b), 1)} points. A threshold fixed on one hospital's scores does not `
-      + `behave the same way on another's.`
-    : `Compare the size of each change rather than the two cohorts directly: they contain `
-      + `different patients, and ${b.name} has no control scans.`;
+function Tradeoff({ m, picked }: { m: Matrix; picked: MatrixRow }) {
+  const option = useMemo(() => {
+    /* Two systems can have the same result; they share one point and one label. */
+    const at = new Map<string, MatrixRow[]>();
+    m.rows.forEach(r => { const k = `${r.fp_per_scan?.toFixed(2)}|${r.sensitivity_pct?.toFixed(2)}`; at.set(k, [...(at.get(k) ?? []), r]); });
+    const lo = Math.floor(Math.min(...m.rows.map(r => r.sensitivity_pct ?? 100)) / 10) * 10 - 0;
+    const short = (r: MatrixRow) => r.family === 'baseline' ? NO_FILTER : r.family === 'prior-art' ? 'Size rule' : `${r.family === 'rf' ? 'RF' : 'SVM'} ${r.setting}`;
+    return {
+      grid: { left: 58, right: 24, top: 24, bottom: 54 },
+      xAxis: valueAxis('False positives per scan (fewer is better)', { nameGap: 32, min: 0, max: Math.ceil(Math.max(...m.rows.map(r => r.fp_per_scan ?? 0)) / 5) * 5 + 3 }),
+      yAxis: valueAxis('Sensitivity', { min: Math.max(0, lo - 5), max: Math.min(100, Math.ceil((Math.max(...m.rows.map(r => r.sensitivity_pct ?? 0)) + 4) / 5) * 5), nameGap: 44, axisLabel: { ...axisText, formatter: '{value}%' } }),
+      tooltip: { trigger: 'item', formatter: (p: { data: { r: MatrixRow[] } }) => p.data.r.map(r => `<b>${systemShort(r)}</b>`).join('<br/>') + `<br/>${fmt(p.data.r[0].fp_per_scan, 1)} false positives per scan<br/>${pct(p.data.r[0].sensitivity_pct)} sensitivity` },
+      series: [{ type: 'scatter', data: [...at.values()].map(r => {
+        const on = r.some(x => x.label === picked.label), right = (r[0].fp_per_scan ?? 0) > 16;
+        return { value: [r[0].fp_per_scan, r[0].sensitivity_pct], r, symbolSize: on ? 20 : 14, itemStyle: { color: on ? C.on : C.other, borderColor: on ? C.ink : 'rgba(13,26,31,.4)', borderWidth: on ? 2.5 : 1 },
+          label: { show: true, position: r[0].family === 'prior-art' ? 'top' : r[0].family === 'svm' && r[0].setting === 'Conservative' ? 'top' : right && r[0].family === 'baseline' ? 'bottom' : r[0].setting === 'Aggressive' && r[0].family === 'rf' ? 'top' : 'right', distance: 7, formatter: r.map(short).join('\n'), color: C.ink, fontSize: 12, fontWeight: on ? 700 : 450, lineHeight: 17 } };
+      }) }],
+    };
+  }, [m, picked]);
+  return <Chart key={m.dataset} option={option} height={350} label="Sensitivity and false positives per scan for all 8 systems" />;
 }
 
-/* ================================================================ figures */
+function Sites({ home, away, clf, level }: { home: Matrix; away: Matrix; clf: Clf; level: Level }) {
+  const option = useMemo(() => {
+    const rows = [home, away].map(m => [find(m, clf, 'none')!, find(m, clf, level)!]);
+    const names = ['Lausanne\n(same hospital)', 'Royal Brisbane\n(new hospital)'];
+    const bars = (grid: number, get: (r: MatrixRow) => number, say: (r: MatrixRow) => string, on: string) => [0, 1].map(k => ({
+      name: k ? 'With the filter' : NO_FILTER, type: 'bar', xAxisIndex: grid, yAxisIndex: grid, barMaxWidth: 58, barGap: '14%',
+      data: rows.map(p => ({ value: get(p[k]), say: say(p[k]), itemStyle: { color: k ? on : C.off, borderColor: edgeOf(k ? on : C.off), borderWidth: 1, borderRadius: [6, 6, 0, 0] } })),
+      label: { show: true, position: 'top', color: C.ink, fontWeight: 600, fontSize: 12, formatter: (p: { data: { say: string } }) => p.data.say } }));
+    const cat = (i: number) => ({ type: 'category', gridIndex: i, data: names, axisTick: { show: false }, axisLine: { lineStyle: { color: '#A9B7B9' } }, axisLabel: { ...axisText, fontSize: 12, lineHeight: 17, interval: 0 } });
+    const head = (text: string, left: string) => ({ type: 'text', left, top: 6, silent: true, style: { text, font: '600 13.5px "Mona Sans Variable"', fill: C.ink } });
+    return {
+      grid: [{ left: 4, width: '45%', top: 62, bottom: 48 }, { right: 4, width: '45%', top: 62, bottom: 48 }],
+      graphic: [head('False positives per scan', '1%'), head('Sensitivity', '55%')],
+      xAxis: [cat(0), cat(1)], yAxis: [0, 1].map(i => ({ type: 'value', gridIndex: i, show: false, max: i ? 100 : undefined })),
+      tooltip: { trigger: 'item', formatter: (p: { seriesName: string; name: string; data: { say: string } }) => `${p.name.replace('\n', ' ')}<br/>${p.seriesName}: <b>${p.data.say}</b>` },
+      series: [...bars(0, r => r.fp_per_scan ?? 0, r => fmt(r.fp_per_scan, 1), C.fp), ...bars(1, r => r.sensitivity_pct ?? 0, r => pct(r.sensitivity_pct), C.tp)],
+    };
+  }, [home, away, clf, level]);
+  return <><ul className="rx-key"><li><i className="sq off" />{NO_FILTER}</li><li><i className="sq fp" /><i className="sq tp" />With the filter</li></ul>
+    <Chart option={option} height={300} label="False positives per scan and sensitivity at both hospitals, before and after the filter" />
+    <p className="d-say">The filter still removed most false positives at the new hospital, but the 3D U-Net found fewer aneurysms there.</p></>;
+}
 
-function Ring({ value, caption }: { value: number | null; caption: string }) {
-  const reduced = usePrefersReducedMotion();
-  const [drawn, setDrawn] = useState(reduced);
-  useEffect(() => {
-    if (reduced) { setDrawn(true); return; }
-    const raf = requestAnimationFrame(() => requestAnimationFrame(() => setDrawn(true)));
-    return () => cancelAnimationFrame(raf);
-  }, [reduced]);
-  const shown = useTween(value, { fromZero: true, duration: 900 });
-  if (value == null) return null;
-  const r = 75, c = 2 * Math.PI * r;
+function PerScan({ rows, clf, level, scans }: { rows: FieldMark[]; clf: Clf; level: Level; scans: number }) {
+  const option = useMemo(() => {
+    const by = new Map<string, { a: number; k: number }>();
+    for (const r of rows) {
+      const s = by.get(r.subject_id) ?? { a: 0, k: 0 }; by.set(r.subject_id, s);
+      if (r.label === 'FP') { s.a++; if (level === 'none' || r[`${clf}_keep_${level}`]) s.k++; }
+    }
+    const list = [...by].map(([id, v]) => ({ id, ...v })).sort((x, y) => y.a - x.a);
+    return {
+      grid: { left: 58, right: 8, top: 16, bottom: 40 },
+      xAxis: { type: 'category', data: list.map(l => l.id), axisLabel: { show: false }, axisTick: { show: false }, axisLine: { lineStyle: { color: '#A9B7B9' } }, name: 'Scans', nameLocation: 'middle', nameGap: 16, nameTextStyle: { color: C.quiet, fontSize: 13 } },
+      yAxis: valueAxis('False positives'),
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(13,26,31,.06)' } }, formatter: (p: { dataIndex: number }[]) => { const l = list[p[0].dataIndex]; return `Scan ${l.id}<br/>${NO_FILTER}: <b>${l.a}</b><br/>${level === 'none' ? '' : `Kept by the filter: <b>${l.k}</b><br/>Removed: <b>${l.a - l.k}</b>`}`; } },
+      series: [{ name: 'Kept', type: 'bar', stack: 's', barCategoryGap: '22%', data: list.map(l => l.k), itemStyle: { color: C.fp, borderColor: C.edge, borderWidth: .5 } },
+        { name: 'Removed', type: 'bar', stack: 's', data: list.map(l => l.a - l.k), itemStyle: { color: C.off, borderColor: C.edge, borderWidth: .5, borderRadius: [3, 3, 0, 0] } }],
+    };
+  }, [rows, clf, level]);
+  return <><ul className="rx-key"><li><i className="sq fp" />Kept: still marked after the filter</li><li><i className="sq off" />Removed by the filter</li></ul>
+    <Chart option={option} height={305} label={`False positives kept and removed on each of ${scans} scans`} /></>;
+}
+
+function Exact({ m }: { m: Matrix }) {
   return (
-    <div className="ro-ring" role="img" aria-label={pct(value, 1) + ' of false alarms removed, ' + caption}>
-      <svg width="180" height="180" viewBox="0 0 180 180" aria-hidden="true">
-        <circle cx="90" cy="90" r={r} fill="none" stroke="#E0CFCA" strokeWidth="13" />
-        <circle cx="90" cy="90" r={r} fill="none" stroke="#C2667A" strokeWidth="13"
-                strokeLinecap="round" strokeDasharray={c}
-                strokeDashoffset={drawn ? c * (1 - value / 100) : c}
-                className="ro-ring-arc" transform="rotate(-90 90 90)" />
-      </svg>
-      <span className="ro-ring-v" aria-hidden="true"><b>{fmt(shown, 1)}<sup>%</sup></b><em>false alarms<br />removed</em></span>
-      {/* The headline number is one configuration on one cohort. Saying which
-          one, right under it, is the difference between a reported result and
-          a number an examiner has to go looking for. */}
-      <span className="ro-ring-cap" aria-hidden="true">{caption}</span>
-    </div>
+    <>
+      <Disclosure summary="Table with the exact numbers">
+        <div className="tbl-wrap" tabIndex={0}>
+          <table className="tbl">
+            <thead><tr><th>System</th><th className="num">False positives per scan</th><th className="num">False positives removed</th>
+              <th className="num">Aneurysms found (sensitivity)</th><th className="num">Missed by the 3D U-Net</th><th className="num">Removed by the filter</th><th className="num">Healthy scans with no marks (specificity)</th></tr></thead>
+            <tbody>{m.rows.map(r => <tr key={r.label}><td>{systemName(r)}</td>
+              <td className="num">{fmt(r.fp_per_scan)}</td>
+              <td className="num">{r.fp_removed == null ? '—' : `${int(r.fp_removed)} of ${int(m.fp_proposed)} (${pct(r.fp_rejected_pct, 2)})`}</td>
+              <td className="num">{r.lesion.tp} of {r.lesion.annotated} ({pct(r.lesion.sensitivity_pct, 2)})</td>
+              <td className="num">{r.lesion.never_proposed}</td><td className="num">{r.lesion.lost_to_filter}</td>
+              <td className="num">{r.scan.control ? `${r.scan.tn} of ${r.scan.control}` : 'No healthy scans'}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </Disclosure>
+      <p className="results-more"><a href="#comparison">Model comparison details</a><a href="#candidates">List of all candidates</a><a href="#limitations">Limits of this study</a></p>
+    </>
   );
 }
-
-function Bars({ rows, selected, hot, setHot }: {
-  rows: MatrixRow[]; selected: MatrixRow; hot: string | null; setHot: (k: string | null) => void;
-}) {
-  const max = Math.max(1, ...rows.map(r => r.fp_per_scan ?? 0));
-  void hot; void setHot;
-  /* Every bar carries its own name and figure.
-   *
-   * These were eight unlabelled columns whose names arrived only on hover,
-   * which is a gesture a phone does not have: on a touch screen the chart
-   * was eight anonymous bars. Horizontal rows have room for the full name
-   * at a readable size, and they match the same chart on Model comparison,
-   * so the two pages now read as one system rather than two. */
-  return (
-    <ol className="ro-rank" aria-label="False alarms per scan for each recorded system">
-      {rows.map(r => {
-        const k = rowKey(r);
-        const on = k === rowKey(selected);
-        const v = r.fp_per_scan ?? 0;
-        return (
-          <li key={k} className={[on && 'on', r.family === 'baseline' && 'base']
-            .filter(Boolean).join(' ') || undefined}>
-            {/* The short name only. The card is barely 390px wide, and
-                carrying the gloss here as well truncated both of them to
-                nothing — "Hybrid-SVM · Conser…" over "support-vector filter,
-                lig…". The plain wording for the selected system is directly
-                under this chart and in the picker above it, where there is
-                room to read it. */}
-            <span className="ro-rank-l">{systemName(r)}</span>
-            <span className="ro-rank-t" aria-hidden="true">
-              <i style={{ width: Math.max(1.5, (v / max) * 100) + '%' }} />
-            </span>
-            <span className="ro-rank-v num">{fmt(v)}</span>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
-export { plural };

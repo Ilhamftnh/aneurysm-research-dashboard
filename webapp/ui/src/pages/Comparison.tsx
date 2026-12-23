@@ -1,32 +1,15 @@
-/* Model comparison.
- *
- * Reading order is answer first, evidence second. The findings block at the
- * top says what happened in three plain sentences; every chart below it is
- * the working behind one of those sentences. A reader who stops after the
- * first screen should still leave with the right impression, including the
- * parts that are not flattering.
- *
- * The charts are controls as much as pictures: selecting a configuration in
- * either one drives the findings, the ledger, the reduction bar and the
- * confusion matrices below.
- *
- * The trade-off ledger gives gain and cost equal width, equal padding and
- * equal type scale, and that symmetry is enforced in CSS rather than left to
- * editorial discipline. The sensitivity cost cannot be made visually smaller
- * than the false-positive gain by a later edit.
- *
- * Wording rule for this page: two stages, called "the detector" and "the
- * filter" throughout. Not "first model" here and "the AI" there.
- */
+/* Model comparison details: one system at a time, against the 3D U-Net only.
+ * The gain (false positives removed) and the cost (aneurysms removed by
+ * mistake) are shown at the same size on purpose. */
 import { useEffect, useMemo, useState } from 'react';
 import {
   api, fmt, int, pct,
-  type Dataset, type Matrix, type MetricDef,
+  type Dataset, type Matrix,
 } from '../api';
 import {
-  Disclosure, Explain, Loading, Note, Slider, Unavailable, useDataset,
+  Disclosure, Loading, Note, Slider, Unavailable, useDataset,
 } from '../ui/primitives';
-import { systemPlain } from '../naming';
+import { NO_FILTER, systemName } from '../naming';
 import { RevealSection } from '../ui/Reveal';
 import { FpBarChart } from '../charts/BarChart';
 import { SensitivityScatter } from '../charts/Scatter';
@@ -92,21 +75,11 @@ export function Comparison() {
   const base = useMemo(
     () => m?.rows.find(r => r.family === 'baseline') ?? null, [m]);
 
-  const def = (name: string): MetricDef | undefined =>
-    m?.metrics.find(x => x.name === name);
-
   if (err) return <Unavailable reason={err} />;
   if (!m || !row || !base) return <Loading what="the comparison" />;
 
   const sc = row.scan;
   const lost = row.lesion.lost_to_filter;
-  const role = dataset === 'internal'
-    ? 'Internal test set' : 'External validation set';
-  /* How many filter operating points were locked before testing: counted
-     from the rows, not written down, so it cannot drift from the data. */
-  const lockedCount = m.rows.filter(
-    r => r.family === 'svm' || r.family === 'rf').length;
-
   /* Both cohorts side by side, always internal first. Every figure is read
      from the API rows; nothing about either cohort is written in here. */
   const internalM = dataset === 'internal' ? m : other;
@@ -122,8 +95,6 @@ export function Comparison() {
     pairFor(internalM, 'Internal test set'),
     pairFor(externalM, 'External validation set'),
   ].filter((p): p is CohortPair => p !== null);
-  const removesNothing = row.fp_rejected_pct == null
-    || row.fp_rejected_pct < 0.05;
   const secsBefore = (base.candidate.fp / m.scans) * secs;
   const secsAfter = (row.candidate.fp / m.scans) * secs;
   const savedPerScan = row.fp_rejected_pct == null ? 0 : secsBefore - secsAfter;
@@ -133,412 +104,119 @@ export function Comparison() {
   const noEffect = m.rows.filter(r => r.family !== 'baseline'
     && r.fp_rejected_pct != null && r.fp_rejected_pct < 0.05);
 
+  const name = systemName(row), filtered = row.family !== 'baseline';
   return (
     <div className="mc-page">
-      {/* ------------------------------------------- heading and summary */}
-      <RevealSection className="section tight">
-        <header className="mc-head">
-          <h2>Model comparison</h2>
-          <p className="prose">
-            One detector finds suspicious regions; one filter then removes
-            the regions it judges not to be aneurysms. A flagged region that
-            is not an aneurysm is a <strong>false alarm</strong> here, and a
-            false positive in the thesis tables. A flagged region is not a
-            confirmed aneurysm. These are recorded research results, not a
-            clinically validated system. The cards below describe the
-            configuration in view; select a bar in the first chart to change
-            it.
-          </p>
-        </header>
+      <header className="page-head">
+        <h1>Model comparison details</h1>
+        <p>The 3D U-Net was tested alone, with a size rule, and with two radiomics filters at three settings each.
+          Choose one to see its results on the {m.scans} {m.cohort} scans.</p>
+        <label className="mc-pick"><span>System to show</span>
+          <select value={sel ?? ''} onChange={e => setSel(e.target.value)}>
+            {m.rows.map(r => <option key={r.label} value={r.label}>{systemName(r)}</option>)}
+          </select></label>
+      </header>
 
-        <ul className="mc-kpis">
-          <li className="card">
-            <p className="mc-k">Dataset</p>
-            <p className="mc-v">{m.cohort}</p>
-            <p className="mc-s">
-              {role} · {m.scans} scans · {m.lesions} annotated aneurysms ·{' '}
-              {int(m.candidates)} candidate regions
-            </p>
-          </li>
-
-          <li className="card">
-            <p className="mc-k">Model and setting</p>
-            <p className="mc-v">{row.model}</p>
-            <p className="mc-plain">{systemPlain(row)}</p>
-            <p className="mc-s">
-              {row.setting}
-              {row.family === 'svm' || row.family === 'rf'
-                ? ` — one of ${lockedCount} filter thresholds locked before `
-                  + 'testing'
-                : row.family === 'baseline'
-                  ? ' — the detector with no filter applied'
-                  : ' — a published heuristic, reimplemented for comparison'}
-            </p>
-          </li>
-
-          <li className="card">
-            <p className="mc-k">False alarms per scan</p>
-            <p className="mc-v">
-              <span className="was">{fmt(base.fp_per_scan)}</span>
-              {' → '}{fmt(row.fp_per_scan)}
-            </p>
-            <p className={'mc-s' + (removesNothing ? '' : ' gain')}>
-              {removesNothing ? 'No false alarms removed at this setting'
-                : `↓ ${int(base.candidate.fp - row.candidate.fp)} removed `
-                  + `(${pct(row.fp_rejected_pct)} of ${int(base.candidate.fp)})`}
-            </p>
-          </li>
-
-          <li className="card">
-            <p className="mc-k">Aneurysms found</p>
-            <p className="mc-v">
-              {row.lesion.tp} of {row.lesion.annotated}
-              <span className="was"> ({pct(row.sensitivity_pct)})</span>
-            </p>
-            <p className={'mc-s' + (lost > 0 ? ' cost' : '')}>
-              {lost > 0
-                ? `↓ ${lost} lost to the filter, from ${base.lesion.tp} found `
-                  + 'by the detector'
-                : `No aneurysms lost to the filter, from ${base.lesion.tp} `
-                  + 'found by the detector'}
-            </p>
-          </li>
-        </ul>
-
-        {sc.control > 0 && sc.tn === 0 ? (
-          <Note kind="warn">
-            <strong>No healthy scan is cleared.</strong> All {int(sc.control)}{' '}
-            scans with no aneurysm still had at least one region flagged
-            (scan-level specificity {pct(sc.specificity_pct, 1)}). The filter
-            shortens the list a radiologist reads; it does not report a scan
-            as clear.
-          </Note>
-        ) : null}
-      </RevealSection>
-
-      {/* ------------------------------------------------- main charts */}
       <RevealSection className="section">
-        <h2 className="vh">Main comparisons</h2>
+        <h2 className="vh">Charts of all 8 systems</h2>
         <div className="mc-grid">
           <article className="card mc-chart">
-            <header className="mc-chart-h">
-              <h3>False alarms per scan</h3>
-              <p>
-                Every recorded version of the system, on the same scans.
-                Shorter bars mean fewer false alarms, which is better. Select
-                a bar to describe that version on the rest of the page.
-              </p>
-            </header>
+            <header className="mc-chart-h"><h3>False positives per scan for each system</h3>
+              <p>A shorter bar is better. Select a bar to show that system on this page.</p></header>
             <FpBarChart rows={m.rows} selected={sel} onSelect={setSel} />
-            {noEffect.length > 0 ? (
-              <p className="chart-cap">
-                <strong>{noEffect.map(r => r.label).join(' and ')} removes
-                nothing.</strong> At that setting the filter kept every region
-                the detector proposed, so the bar matches the baseline.
-              </p>
-            ) : null}
+            {noEffect.length > 0 && <p className="chart-cap"><strong>{noEffect.map(systemName).join(' and ')} removed nothing.</strong> Its
+              cut-off is so low that every candidate passed, so its result is the same as the {NO_FILTER}.</p>}
           </article>
-
           <article className="card mc-chart">
-            <header className="mc-chart-h">
-              <h3>Sensitivity against false alarms</h3>
-              <p>
-                The same versions on both measures at once. Higher means more
-                aneurysms found; further left means fewer false alarms. Top
-                left is preferred. The selected version is ringed.
-              </p>
-            </header>
-            <SensitivityScatter rows={m.rows} selected={sel}
-                                onSelect={setSel} />
+            <header className="mc-chart-h"><h3>Sensitivity and false positives per scan</h3>
+              <p>Higher means more aneurysms found. Further left means fewer false positives. The top left is best.</p></header>
+            <SensitivityScatter rows={m.rows} selected={sel} onSelect={setSel} />
           </article>
-
           <article className="card mc-chart mc-wide">
-            <header className="mc-chart-h">
-              <h3>Lausanne against Royal Brisbane</h3>
-              <p>
-                The same detector, filter and frozen threshold on both
-                cohorts, with nothing retrained between them. The panels use
-                separate scales: one counts false alarms per scan, the other
-                is a percentage of annotated aneurysms.
-              </p>
-            </header>
-            {pairs.length === 2 ? (
-              <>
-                <DatasetCompare pairs={pairs} setting={row.setting} />
-                <p className="chart-cap">
-                  <strong>The false-alarm reduction transfers; the detection
-                  does not.</strong> A similar share of false alarms is
-                  removed on both cohorts, but sensitivity is far lower
-                  externally — and it was already lower before filtering,
-                  because the detector finds less on unfamiliar scans. A
-                  threshold fixed on one hospital's scores does not behave the
-                  same way on another's.
-                </p>
-              </>
-            ) : (
-              <Note>
-                The other cohort could not be loaded, so only {m.cohort} is
-                shown.
-              </Note>
-            )}
+            <header className="mc-chart-h"><h3>Results at Lausanne and Royal Brisbane</h3>
+              <p>The same 3D U-Net, filter and cut-off were used at both hospitals. Nothing was trained again.</p></header>
+            {pairs.length === 2 ? <>
+              <DatasetCompare pairs={pairs} setting={row.setting} />
+              <p className="chart-cap"><strong>The filter works at both hospitals, but fewer aneurysms are found at Royal Brisbane.</strong> Sensitivity
+                was already lower there before the filter, because the 3D U-Net had not seen scans from that hospital.</p>
+            </> : <Note>The other test set could not be loaded, so only {m.cohort} is shown.</Note>}
           </article>
         </div>
       </RevealSection>
 
-      {/* -------------------------------------------- detailed results */}
       <RevealSection className="section">
-        <header>
-          <h2>What it gained, and what it cost</h2>
-          <p className="prose">
-            <strong>{row.label}</strong> against the detector on its own. The
-            two columns are the same size on purpose. The gain is counted in
-            false alarms and the cost in aneurysms; they are not the same
-            kind of thing.
-          </p>
-        </header>
-
+        <header><h2>What {name} changed</h2>
+          <p className="prose">Compared with the {NO_FILTER}, on the same {m.scans} scans.</p></header>
         <div className="ledger reveal is-in" key={dataset}>
           <article className="gain-side">
-            <p className="eyebrow">False alarms removed</p>
-            <p className="big num">
-              {int(base.candidate.fp - row.candidate.fp)}</p>
-            <p className="unit">
-              of the {int(base.candidate.fp)} false alarms the detector
-              raised across {m.scans} scans —{' '}
-              {row.fp_rejected_pct == null
-                ? 'no filter applied' : pct(row.fp_rejected_pct)} of them.
-            </p>
+            <h3>False positives removed</h3>
+            <p className="big num">{int(base.candidate.fp - row.candidate.fp)}</p>
+            <p className="unit">of {int(base.candidate.fp)} false positives{row.fp_rejected_pct == null ? '' : ` (${pct(row.fp_rejected_pct)})`}</p>
             <ul>
-              <li>
-                <Explain metric={def('FP per scan')!} /> :{' '}
-                <code>{fmt(base.fp_per_scan)}</code> →{' '}
-                <code>{fmt(row.fp_per_scan)}</code> per scan
-              </li>
-              <li>
-                <Explain metric={def('Precision')!} /> :{' '}
-                {oneIn(row.precision_pct) && oneIn(base.precision_pct) ? (
-                  <>about <strong>1 in {oneIn(row.precision_pct)}</strong>{' '}
-                    flagged regions is a real aneurysm, from 1 in{' '}
-                    {oneIn(base.precision_pct)}</>
-                ) : (
-                  <><code>{pct(base.precision_pct)}</code> →{' '}
-                    <code>{pct(row.precision_pct)}</code></>
-                )}
-              </li>
-              <li>
-                <Explain metric={def('FP rejected')!} /> :{' '}
-                <code>{row.fp_rejected_pct == null ? 'n/a'
-                  : pct(row.fp_rejected_pct)}</code>
-              </li>
+              <li>False positives per scan: <code>{fmt(base.fp_per_scan)}</code> → <code>{fmt(row.fp_per_scan)}</code></li>
+              <li>Precision: <code>{pct(base.precision_pct)}</code> → <code>{pct(row.precision_pct)}</code>{oneIn(row.precision_pct)
+                ? <>. About <strong>1 in {oneIn(row.precision_pct)}</strong> marked spots is a real aneurysm.</> : null}</li>
             </ul>
           </article>
-
           <article className="cost-side">
-            <p className="eyebrow">Real aneurysms lost</p>
+            <h3>Aneurysms removed by mistake</h3>
             <p className="big num">{lost}</p>
-            <p className="unit">
-              aneurysms the detector had found, which the filter then
-              discarded.
-              {row.lesion.never_proposed > 0 ? (
-                <> A further {row.lesion.never_proposed} was never flagged by
-                  the detector at all, so no filter could have kept{' '}
-                  {row.lesion.never_proposed > 1 ? 'them' : 'it'}.</>
-              ) : null}
-            </p>
+            <p className="unit">of {base.lesion.tp} aneurysms that the 3D U-Net found</p>
             <ul>
-              <li>
-                <Explain metric={def('Sensitivity')!} /> :{' '}
-                <code>{pct(base.sensitivity_pct)}</code> →{' '}
-                <code>{pct(row.sensitivity_pct)}</code>{' '}
-                ({row.lesion.tp} of {row.lesion.annotated} found)
-              </li>
-              <li>
-                Found before filtering:{' '}
-                <code>{base.lesion.tp}</code> of{' '}
-                <code>{row.lesion.annotated}</code>
-              </li>
-              <li>
-                {sc.fn === 0 ? (
-                  <>No scan lost its flag: all {int(sc.positive)} scans
-                    containing an aneurysm still had a region flagged. With{' '}
-                    {int(row.candidate.fp)} false alarms remaining, a scan can
-                    stay flagged for the wrong reason.</>
-                ) : (
-                  <>{int(sc.fn)} of the {int(sc.positive)} scans containing an
-                    aneurysm ended with no region flagged.</>
-                )}
-              </li>
+              <li>Sensitivity: <code>{pct(base.sensitivity_pct)}</code> → <code>{pct(row.sensitivity_pct)}</code> ({row.lesion.tp} of {row.lesion.annotated} found)</li>
+              <li>{sc.fn === 0 ? `All ${int(sc.positive)} scans with an aneurysm still have at least one mark. The mark can be a false positive.`
+                : `${int(sc.fn)} of the ${int(sc.positive)} scans with an aneurysm have no marks left.`}</li>
             </ul>
           </article>
         </div>
-
         <Note kind="warn">
-          <strong>Fewer false alarms is not by itself better.</strong> The
-          cheapest way to cut false alarms is to flag less of everything,
-          which loses real aneurysms as well, so the two columns must be read
-          together. At this setting the filter removes{' '}
-          {row.fp_rejected_pct == null ? 'nothing' : pct(row.fp_rejected_pct)}{' '}
-          of false alarms and gives up {lost} of the {base.lesion.tp}{' '}
-          aneurysms the detector found.{' '}
-          {row.setting === 'Primary' ? (
-            <>A significance test was run at this setting and was not
-              significant (McNemar, <i>p</i> ={' '}
-              {row.family === 'rf' ? '0.50 on 2' : '0.25 on 3'} discordant
-              aneurysms). With {row.lesion.annotated} aneurysms the test has
-              little power, so "not significant" is not "no loss".</>
-          ) : (
-            <>The significance test was run at the <b>Primary</b> setting
-              only, so no result is quoted for this one.</>
-          )}{' '}
-          On the external cohort the equivalent loss is significant.
+          <strong>Read both numbers together.</strong> A filter that removes everything would leave no false positives, but it would also miss every aneurysm.{' '}
+          {!filtered ? null : row.setting === 'Primary' && dataset === 'internal'
+            ? <>The loss of aneurysms at this setting was not statistically significant on the Lausanne scans (McNemar test, <i>p</i> = {row.family === 'rf' ? '0.50' : '0.25'}).
+              With only {row.lesion.annotated} aneurysms, the test could easily miss a real loss.</>
+            : row.setting === 'Primary' ? <>The loss of aneurysms on the Royal Brisbane scans was statistically significant.</>
+            : <>A significance test was done for the Primary setting only.</>}
         </Note>
+        {sc.control > 0 && sc.tn === 0 && <Note kind="warn"><strong>Every healthy scan still has a mark.</strong> All {int(sc.control)} healthy scans have at least
+          one false positive. The filter makes the list shorter, but it does not tell a doctor that a scan is healthy.</Note>}
       </RevealSection>
 
       <RevealSection className="section">
-        <header>
-          <h2>Why each missed aneurysm was missed</h2>
-          <p className="prose">
-            An aneurysm can be missed in two ways, and the remedy differs.
-            Counting them together hides which stage is responsible.
-          </p>
-        </header>
-        <MissBreakdown c={{
-          annotated: row.lesion.annotated,
-          found: row.lesion.tp,
-          lostAtFilter: row.lesion.lost_to_filter,
-          neverProposed: row.lesion.never_proposed,
-        }} />
-        {row.lesion.never_proposed > row.lesion.lost_to_filter ? (
-          <Note kind="warn">
-            <strong>On this cohort the detector misses more than the filter
-            does.</strong> {row.lesion.never_proposed} of{' '}
-            {row.lesion.annotated} aneurysms were never flagged at the first
-            stage, against {row.lesion.lost_to_filter} discarded by the
-            filter. Improving the filter cannot recover the first group; that
-            requires a better detector.
-          </Note>
-        ) : null}
+        <header><h2>Aneurysms found and missed</h2>
+          <p className="prose">An aneurysm can be missed at two points: the 3D U-Net never marks it, or the filter removes it.</p></header>
+        <MissBreakdown c={{ annotated: row.lesion.annotated, found: row.lesion.tp, lostAtFilter: row.lesion.lost_to_filter, neverProposed: row.lesion.never_proposed }} />
+        {row.lesion.never_proposed > row.lesion.lost_to_filter && <Note kind="warn"><strong>The 3D U-Net missed more aneurysms than the filter removed.</strong> It
+          never marked {row.lesion.never_proposed} of {row.lesion.annotated}. The filter removed {row.lesion.lost_to_filter}. A better filter cannot bring back
+          an aneurysm that was never marked.</Note>}
       </RevealSection>
 
       <RevealSection className="section">
-        <header>
-          <h2>What happened to all {int(m.candidates)} flagged regions</h2>
-          <p className="prose">
-            Every region the detector flagged, grouped by what the filter did
-            with it and whether that was correct. The two middle bands are
-            the errors: false alarms kept, and real aneurysm candidates
-            discarded.
-          </p>
-        </header>
-        {/* Folded by default. Nothing here is new — every figure in this
-            band is one already stated above, counted a second way — so it
-            is reference material for an examiner checking the arithmetic,
-            not part of the argument a first reader has to walk through. */}
-        <Disclosure summary="Show the full breakdown of every flagged region"
-                    count={`${int(m.candidates)} regions`}>
-          <ReductionChart row={row} total={m.candidates} />
-        </Disclosure>
-      </RevealSection>
-
-      <RevealSection className="section">
-        <header>
-          <h2>Detailed counts, four ways</h2>
-          <p className="prose">
-            The same result counted once per flagged region, once per scan,
-            once per aneurysm and once per patient. The totals differ because
-            each table counts a different thing, and the four are not
-            interchangeable. Nothing new is introduced here.
-          </p>
-        </header>
-
-        <Disclosure summary="Show the four confusion matrices"
-                    count="4 tables">
+        <header><h2>Confusion matrices for candidates, scans, aneurysms and patients</h2>
+          <p className="prose">The same result, counted in four ways. The totals differ because each table counts a different thing.</p></header>
         <div className="cm-row">
-          <div>
-            <h3>Per flagged region</h3>
-            <ConfusionMatrix cells={row.candidate} unit="candidate"
-              note={m.levels.candidate} specificity={
-                row.candidate.tn != null && row.candidate.tn + row.candidate.fp
-                  ? (100 * row.candidate.tn) /
-                    (row.candidate.tn + row.candidate.fp) : null} />
-          </div>
-          <div>
-            <h3>Per scan</h3>
-            <ConfusionMatrix cells={row.scan} unit="scan"
-              note={m.levels.scan} specificity={row.scan.specificity_pct} />
-          </div>
-          <div>
-            <h3>Per aneurysm</h3>
-            <ConfusionMatrix
-              cells={{ tp: row.lesion.tp, fp: row.candidate.fp,
-                       fn: row.lesion.fn, tn: null, tn_defined: false }}
-              unit="lesion" note={m.levels.lesion} />
-          </div>
-          <div>
-            <h3>Per patient</h3>
-            <ConfusionMatrix cells={row.patient} unit="patient"
-              note={m.levels.patient}
-              specificity={row.patient.specificity_pct} />
-          </div>
+          <div><h3>Candidates</h3><ConfusionMatrix cells={row.candidate} unit="candidate" note={m.levels.candidate}
+            specificity={row.candidate.tn != null && row.candidate.tn + row.candidate.fp ? 100 * row.candidate.tn / (row.candidate.tn + row.candidate.fp) : null} /></div>
+          <div><h3>Scans</h3><ConfusionMatrix cells={row.scan} unit="scan" note={m.levels.scan} specificity={row.scan.specificity_pct} /></div>
+          <div><h3>Aneurysms</h3><ConfusionMatrix cells={{ tp: row.lesion.tp, fp: row.candidate.fp, fn: row.lesion.fn, tn: null, tn_defined: false }} unit="lesion" note={m.levels.lesion} /></div>
+          <div><h3>Patients</h3><ConfusionMatrix cells={row.patient} unit="patient" note={m.levels.patient} specificity={row.patient.specificity_pct} /></div>
         </div>
-        </Disclosure>
+        <Disclosure summary={`All ${int(m.candidates)} candidates: kept or removed`}><ReductionChart row={row} total={m.candidates} /></Disclosure>
       </RevealSection>
 
       <RevealSection className="section">
-        <header>
-          <h2>Estimated reading time saved</h2>
-          <p className="prose">
-            An estimate, not a measurement. No radiologist was timed here.
-            The figure that does not depend on any assumption is the
-            proportional one: the filter removes{' '}
-            <strong>{pct(row.fp_rejected_pct, 1)}</strong> of the false
-            alarms, so whatever time a reader spends dismissing them falls
-            by that same share. Everything below converts that into seconds,
-            and the conversion is where the assumptions live.
-          </p>
-        </header>
-
-        {/* Why the seconds here and the seconds in the proposal differ.
-         *
-         * The proposal cites Di Noto et al. (2025): a 15-second reading
-         * penalty per scan, measured on a system raising 1.62 false alarms
-         * per scan. That is a measurement of a different system, not of
-         * this one, and the two are not interchangeable — this detector
-         * raises roughly twenty times as many false alarms, so multiplying
-         * a per-region time across all of them gives minutes. The page now
-         * says so rather than quietly reporting the larger number. */}
+        <header><h2>Reading time the filter could save</h2>
+          <p className="prose">This is a calculation, not a measurement. No radiologist was timed. Choose how long it takes to check one marked spot.</p></header>
         <div className="time-model">
-          <Slider label="Assume each flagged region takes" value={secs}
-                  min={1} max={30} step={0.5} suffix="s"
-                  onChange={setSecs} />
-          <p className="big num">{fmt(savedPerScan, 1)}
-            <small> seconds saved per scan</small></p>
-          <p className="pill mute">arithmetic upper bound, not measured</p>
+          <Slider label="Time to check one marked spot" value={secs} min={1} max={30} step={0.5} suffix="s" onChange={setSecs} />
+          <p className="big num">{fmt(savedPerScan, 1)}<small> seconds saved per scan</small></p>
+          <p className="pill mute">Calculated, not measured</p>
         </div>
-
-        <Note kind="warn">
-          <strong>This is not the 15 seconds in the proposal, and should not
-          be read as it.</strong> Di Noto et al. (2025) measured a 15-second
-          reading penalty per scan on a detector raising 1.62 false alarms
-          per scan — about {fmt(DI_NOTO_PENALTY_S / DI_NOTO_FP_PER_SCAN, 1)}{' '}
-          seconds for each one. The detector here raises{' '}
-          {fmt(base.candidate.fp / m.scans)} per scan on this cohort, around{' '}
-          {fmt((base.candidate.fp / m.scans) / DI_NOTO_FP_PER_SCAN, 0)} times
-          as many, so multiplying any per-region time across all of them
-          runs to minutes. No radiologist spends minutes per scan dismissing
-          flags; they stop reading them. Treat the figure above as what the
-          arithmetic gives, not as a saving a clinic would see.
+        <p className="chart-cap">At {fmt(secs, 1)} seconds for each spot, checking takes {fmt(secsBefore, 0)} seconds per scan before the filter and {fmt(secsAfter, 0)} after.</p>
+        <Note kind="info">
+          One published study measured the extra time: {DI_NOTO_PENALTY_S} seconds per scan, for a system with {DI_NOTO_FP_PER_SCAN} false positives per scan (Di Noto et al., 2025).
+          That is about {fmt(DI_NOTO_PENALTY_S / DI_NOTO_FP_PER_SCAN, 1)} seconds for each one. The 3D U-Net here has {fmt(base.candidate.fp / m.scans, 1)} per scan. In practice a
+          doctor would stop checking long before the end of such a list, so the real saving would be smaller.
         </Note>
-
-        <p className="chart-cap">
-          At {fmt(secs, 1)} seconds a region, that works out at{' '}
-          {fmt(secsBefore, 0)} seconds of checking per scan before filtering
-          and {fmt(secsAfter, 0)} after. Six seconds is the figure this
-          project assumed; the {fmt(DI_NOTO_PENALTY_S / DI_NOTO_FP_PER_SCAN, 1)}{' '}
-          seconds implied by Di Noto et al. is the only value on the slider
-          taken from a published measurement. Only the assumption changes,
-          never the system.
-        </p>
       </RevealSection>
     </div>
   );

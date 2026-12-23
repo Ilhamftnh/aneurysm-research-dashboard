@@ -1,4 +1,4 @@
-/* Candidate explorer: every flagged region in the cohort, filterable.
+/* Candidate explorer: every candidate in the cohort, filterable.
  *
  * A false negative usually has NO row here, because nothing was proposed at
  * its location. That is stated on the page rather than left to be inferred
@@ -73,7 +73,7 @@ export function Candidates() {
   return (
     <>
       <section className="section tight">
-        <h2>Every flagged region</h2>
+        <h2>Every candidate</h2>
         <p className="lede">
           {total.toLocaleString()} candidate regions in this dataset, each with
           its recorded score and its keep/reject decision at every locked
@@ -86,7 +86,7 @@ export function Candidates() {
           <Segmented<Clf> label="Filter" size="sm" value={clf} onChange={setClf}
             options={[{ value: 'rf', label: 'Random Forest' },
                       { value: 'svm', label: 'SVM' }]} />
-          <Segmented<Setting> label="Operating point" size="sm" value={setting}
+          <Segmented<Setting> label="Setting" size="sm" value={setting}
             onChange={setSetting}
             options={[{ value: 'conservative', label: 'Conservative' },
                       { value: 'primary', label: 'Primary', hint: 'Planned' },
@@ -99,7 +99,7 @@ export function Candidates() {
             onChange={setDecision}
             options={[{ value: 'all', label: 'Any' },
                       { value: 'retained', label: 'Kept' },
-                      { value: 'rejected', label: 'Rejected' }]} />
+                      { value: 'rejected', label: 'Removed' }]} />
           <label className="search">
             <Icon name="search" size={15} />
             <input type="search" value={q} placeholder="Scan or candidate id…"
@@ -109,16 +109,15 @@ export function Candidates() {
         </div>
 
         <p className="chart-cap" style={{ marginTop: 0, marginBottom: 14 }}>
-          Operating point: Conservative → Primary → Aggressive, least to most strict.
+          Conservative removes the fewest candidates. Aggressive removes the most.
         </p>
 
         {discardedTp > 0 ? (
           <Note kind="warn">
             <strong>{discardedTp} real aneurysm candidate
             {discardedTp === 1 ? '' : 's'} in this view
-            {discardedTp === 1 ? ' was' : ' were'} discarded by the
-            filter.</strong> These are the false negatives the second stage
-            introduces, and they are the cost side of the trade-off.
+            {discardedTp === 1 ? ' was' : ' were'} removed by the
+            filter by mistake.</strong>
           </Note>
         ) : null}
 
@@ -150,8 +149,8 @@ export function Candidates() {
                     <td className="num">{fmt(
                       clf === 'rf' ? r.rf_score : r.svm_score, 5)}</td>
                     <td>{tp
-                      ? (kept ? 'aneurysm, kept' : 'aneurysm, discarded')
-                      : (kept ? 'false alarm, kept' : 'false alarm, rejected')}
+                      ? (kept ? 'aneurysm, kept' : 'aneurysm, removed')
+                      : (kept ? 'false positive, kept' : 'false positive, removed')}
                     </td>
                   </tr>
                 );
@@ -167,12 +166,9 @@ export function Candidates() {
         ) : null}
 
         <Note kind="info">
-          <strong>A missed aneurysm usually has no row here at all.</strong>{' '}
-          Nothing was proposed at its location, so there is no candidate
-          record to show. Those lesions are counted on the{' '}
-          <a href="#performance">results matrix</a> as never-proposed, and the
-          one in this test dataset is inspectable in the{' '}
-          <a href="#studio">Scan review</a>.
+          <strong>An aneurysm that the 3D U-Net missed has no row here.</strong>{' '}
+          This list holds only the spots that were marked. You can see missed
+          aneurysms on the <a href="#studio">scan page</a>.
         </Note>
       </section>
     </>

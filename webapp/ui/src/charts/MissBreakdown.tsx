@@ -1,6 +1,6 @@
 /* Where the misses happen — two different failure modes, counted separately.
  *
- * "1 aneurysm never proposed by the detector" is accurate and nearly
+ * "1 aneurysm never proposed by the 3D U-Net" is accurate and nearly
  * meaningless to a reader who does not already know the pipeline has two
  * stages. The two ways a lesion can be lost have different causes and
  * different fixes, and collapsing them into one "missed" number hides which
@@ -13,7 +13,7 @@
  *                             threw it away. This one IS the filter's fault,
  *                             and it is the cost of the trade-off.
  *
- * The split matters most on the external dataset, where the detector's own
+ * The split matters most on the external dataset, where the 3D U-Net's own
  * misses dominate the filter's by two to one — so "the filter loses
  * aneurysms abroad" is true but is not the main story.
  *
@@ -37,9 +37,9 @@ export function MissBreakdown({ c, compact = false }:
     <div className={'miss' + (compact ? ' compact' : '')}>
       <div className="miss-bar" role="img"
            aria-label={
-             `Of ${c.annotated} annotated aneurysms: ${c.found} found, ` +
+             `Of ${c.annotated} aneurysms: ${c.found} found, ` +
              `${c.lostAtFilter} removed by the filter, ` +
-             `${c.neverProposed} never flagged by the detector.`}>
+             `${c.neverProposed} never marked by the 3D U-Net.`}>
         <span className="s-found" style={{ width: seg(c.found) }} />
         <span className="s-filter" style={{ width: seg(c.lostAtFilter) }} />
         <span className="s-detect" style={{ width: seg(c.neverProposed) }} />
@@ -51,19 +51,17 @@ export function MissBreakdown({ c, compact = false }:
           <span className="n num">{int(c.found)}</span>
           <span className="k">Found</span>
           <span className="d">
-            The detector flagged it and the filter kept it.
+            The 3D U-Net marked it and the filter kept it.
           </span>
           <span className="p num">{pct((c.found / c.annotated) * 100, 1)}</span>
         </li>
         <li className="filter">
           <span className="sw" aria-hidden="true" />
           <span className="n num">{int(c.lostAtFilter)}</span>
-          <span className="k">Missed during filtering</span>
+          <span className="k">Removed by the filter</span>
           <span className="d">
-            The detector <strong>did</strong> find {c.lostAtFilter === 1
-              ? 'this aneurysm' : 'these aneurysms'}, and the filter then
-            threw {c.lostAtFilter === 1 ? 'it' : 'them'} away by mistake.
-            This is what filtering costs.
+            The 3D U-Net marked {c.lostAtFilter === 1 ? 'it' : 'them'}, but the
+            filter removed {c.lostAtFilter === 1 ? 'it' : 'them'} by mistake.
           </span>
           <span className="p num">
             {pct((c.lostAtFilter / c.annotated) * 100, 1)}</span>
@@ -71,13 +69,10 @@ export function MissBreakdown({ c, compact = false }:
         <li className="detect">
           <span className="sw" aria-hidden="true" />
           <span className="n num">{int(c.neverProposed)}</span>
-          <span className="k">Missed during detection</span>
+          <span className="k">Missed by the 3D U-Net</span>
           <span className="d">
-            Missed from the very beginning. The detector never flagged{' '}
-            {c.neverProposed === 1 ? 'this region' : 'these regions'} as
-            suspicious, so the filter never had a chance to look at{' '}
-            {c.neverProposed === 1 ? 'it' : 'them'}. A better filter cannot
-            fix this — only a better detector can.
+            The 3D U-Net never marked {c.neverProposed === 1 ? 'it' : 'them'}, so
+            the filter could not check {c.neverProposed === 1 ? 'it' : 'them'}.
           </span>
           <span className="p num">
             {pct((c.neverProposed / c.annotated) * 100, 1)}</span>

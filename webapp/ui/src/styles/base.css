@@ -11,38 +11,34 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body, #root { height: 100%; }
+/* Everything is sized in rem, so this one line sets the density of the whole
+   application. */
+html { font-size: clamp(14.5px, 0.2vw + 12px, 16.5px); }
 
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 1rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* One heading system for every page. Display sizes - h1 and h2 - are set in
-   the serif; anything the eye scans rather than reads (h3, h4, labels,
-   controls) stays in the interface sans, where a serif at 13px only costs
-   legibility.
-   Four page stylesheets used to override h1 and h2 back to the sans, each
-   at a weight and tracking of its own (650 / 680 / 690 / 700), so Overview,
-   Scan review, Learn and Methods each had a heading voice of their own, and
-   the Overview mixed both on one page: a sans h1 over serif h2s. Page files
-   now set heading SIZE only. */
+/* One family, two cuts. Headings use Mona Sans slightly widened; text uses its
+   normal width. Page files set heading SIZE only. */
 h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.015em; }
 h1, h2 {
-  font-family: var(--serif);
-  font-weight: 500;
-  font-optical-sizing: auto;
-  letter-spacing: -0.012em;
+  font-stretch: 112%;
+  font-weight: 560;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
 }
-h1 { font-size: clamp(2.05rem, 2.9vw, 3rem); line-height: 1.1;
-     letter-spacing: -0.018em; }
-h2 { font-size: clamp(1.35rem, 1.8vw, 1.75rem); line-height: 1.22; }
-h3 { font-size: 1.06rem; line-height: 1.3; }
+h1 { font-size: clamp(1.6rem, 2.2vw, 2.2rem); line-height: 1.02;
+     letter-spacing: -0.042em; }
+h2 { font-size: clamp(1.25rem, 1.5vw, 1.5rem); line-height: 1.12; }
+h3 { font-size: 1.15rem; line-height: 1.3; }
 h4 { font-size: 0.82rem; line-height: 1.35; }
 p  { margin: 0; }
 a  { color: var(--accent-text); text-decoration-color: var(--divider-firm);
@@ -51,7 +47,8 @@ a:hover { text-decoration-color: currentColor; }
 
 /* Every figure is monospaced with tabular numerals, so columns align and a
    value that changes does not reflow its neighbours. */
-.num, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: normal; }
+.mono { font-family: inherit; font-variant-numeric: normal; }
 
 /* One focus treatment, applied once. */
 :focus-visible {
@@ -79,8 +76,7 @@ button { font: inherit; color: inherit; }
 /* ------------------------------------------------------------ primitives */
 
 .eyebrow {
-  font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.09em;
-  text-transform: uppercase; color: var(--text-3);
+  font-size: 0.875rem; font-weight: 560; color: var(--text-3);
 }
 
 .lede { font-size: 1.05rem; line-height: 1.62; color: var(--text-2);
@@ -93,9 +89,10 @@ button { font: inherit; color: inherit; }
 .prose, .lede, .act p, .story p, .explain p { text-align: left; }
 
 /* A section is space, not a box. This is the default container. */
-.section { margin: 0 0 clamp(34px, 4.4vw, 62px); }
+.section { margin: 0 0 clamp(36px, 3.6vw, 56px); }
 .section > header { margin-bottom: 18px; }
-.section > header h2 { margin-bottom: 5px; }
+.section > header h2 { margin-bottom: 6px; }
+.section > * + .note, .section > * + .disclosure { margin-top: 18px; }
 
 /* A hairline rule, for when two sections need separating and a border on
    each would be two lines where one will do. */
@@ -131,7 +128,7 @@ button { font: inherit; color: inherit; }
 
 .figure { display: flex; flex-direction: column; gap: 3px; }
 .figure .v {
-  font-family: var(--mono); font-variant-numeric: tabular-nums;
+  font-family: inherit; font-variant-numeric: normal;
   font-size: clamp(1.5rem, 2.2vw, 2.1rem); font-weight: 600;
   line-height: 1.02; letter-spacing: -0.02em;
 }

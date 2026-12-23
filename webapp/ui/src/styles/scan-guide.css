@@ -3,7 +3,7 @@
   --guide-paper: var(--surface);
   --guide-tint: #FBF3F0;
   display: grid;
-  gap: 28px;
+  gap: 39px;
   max-width: 1120px;
 }
 
@@ -15,7 +15,7 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 14px 24px;
+  gap: 20px 34px;
 }
 .guide-intro h1 { font-size: clamp(1.8rem, 3.05vw, 2.8rem); }
 .guide-intro p { margin-top: 7px; }
@@ -23,25 +23,25 @@
 
 .guide-aneurysm {
   display: grid;
-  gap: 19px 32px;
+  gap: 27px 45px;
   align-items: center;
-  padding: clamp(17px, 2.2vw, 28px);
+  padding: clamp(24px, 2.2vw, 39px);
   border: 1px solid var(--guide-border);
   border-radius: var(--r);
   background: var(--guide-paper);
 }
-.guide-aneurysm p { margin: 7px 0 11px; max-width: 68ch; }
+.guide-aneurysm p { margin: 7px 0 15px; max-width: 68ch; }
 
-.guide-handoff { margin-top: 9px; max-width: 58ch; }
-.guide-aneurysm .btn { margin-top: 13px; }
+.guide-handoff { margin-top: 13px; max-width: 58ch; }
+.guide-aneurysm .btn { margin-top: 18px; }
 
 .guide-planes { min-width: 0; }
-.guide-planes > header p { margin: 5px 0 12px; }
+.guide-planes > header p { margin: 5px 0 17px; }
 .guide-plane-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0 0 13px;
+  gap: 11px;
+  margin: 0 0 18px;
   padding: 0;
   border: 0;
 }
@@ -53,7 +53,7 @@
   gap: 1px;
   width: 100%;
   min-height: 50px;
-  padding: 8px 12px;
+  padding: 11px 17px;
   border: 1px solid var(--guide-border);
   border-radius: var(--r-sm);
   background: var(--guide-paper);
@@ -86,12 +86,12 @@
   background: var(--canvas-band);
 }
 .guide-example-context {
-  padding: clamp(15px, 2.2vw, 28px);
+  padding: clamp(21px, 2.2vw, 39px);
   border-left: 1px solid var(--guide-border);
 }
-.guide-plane-description { padding-bottom: 14px; border-bottom: 1px solid var(--guide-border); margin-bottom: 14px; }
+.guide-plane-description { padding-bottom: 20px; border-bottom: 1px solid var(--guide-border); margin-bottom: 20px; }
 .guide-plane-description strong { display: block; color: var(--text); margin-bottom: 3px; }
-.guide-direction-list { margin: 8px 0 11px; }
+.guide-direction-list { margin: 11px 0 15px; }
 .guide-direction-list > div { display: grid; grid-template-columns: 50px 1fr; gap: 7px; margin: 4px 0; }
 .guide-direction-list dt { font-family: var(--mono); font-weight: 650; }
 .guide-direction-list dd { margin: 0; color: var(--text-2); }
@@ -102,12 +102,12 @@
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 4px 12px;
-  padding: 10px 14px;
+  gap: 4px 17px;
+  padding: 14px 20px;
   background: var(--canvas-band);
 }
 .guide-scan figcaption span { color: #D8C7C2; font-size: .78rem; }
-.guide-scan-stage { min-height: 300px; padding: 6px 10px; display: grid; place-items: center; }
+.guide-scan-stage { min-height: 300px; padding: 6px 14px; display: grid; place-items: center; }
 .guide-scan-slice { position: relative; max-width: 100%; background: var(--canvas-pit); }
 .guide-scan-slice img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
 .guide-scan-slice img[hidden] { display: none; }
@@ -126,7 +126,7 @@
 .guide-orientation-right { right: 4px; top: 50%; transform: translateY(-50%); }
 .guide-orientation-top { top: 4px; left: 50%; transform: translateX(-50%); }
 .guide-orientation-bottom { bottom: 4px; left: 50%; transform: translateX(-50%); }
-.guide-slice-control { padding: 0 14px 12px; }
+.guide-slice-control { padding: 0 20px 17px; }
 .guide-slice-control label { display: flex; justify-content: space-between; font-size: .85rem; }
 .guide-slice-control label span { font-family: var(--mono); }
 .guide-slice-control input { display: block; width: 100%; margin: 4px 0 6px; accent-color: var(--rg-400); }
@@ -136,11 +136,11 @@
 .guide-interpretation dl {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 11px;
-  margin: 11px 0 0;
+  gap: 15px;
+  margin: 15px 0 0;
 }
 .guide-interpretation dl > div {
-  padding: 13px 15px;
+  padding: 18px 21px;
   border: 1px solid var(--guide-border);
   border-radius: var(--r-sm);
   background: var(--guide-paper);
@@ -153,7 +153,7 @@
 .guide-references {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
+  gap: 6px 25px;
   margin-top: -10px;
   color: var(--text-2);
   font-size: .82rem;
@@ -165,10 +165,10 @@
 }
 
 @media (max-width: 570px) {
-  .scan-guide { gap: 23px; }
+  .scan-guide { gap: 32px; }
   .guide-aneurysm, .guide-interpretation dl { grid-template-columns: minmax(0, 1fr); }
   .guide-artery-example { max-width: 255px; }
   .guide-plane-options { gap: 5px; }
-  .guide-plane-option > span { padding: 8px; }
+  .guide-plane-option > span { padding: 11px; }
   .guide-scan-stage { min-height: 230px; }
 }

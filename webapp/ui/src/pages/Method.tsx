@@ -52,7 +52,7 @@ export function Features() {
 
       <section className="section">
         <header>
-          <h2>The selected features</h2>
+          <h2>The 11 selected measurements</h2>
           <p className="prose">
             Stability is the fraction of patient-grouped folds in which LASSO
             retained the feature. A feature with low stability and a small
@@ -93,7 +93,7 @@ export function Features() {
       </section>
 
       <section className="section">
-        <header><h2>Feature importance</h2></header>
+        <header><h2>How important each measurement is</h2></header>
         {imp.reason ? <Unavailable reason={imp.reason} />
           : !imp.rows ? <Loading what="feature importance" /> : (
           <div className="tbl-wrap" tabIndex={0}>
@@ -136,7 +136,7 @@ export function Training() {
   return (
     <>
       <section className="section tight">
-        <h2>How it was trained, and whether it generalises</h2>
+        <h2>How the system was trained</h2>
         <p className="lede">
           Five-fold patient-grouped cross-validation on the development set,
           4–4.5 hours per fold and about 22 hours in total, on one Apple M4
@@ -148,7 +148,7 @@ export function Training() {
 
       <section className="section">
         <header>
-          <h2>The Stage-1 operating point</h2>
+          <h2>Cut-off of the 3D U-Net</h2>
           <p className="prose">
             A genuine threshold sweep, computed from saved probability maps
             without retraining. Sensitivity is flat across 0.10–0.20 while
@@ -189,7 +189,7 @@ export function Training() {
 
       <section className="section">
         <header>
-          <h2>Why external sensitivity falls</h2>
+          <h2>Why sensitivity is lower at Royal Brisbane</h2>
           <p className="prose">
             A specific, testable mechanism rather than an appeal to
             unspecified domain shift.
@@ -229,7 +229,7 @@ export function Training() {
       </section>
 
       <section className="section">
-        <Disclosure summary="Significance tests, in full"
+        <Disclosure summary="All significance tests"
                     count={dataset === 'internal' ? 'internal test' : 'external'}>
           {stats ? (
             <pre className="raw">{JSON.stringify(stats, null, 2)}</pre>
@@ -247,7 +247,7 @@ export function Pipeline() {
   return (
     <>
       <section className="section tight">
-        <h2>What was actually run</h2>
+        <h2>Steps of the project</h2>
         <p className="lede">
           Each stage names the file that implements it and the output that
           proves it ran, and its status is whatever the filesystem says. A
@@ -302,7 +302,7 @@ export function Protocol() {
       <section className="section">
         <ol className="lim">
           <li>
-            <h3>Lesion identity</h3>
+            <h3>How each aneurysm is counted</h3>
             <p className="prose">
               A lesion is <code>(subject_id, gt_label)</code>.{' '}
               <code>gt_label</code> is a <strong>within-scan</strong> index,
@@ -312,7 +312,7 @@ export function Protocol() {
             </p>
           </li>
           <li>
-            <h3>Evaluation levels are never mixed</h3>
+            <h3>Candidates, aneurysms, scans and patients are counted separately</h3>
             <p className="prose">
               Candidate, lesion, scan and patient levels count different
               things and are reported separately. True negatives are defined
@@ -323,7 +323,7 @@ export function Protocol() {
             </p>
           </li>
           <li>
-            <h3>Thresholds were frozen before the test set was touched</h3>
+            <h3>Cut-offs were fixed before testing</h3>
             <p className="prose">
               Three thresholds per classifier were computed on out-of-fold
               development scores at fixed true-positive retention targets of
@@ -335,7 +335,7 @@ export function Protocol() {
             </p>
           </li>
           <li>
-            <h3>The coordinate convention</h3>
+            <h3>How positions are recorded</h3>
             <p className="prose">
               The candidate table’s columns named <code>(z, y, x)</code> index
               the volume array as <code>array[x, y, z]</code>. This was
@@ -349,7 +349,7 @@ export function Protocol() {
             </p>
           </li>
           <li>
-            <h3>What is recorded, not computed</h3>
+            <h3>Results that are read from files</h3>
             <p className="prose">
               This console is a viewer over frozen outputs. The trained
               weights exist and inference works, but a five-fold 3D U-Net over
@@ -372,7 +372,7 @@ export function Exports() {
   return (
     <>
       <section className="section tight">
-        <h2>Exports and references</h2>
+        <h2>Data files and references</h2>
         <p className="lede">
           The underlying tables, as CSV. Everything in this console is read
           from these files; nothing is computed in the browser and no figure
@@ -454,7 +454,7 @@ export function Exports() {
       </section>
 
       <section className="section">
-        <header><h2>Cited literature</h2></header>
+        <header><h2>References</h2></header>
         <ul className="refs">
           <li>
             Vlak MHM, Algra A, Brandenburg R, Rinkel GJE. Prevalence of

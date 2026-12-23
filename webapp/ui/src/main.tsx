@@ -3,9 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { startCursorGlow } from './ui/cursorGlow';
 
-/* Newsreader Variable - SIL Open Font Licence, self-hosted. Loaded before
-   the tokens so --serif resolves to a face that is actually present. */
-import '@fontsource-variable/newsreader';
+/* Mona Sans - SIL Open Font Licence, self-hosted, with its width axis. */
+import '@fontsource-variable/mona-sans/wdth.css';
 
 import './styles/tokens.css';
 import './styles/base.css';

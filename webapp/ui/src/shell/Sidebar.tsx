@@ -1,55 +1,62 @@
-import { useEffect, useRef, useState } from 'react';
-import { JOURNEY_GROUPS, PRIMARY_LINKS, byId } from './routes';
-import { Icon } from './Icon';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { PRIMARY_LINKS, byId } from './routes';
+import { Icon, NavIcon } from './Icon';
 
-/* The journey rail.
+/* The rail: five pages for everyone, two for detail. It opens and closes; the
+ * choice is remembered, and until one is made it starts closed on narrower
+ * screens so the page keeps its room.
  *
- * Six steps in reading order, under four headings that say what each group
- * of steps is for. JourneyNext walks the same list at the foot of every
- * page, so the rail and the "Next - 0n of 06" footer cannot disagree.
- *
- * Reconstructed. The original source for this file was lost; the markup
- * here is written against the class names in styles/journey.css, which
- * survived, so the presentation is the one that stylesheet describes.
+ * One white pill slides between them. It is a single element moved to the current
+ * link rather than a background on each, so the eye is carried from where
+ * the reader was to where they are.
  *
  * Below 900px the rail is hidden and a fixed bar opens the same list in a
  * modal drawer.
  */
-function Steps({ route, onNavigate }: { route: string; onNavigate?: () => void }) {
+function Links({ route, onNavigate }: { route: string; onNavigate?: () => void }) {
+  const nav = useRef<HTMLElement>(null);
+  const pill = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const host = nav.current!, mark = pill.current!;
+    const place = () => {
+      const on = host.querySelector<HTMLElement>('[aria-current]');
+      mark.style.opacity = on ? '1' : '0';
+      if (!on) return;
+      mark.style.height = `${on.offsetHeight}px`;
+      mark.style.transform = `translateY(${on.offsetTop}px)`;
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(host);
+    return () => ro.disconnect();
+  }, [route]);
+
+  const link = (item: (typeof PRIMARY_LINKS)[number]) => (
+    <a key={item.id} href={`#${item.id}`} onClick={onNavigate}
+       aria-current={route === item.id ? 'page' : undefined}>
+      <NavIcon name={item.icon} />
+      <span>{item.title}</span>
+    </a>
+  );
   return (
-    <nav className="journey-nav" aria-label="Research walkthrough">
-      {JOURNEY_GROUPS.map(group => (
-        <div key={group.label}>
-          <p className="rail-caption eyebrow">{group.label}</p>
-          {group.ids.map(id => {
-            const link = PRIMARY_LINKS.find(item => item.id === id);
-            if (!link) return null;
-            const index = PRIMARY_LINKS.indexOf(link) + 1;
-            return (
-              <a key={id} href={`#${id}`} onClick={onNavigate}
-                 aria-current={route === id ? 'page' : undefined}>
-                <Icon name={link.icon} size={17} />
-                <span>{link.title}<small>{String(index).padStart(2, '0')} · {link.caption}</small></span>
-              </a>
-            );
-          })}
-        </div>
-      ))}
+    <nav className="rail-nav" aria-label="Pages" ref={nav}>
+      <span className="rail-pill" ref={pill} aria-hidden="true" />
+      {PRIMARY_LINKS.filter(item => !item.depth).map(link)}
+      <p>More detail</p>
+      {PRIMARY_LINKS.filter(item => item.depth).map(link)}
     </nav>
   );
 }
 
 const Brand = () => (
-  <a className="brand" href="#overview">
-    <span className="brand-mark"><Icon name="scan" size={18} /></span>
-    <span className="brand-text">
-      <strong>FP-Reduction</strong>
-      <small>Aneurysm research</small>
-    </span>
+  <a className="brand" href="#start" aria-label="Start here">
+    <img className="brand-mark" src="/static/app/logo.png" alt="" width={44} height={44} />
+    <strong>Reducing false positives in TOF-MRA aneurysm detection</strong>
   </a>
 );
 
-export function Sidebar({ route }: { route: string }) {
+export function Sidebar({ route, closed, onToggle }: { route: string; closed: boolean; onToggle: () => void }) {
   const here = byId(route);
   const drawer = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -64,31 +71,34 @@ export function Sidebar({ route }: { route: string }) {
 
   return (
     <>
-      <header className="journey-rail">
-        <Brand />
-        <Steps route={route} />
-        <p className="journey-rail-footer">
-          <Icon name="info" size={15} />
-          Research use only
-        </p>
+      <header className="rail">
+        <div className="rail-top">
+          <Brand />
+          <button type="button" className="rail-toggle" onClick={onToggle} aria-expanded={!closed}
+                  aria-label={closed ? 'Open the menu' : 'Close the menu'} title={closed ? 'Open the menu' : 'Close the menu'}>
+            <Icon name="sidebar" size={19} /></button>
+        </div>
+        <Links route={route} />
+        <span className="rail-space" />
+        <div className="rail-note"><b>Research only</b><p><strong>Not for diagnosis</strong>Results from public, anonymised scans.</p></div>
       </header>
 
-      <div className="journey-mobile-bar">
-        <a href="#overview">{here?.title ?? 'FP-Reduction'}</a>
-        <button type="button" className="btn" onClick={() => setOpen(true)}>
+      <div className="mobile-bar">
+        <a href="#start">{here?.title ?? 'Start here'}</a>
+        <button type="button" className="btn ghost sm" onClick={() => setOpen(true)}>
           <Icon name="list" size={16} /> Menu
         </button>
       </div>
 
-      <dialog className="journey-drawer" ref={drawer}
+      <dialog className="rail-drawer" ref={drawer} aria-label="Pages"
               onClose={() => setOpen(false)}
               onClick={event => { if (event.target === drawer.current) setOpen(false); }}>
-        <div className="journey-drawer-inner">
-          <button type="button" className="btn drawer-close" onClick={() => setOpen(false)}>
+        <div>
+          <button type="button" className="btn ghost sm" onClick={() => setOpen(false)}>
             <Icon name="close" size={16} /> Close
           </button>
           <Brand />
-          <Steps route={route} onNavigate={() => setOpen(false)} />
+          {open && <Links route={route} onNavigate={() => setOpen(false)} />}
         </div>
       </dialog>
     </>

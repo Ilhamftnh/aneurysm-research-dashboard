@@ -61,16 +61,14 @@ MA_2020_MIN_VOXELS = 11
 DEFAULT_SECONDS_PER_CANDIDATE = 6.0
 
 LEVEL_NOTES = {
-    "candidate": "Every proposed region classified as kept or rejected. All "
-                 "four cells defined: a rejected false candidate is a true "
-                 "negative.",
-    "lesion": "Detection, not classification. A lesion is found if any "
-              "retained candidate matches it. True negatives are undefined "
-              "at this level and are not reported.",
-    "scan": "A scan is flagged if any candidate survives. Specificity needs "
-            "control scans; the external cohort has none.",
-    "patient": "As scan level, grouped by person. Two internal test patients "
-               "were imaged twice.",
+    "candidate": "Every spot the 3D U-Net marked, kept or removed.",
+    "lesion": "An aneurysm is found if at least one candidate on it is kept. "
+              "There is no such thing as a healthy aneurysm, so true "
+              "negatives cannot be counted.",
+    "scan": "A scan is marked if at least one candidate is left on it. "
+            "Specificity needs healthy scans. Royal Brisbane has none.",
+    "patient": "The same as for scans, but each person is counted once. Two "
+               "people in the Lausanne test set were scanned twice.",
 }
 
 METRIC_DEFS = [
@@ -104,12 +102,12 @@ METRIC_DEFS = [
      "note": "The number a radiologist actually feels, which is why it is "
              "reported instead of specificity."},
     {"name": "FP rejected", "level": "candidate",
-     "plain": "How many of the detector's wrong detections did the filter "
+     "plain": "How many of the 3D U-Net's wrong detections did the filter "
               "remove?",
      "formula": "1 - (false retained / false proposed)",
      "numerator": "false candidates the filter discarded",
-     "denominator": "false candidates the detector proposed",
-     "note": "Measured against the detector's own output, not against some "
+     "denominator": "false candidates the 3D U-Net proposed",
+     "note": "Measured against the 3D U-Net's own output, not against some "
              "other system's."},
     {"name": "F1", "level": "candidate",
      "plain": "One number balancing precision against sensitivity.",

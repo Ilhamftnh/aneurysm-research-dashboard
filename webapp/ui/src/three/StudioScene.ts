@@ -23,7 +23,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { Candidate, Clf, Geometry, Setting } from '../api';
 
 const C = {
-  canvas: 0x192124,
+  canvas: 0x0B171C,
   /* Near-neutral bone rather than arterial red. This is imaging data, not
      an anatomical illustration, and the two must not share a colour — the
      teaching scene's vessels are red precisely so that a reader can tell
@@ -36,9 +36,9 @@ const C = {
   /* An annotated aneurysm the detector never proposed. It has no candidate
      record and no score - only a position from the expert mask. */
   gtMissed: 0xA32A1E,
-  tpRetained: 0x1E6B3C,
+  tpRetained: 0xB5D3E3,
   tpRejected: 0xA32A1E,
-  fpRetained: 0xBD8B55,
+  fpRetained: 0xE58F88,
   fpRejected: 0x4C565B,
   selected: 0x0E5E73,
 };

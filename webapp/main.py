@@ -321,15 +321,17 @@ def scan_slice(subject_id: str, plane: str = Query("axial"),
                index: int | None = Query(None),
                lo: float = Query(1.0, ge=0.0, le=49.0),
                hi: float = Query(99.5, ge=51.0, le=100.0),
-               zoom: int = Query(1, ge=1, le=6)):
-    """One rendered slice.
+               zoom: int = Query(1, ge=1, le=6),
+               slab: int = Query(0, ge=0, le=20),
+               gamma: float = Query(1.0, ge=0.5, le=4.0)):
+    """One rendered slice, or a thin slab of `slab` slices either side.
 
     Returns an image, so a failure cannot be reported in the body the way the
     JSON endpoints do. The reason goes in a response header instead, and the
     frontend reads it to show a message rather than a broken image icon.
     """
     try:
-        png, info = imaging.slice_png(subject_id, plane, index, lo, hi, zoom)
+        png, info = imaging.slice_png(subject_id, plane, index, lo, hi, zoom, slab, gamma)
     except imaging.VolumeError as exc:
         return Response(status_code=404, content=str(exc),
                         media_type="text/plain",
@@ -426,7 +428,7 @@ def pipeline():
          "Divide into cross-validation folds and a held-out test set, keeping "
          "every scan of one person on the same side.",
          "src/make_splits.py", "data/splits/folds.json"),
-        ("Train the detector",
+        ("Train the 3D U-Net",
          f"Fit {config.N_FOLDS} 3D U-Nets on {config.PATCH_SIZE[0]}-cubed "
          f"patches with a recall-weighted loss.",
          "src/train_unet.py,src/unet3d.py,src/patch_dataset.py",
@@ -437,7 +439,7 @@ def pipeline():
          "src/inference.py", "results/predictions/*.csv"),
         ("Extract candidate features",
          "Compute PyRadiomics shape and texture per candidate, then add the "
-         "detector's own confidence and an anatomical location prior.",
+         "3D U-Net's own confidence and an anatomical location prior.",
          "src/extract_radiomics.py,src/spatial_prior.py",
          "features/radiomics_*.csv"),
         ("Select features",
@@ -511,7 +513,7 @@ EXPORTABLE = {
         "The final feature set with LASSO coefficients and selection "
         "stability.",
     "fact_candidates.csv":
-        "One row per candidate: coordinates, detector confidence, classifier "
+        "One row per candidate: coordinates, 3D U-Net confidence, classifier "
         "scores, retention decision at each operating point, and the "
         "reference label where one exists.",
     "fact_scans.csv":
@@ -616,6 +618,17 @@ def scan_geometry(subject_id: str):
         return unavailable(str(exc))
     g["candidates"] = geometry.candidate_points(subject_id)
     return ok(g)
+
+
+@app.get("/api/scan/{subject_id}/arteries")
+def scan_arteries(subject_id: str):
+    """The scan as one byte per voxel with arteries made brighter (display only)."""
+    try:
+        body = imaging.artery_volume(subject_id)
+    except imaging.VolumeError as exc:
+        return Response(status_code=404, content=str(exc), media_type="text/plain")
+    return Response(body, media_type="application/octet-stream", headers={
+        "Content-Encoding": "gzip", "Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/api/scan/{subject_id}/trace")

@@ -179,7 +179,11 @@ export function Rupture() {
     setPlaying(false);
     tl.current?.progress(v);
   }
-  function jump(b: Beat) { seek(b.at + 0.004); }
+  /* Lands late in the chapter, where the thing it names has happened. */
+  function jump(b: Beat) {
+    const i = BEATS.indexOf(b), end = BEATS[i + 1]?.at ?? 1;
+    seek(i === 0 ? 0 : b.at + (end - b.at) * 0.8);
+  }
 
   const beat = beatAt(p);
 
@@ -252,7 +256,7 @@ export function Rupture() {
           not predict whether or when any particular aneurysm will rupture.
         </Note>
 
-        <Disclosure summary="Does every aneurysm end this way?">
+        <Disclosure summary="Do all aneurysms burst?">
           <p>
             No, and this is the thing most worth taking away. Most unruptured
             aneurysms never rupture. Whether one is likely to is judged from
@@ -263,7 +267,7 @@ export function Rupture() {
           </p>
         </Disclosure>
 
-        <Disclosure summary="What does this have to do with the detector?">
+        <Disclosure summary="How this project relates to burst aneurysms">
           <p>
             Nothing, directly, and the separation is deliberate. This page is
             anatomy. The detection results elsewhere in this dashboard are

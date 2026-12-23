@@ -1,38 +1,41 @@
-/* Plain-language names for the recorded systems.
+/* One name for each thing, used on every page.
  *
- * "Hybrid-RF · Aggressive" is the thesis's own key, and examiners use it, so
- * it stays. But it is two pieces of jargon joined by a dot, and a visitor
- * reaching this dashboard from the poster's QR code can decode neither half.
- * Every page therefore shows the short name AND this gloss, never the short
- * name alone.
+ *   Stage 1            3D U-Net                 "3D U-Net only" = no filter
+ *   Stage 2            radiomics filter         Random Forest or SVM
+ *   Setting            Conservative / Primary / Aggressive
  *
- * One module, so the two pages that name a system cannot drift into
- * describing the same configuration differently.
+ * The API keeps the thesis's keys (Baseline, Hybrid-RF, Hybrid-SVM); they are
+ * turned into these names in one place, here.
  */
-import type { MatrixRow } from './api';
+import type { MatrixRow, Setting } from './api';
 
-const SETTING_PLAIN: Record<string, string> = {
-  Conservative: 'lightest setting',
-  Primary: 'planned setting',
-  Aggressive: 'strictest setting',
+export const NO_FILTER = '3D U-Net only';
+export const WITH_FILTER = '3D U-Net + radiomics filter';
+export const SETTING_NAME: Record<Setting, string> = { conservative: 'Conservative', primary: 'Primary', aggressive: 'Aggressive' };
+export const SETTING_NOTE: Record<Setting, { keep: string; plain: string }> = {
+  conservative: { keep: '100%', plain: 'Most careful. Removes the fewest candidates.' },
+  primary: { keep: '95%', plain: 'In the middle. The main setting, chosen before testing.' },
+  aggressive: { keep: '90%', plain: 'Strictest. Removes the most candidates.' },
 };
+export const MODEL_NAME = { rf: 'Random Forest', svm: 'SVM' } as const;
 
-/** The short name, as the thesis tables key it. */
-export function systemName(row: MatrixRow) {
-  if (row.family === 'baseline') return 'Baseline (3D U-Net)';
-  if (row.family === 'prior-art') return 'Volume rule';
-  return (row.family === 'rf' ? 'Hybrid-RF' : 'Hybrid-SVM') + ' · ' + row.setting;
+export function systemName(row: Pick<MatrixRow, 'family' | 'setting'>) {
+  if (row.family === 'baseline') return NO_FILTER;
+  if (row.family === 'prior-art') return '3D U-Net + size rule';
+  return `3D U-Net + ${row.family === 'rf' ? 'Random Forest' : 'SVM'}, ${row.setting}`;
 }
-
-/** The same system, said without the shorthand. */
+/** Short form for chart labels. */
+export function systemShort(row: Pick<MatrixRow, 'family' | 'setting'>) {
+  if (row.family === 'baseline') return NO_FILTER;
+  if (row.family === 'prior-art') return 'Size rule';
+  return `${row.family === 'rf' ? 'Random Forest' : 'SVM'}, ${row.setting}`;
+}
 export function systemPlain(row: MatrixRow) {
-  if (row.family === 'baseline') return 'the detector on its own, with no filter';
-  if (row.family === 'prior-art') return 'a plain size rule instead of a filter';
-  const engine = row.family === 'rf' ? 'Random Forest filter' : 'support-vector filter';
-  return `${engine}, ${SETTING_PLAIN[row.setting] ?? row.setting.toLowerCase()}`;
+  if (row.family === 'baseline') return 'the 3D U-Net on its own, with no filter';
+  if (row.family === 'prior-art') return 'a size rule instead of a radiomics filter';
+  const key = row.setting.toLowerCase() as Setting;
+  return SETTING_NOTE[key]?.plain ?? row.setting;
 }
-
-/** Just the threshold, for places that already name the classifier. */
 export function settingPlain(setting: string) {
-  return SETTING_PLAIN[setting] ?? setting.toLowerCase();
+  return SETTING_NOTE[setting.toLowerCase() as Setting]?.plain ?? setting;
 }

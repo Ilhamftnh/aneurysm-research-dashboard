@@ -86,7 +86,7 @@ export function ScanGuide() {
             around the brain.</p>
           <p className="guide-handoff">
             That is as much as this page needs. The illustrated version — where the arteries run,
-            how a wall gives way, and what this project’s detector is looking for — is seven short
+            how a wall gives way, and what the 3D U-Net looks for — is seven short
             steps on its own page.
           </p>
           <a className="btn primary" href="#aneurysms/aneurysm">Understanding aneurysms</a>
@@ -123,7 +123,7 @@ export function ScanGuide() {
             <p className="guide-plane-description" aria-live="polite">
               <strong>{plane.name} · {plane.view}</strong>{' '}{plane.description}
             </p>
-            <h3>Use the letters to find your bearings</h3>
+            <h3>What the letters on the scan mean</h3>
             <dl className="guide-direction-list">
               <div><dt>L / R</dt><dd>The person’s left / right</dd></div>
               <div><dt>A / P</dt><dd>Front / back of the head</dd></div>
@@ -135,7 +135,7 @@ export function ScanGuide() {
       </section>
 
       <section className="guide-interpretation" aria-labelledby="guide-interpretation-title">
-        <h2 id="guide-interpretation-title">What the scan and its marks show</h2>
+        <h2 id="guide-interpretation-title">What the marks on the scan mean</h2>
         <dl>
           <div>
             <dt>Bright areas</dt>
@@ -143,11 +143,11 @@ export function ScanGuide() {
           </div>
           <div>
             <dt>Computer flag</dt>
-            <dd>A location the computer marked for a closer look. In the study results, a false alarm is a flag without a matching expert reference mark.</dd>
+            <dd>A spot the 3D U-Net marked for checking. If it is not an aneurysm, it is a false positive.</dd>
           </div>
           <div>
             <dt>Expert reference mark</dt>
-            <dd>A recorded location of an aneurysm in the original research dataset. It gives the study a known location to compare with the computer’s flags.</dd>
+            <dd>A recorded location of an aneurysm in the original research dataset. It gives the study a known location to compare with the marks of the 3D U-Net.</dd>
           </div>
         </dl>
       </section>

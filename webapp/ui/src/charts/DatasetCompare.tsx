@@ -1,15 +1,15 @@
 /* The same system on both hospitals' scans, one small multiple per measure.
  *
- * The two measures are deliberately NOT on one axis. False alarms per scan is
+ * The two measures are deliberately NOT on one axis. False positives per scan is
  * a count that runs to about 30; sensitivity is a percentage. Drawing them
  * against a shared scale would make a 20-point sensitivity collapse look like
- * a rounding error beside a 26-point drop in false alarms. Each panel
+ * a rounding error beside a 26-point drop in false positives. Each panel
  * therefore carries its own scale and its own "which way is better" label.
  *
  * Both stages are shown for each cohort, because the external sensitivity
- * drop is not all the filter's doing: the detector itself finds far less on
+ * drop is not all the filter's doing: the 3D U-Net itself finds far less on
  * the external scans before any filtering happens. Showing only the filtered
- * figure would charge the filter for the detector's domain shift.
+ * figure would charge the filter for the 3D U-Net's domain shift.
  *
  * Values are labelled on every bar, so no reading of this chart depends on
  * judging a length, on a tooltip, or on telling two colours apart.
@@ -41,10 +41,9 @@ export function DatasetCompare({ pairs, setting }:
   const panels: Panel[] = [
     {
       key: 'fp',
-      title: 'False alarms per scan',
+      title: 'False positives per scan',
       better: 'Lower is better',
-      counts: 'Flagged regions that are not aneurysms, divided by the number '
-        + 'of scans in that cohort.',
+      counts: 'Candidates that are not aneurysms, divided by the number of scans.',
       read: r => {
         const v = r.fp_per_scan ?? 0;
         return { v, share: v / fpMax, label: fmt(v, 2) };
@@ -54,8 +53,7 @@ export function DatasetCompare({ pairs, setting }:
       key: 'sens',
       title: 'Aneurysms found',
       better: 'Higher is better',
-      counts: 'Annotated aneurysms with a matching flagged region, out of all '
-        + 'annotated aneurysms in that cohort.',
+      counts: 'Aneurysms that are still marked, out of all aneurysms in the test set.',
       read: r => {
         const v = r.sensitivity_pct ?? 0;
         return {
@@ -78,8 +76,8 @@ export function DatasetCompare({ pairs, setting }:
 
           {pairs.map(p => {
             const stages = [
-              { k: 'Detector alone', r: p.baseline, cls: 'base' },
-              { k: `After filter (${setting})`, r: p.filtered, cls: 'filt' },
+              { k: '3D U-Net only', r: p.baseline, cls: 'base' },
+              { k: setting === 'Reference' ? 'This system' : `With the filter (${setting})`, r: p.filtered, cls: 'filt' },
             ];
             return (
               <div className="dcmp-group" key={p.cohort}>

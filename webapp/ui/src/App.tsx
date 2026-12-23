@@ -1,57 +1,60 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Sidebar } from './shell/Sidebar';
-import { DATASETS, DEFAULT_ROUTE, PRIMARY_LINKS, byId, parseHash } from './shell/routes';
+import { DATASETS, DEFAULT_ROUTE, byId, parseHash } from './shell/routes';
 import { DatasetCtx } from './ui/primitives';
 import { JourneyNext } from './shell/JourneyNext';
 import type { Dataset } from './api';
 import { PAGES } from './pages';
+import { TermTips } from './terms/TermTips';
+import './terms/terms.css';
 
 /* Pages that write their own visible <h1>. Everything else gets the route
-   title as a hidden one, so no page is left without a first-level heading —
-   and no page ends up with two of them. */
-const OWN_H1 = new Set(['research', 'overview', 'studio', 'dataset', 'scan-guide', 'aneurysms']);
+   title as one in the bar above it. */
+const OWN_H1 = new Set(['start', 'overview', 'studio', 'dataset', 'scan-guide', 'aneurysms', 'comparison', 'radiomics']);
 
-/* What the toolbar says.
- *
- * It used to repeat the route title, which on a phone put the same words on
- * screen three times over: once in the fixed mobile bar, once here, and
- * once as the page's own <h1>. Repetition that close together reads as a
- * rendering fault rather than as emphasis.
- *
- * For the six walkthrough steps the bar now carries the position instead —
- * "03 of 06 · What the filter achieved" — which is the one thing none of
- * the other two say. Pages outside the walkthrough have no such position
- * and no visible <h1> of their own, so there the title is still the right
- * thing to show and is not a duplicate of anything. */
-function toolbarLabel(route: string, title: string) {
-  const step = PRIMARY_LINKS.findIndex(link => link.id === route);
-  if (step < 0) return { text: title, strong: true };
-  const n = String(step + 1).padStart(2, '0');
-  const total = String(PRIMARY_LINKS.length).padStart(2, '0');
-  return { text: `${n} of ${total} · ${PRIMARY_LINKS[step].caption}`, strong: false };
-}
+/* Pages that place the choice of dataset among their own controls. */
+const OWN_SCOPE = new Set(['studio']);
 
 export function App() {
   const [{ route, sub }, setLocation] = useState(() => parseHash(location.hash));
   const [dataset, setDataset] = useState<Dataset>('internal');
+  /* The rail: the reader's choice if there is one, else closed where the
+     window is narrow. */
+  const [rail, setRail] = useState<string | null>(() => { try { return localStorage.getItem('rail'); } catch { return null; } });
+  const [narrow, setNarrow] = useState(() => matchMedia('(max-width: 1240px)').matches);
+  useEffect(() => {
+    const q = matchMedia('(max-width: 1240px)'), on = () => setNarrow(q.matches);
+    q.addEventListener('change', on); return () => q.removeEventListener('change', on);
+  }, []);
+  const closed = rail ? rail === 'closed' : narrow;
+  const toggleRail = () => { const next = closed ? 'open' : 'closed'; setRail(next); try { localStorage.setItem('rail', next); } catch { /* private window */ } };
   const content = useRef<HTMLElement>(null);
   const lastRoute = useRef(route);
 
+  /* A change of page is one movement: the old page leaves as the new one
+     arrives, and the rail stays put. Browsers without view transitions, and
+     readers who asked for less motion, get the new page at once. */
   useEffect(() => {
-    const onHash = () => setLocation(parseHash(location.hash));
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const onHash = () => {
+      const next = parseHash(location.hash);
+      if (next.route === lastRoute.current) { setLocation(next); return; }
+      lastRoute.current = next.route;
+      const swap = () => {
+        flushSync(() => setLocation(next));
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        content.current?.focus({ preventScroll: true });
+      };
+      const doc = document as Document & { startViewTransition?: (run: () => void) => unknown };
+      if (doc.startViewTransition && !calm.matches) doc.startViewTransition(swap);
+      else swap();
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  useEffect(() => {
-    if (lastRoute.current === route) return;
-    lastRoute.current = route;
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    content.current?.focus({ preventScroll: true });
-  }, [route]);
-
   const current = byId(route)!;
-  const label = toolbarLabel(route, current.title);
   const Page = PAGES[route] ?? PAGES[DEFAULT_ROUTE];
   const context = useMemo(() => ({ dataset, setDataset }), [dataset]);
 
@@ -62,42 +65,37 @@ export function App() {
         content.current?.focus();
       }}>Skip to content</a>
 
-      <div className="shell">
-        <Sidebar route={route} />
+      <div className={closed ? 'shell rail-closed' : 'shell'}>
+        <Sidebar route={route} closed={closed} onToggle={toggleRail} />
         <div className="main">
-          <div className="toolbar" role="region" aria-label="Page and dataset">
-            <p className={'toolbar-title' + (label.strong ? '' : ' is-step')}>
-              <span className="vh">{current.title}. </span>
-              {label.text}
-            </p>
-            {current.scoped && (
-              <label className="toolbar-dataset">
-                <span>Dataset</span>
-                <select value={dataset} onChange={event => setDataset(event.target.value as Dataset)}>
-                  {DATASETS.map(item => (
-                    <option key={item.key} value={item.key}>
-                      {item.name} ({item.detail.toLowerCase()})
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-          </div>
+          {((current.scoped && !OWN_SCOPE.has(route)) || !OWN_H1.has(route)) && (
+            <div className="toolbar">
+              {!OWN_H1.has(route) && <h1>{current.title}</h1>}
+              {current.scoped && (
+                <label className="toolbar-dataset">
+                  <span>Scans from</span>
+                  <select value={dataset} onChange={event => setDataset(event.target.value as Dataset)}>
+                    {DATASETS.map(item => (
+                      <option key={item.key} value={item.key}>{item.name} ({item.detail.toLowerCase()})</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+          )}
 
           <main className="content" id="main" tabIndex={-1} ref={content}>
             <div className="page" key={route}>
-              {!OWN_H1.has(route) && (
-                <h1 className="vh">{current.title}</h1>
-              )}
               <Page sub={sub} />
               <JourneyNext route={route} />
             </div>
             <footer className="research-footer">
-              This demo shows recorded research results on previously collected scans. For research and education only.
+              Recorded research results on public, anonymised scans. For research and education only, not for diagnosis.
             </footer>
           </main>
         </div>
       </div>
+      <TermTips />
     </DatasetCtx.Provider>
   );
 }

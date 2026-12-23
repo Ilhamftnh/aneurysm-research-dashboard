@@ -1,4 +1,4 @@
-/* Horizontal bar chart of false alarms per scan, across configurations.
+/* Horizontal bar chart of false positives per scan, across configurations.
  *
  * Horizontal because the category labels are long ("Hybrid-SVM —
  * Conservative") and rotating them would make them harder to read than the
@@ -12,6 +12,7 @@
  */
 import { useState } from 'react';
 import { fmt, pct, type MatrixRow } from '../api';
+import { systemName, systemShort } from '../naming';
 import { seriesColour } from './series';
 
 export function FpBarChart({ rows, selected, onSelect }: {
@@ -34,11 +35,11 @@ export function FpBarChart({ rows, selected, onSelect }: {
            rather than as an aria-label, so the button's name is its own
            visible text plus this, and the two can never disagree. */
         const spoken =
-          `false alarms per scan, ` +
+          `false positives per scan, ` +
           `sensitivity ${pct(r.sensitivity_pct)}, ` +
           `precision ${pct(r.precision_pct)}` +
           (r.fp_rejected_pct == null ? ', no filter applied'
-            : `, ${pct(r.fp_rejected_pct)} of false alarms rejected`);
+            : `, ${pct(r.fp_rejected_pct)} of false positives removed`);
 
         return (
           <button key={r.label} type="button"
@@ -50,27 +51,26 @@ export function FpBarChart({ rows, selected, onSelect }: {
                   onBlur={() => setHover(null)}
                   onClick={() => onSelect(r.label)}>
             <span className="bar-label">
-              <span className="m">{r.model.replace(/ \(.*\)/, '')}</span>
-              <span className="s">{r.setting}</span>
+              <span className="m">{systemShort(r)}</span>
             </span>
             <span className="bar-track">
               <span className="bar-fill"
                     style={{ width: `${w}%`,
-                             background: seriesColour(r) }} />
+                             background: seriesColour(on) }} />
             </span>
             <span className="bar-value num">{fmt(v, 2)}</span>
             <span className="vh"> {spoken}</span>
 
             {hot && (
               <span className="bar-tip glass" role="presentation">
-                <strong>{r.label}</strong>
+                <strong>{systemName(r)}</strong>
                 <span className="g">
-                  <span>False alarms / scan</span><b className="num">{fmt(v, 2)}</b>
+                  <span>False positives / scan</span><b className="num">{fmt(v, 2)}</b>
                   <span>Sensitivity</span>
                   <b className="num">{pct(r.sensitivity_pct)}</b>
                   <span>Precision</span>
                   <b className="num">{pct(r.precision_pct)}</b>
-                  <span>FP rejected</span>
+                  <span>False positives removed</span>
                   <b className="num">
                     {r.fp_rejected_pct == null ? 'n/a'
                       : pct(r.fp_rejected_pct)}</b>

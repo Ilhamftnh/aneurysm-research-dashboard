@@ -14,13 +14,9 @@
  */
 import * as THREE from 'three';
 
-export const RINGS = 260;
-export const SEGS = 56;
-
 const T0 = 0.47;          // where the aneurysm sits along the parent vessel
-const SIGMA_T = 0.055;    // its extent along the vessel
-const SIGMA_A = 1.05;     // its extent around the circumference (radians)
-const DOME_HEIGHT = 5.6;  // mm of outward displacement at full bulge
+const SAC_R = 2.8;        // mm: a 5.6 mm sac
+const SAC_LIFT = 2.45;    // mm from the artery wall to the centre of the sac
 
 export const BULGE_DIR = new THREE.Vector3(0.12, 1, 0.22).normalize();
 
@@ -38,119 +34,217 @@ export function centreline(): THREE.CatmullRomCurve3 {
 
 const radiusAt = (t: number) => 1.6 - 0.38 * t;
 
-function angDist(a: number, b: number) {
-  const d = Math.abs(a - b) % (Math.PI * 2);
-  return d > Math.PI ? Math.PI * 2 - d : d;
-}
-
-function bulgeAt(t: number, theta: number) {
-  const dt = (t - T0) / SIGMA_T;
-  const da = angDist(theta, Math.PI * 0.5) / SIGMA_A;
-  return DOME_HEIGHT * Math.exp(-0.5 * (dt * dt + da * da));
-}
-
-/* The vessel wall.
- *
- * The aneurysm is a localised outward displacement of the artery's own
- * surface, not a sphere placed against a tube. That is what a saccular
- * aneurysm is — the wall balloons outward at a weak point, and the narrowing
- * where the balloon meets the parent vessel is the neck. Building it this way
- * gets three things a boolean union would not: a continuous lumen with no
- * seam at any camera angle, a neck that emerges from the geometry rather than
- * being modelled separately, and a healthy state that is the same mesh at a
- * different parameter value — so morphing between them cannot move anything
- * except the wall.
- */
-export function vesselGeometry(): THREE.BufferGeometry {
-  const curve = centreline();
-  const frames = curve.computeFrenetFrames(RINGS - 1, false);
-  const pos: number[] = [], bulged: number[] = [], field: number[] = [];
-  const uv: number[] = [], idx: number[] = [];
-
-  for (let i = 0; i < RINGS; i++) {
-    const t = i / (RINGS - 1);
-    const P = curve.getPointAt(t);
-    const N = frames.normals[Math.min(i, frames.normals.length - 1)];
-    const B = frames.binormals[Math.min(i, frames.binormals.length - 1)];
-    const r = radiusAt(t);
-
-    for (let j = 0; j <= SEGS; j++) {
-      const th = (j / SEGS) * Math.PI * 2;
-      const cx = Math.cos(th), sy = Math.sin(th);
-      const bx = P.x + r * (cx * N.x + sy * B.x);
-      const by = P.y + r * (cx * N.y + sy * B.y);
-      const bz = P.z + r * (cx * N.z + sy * B.z);
-      const b = bulgeAt(t, th);
-      pos.push(bx, by, bz);
-      bulged.push(bx + BULGE_DIR.x * b, by + BULGE_DIR.y * b,
-                  bz + BULGE_DIR.z * b);
-      field.push(b / DOME_HEIGHT);
-      uv.push(j / SEGS, t);
-    }
-  }
-
-  for (let i = 0; i < RINGS - 1; i++) {
-    for (let j = 0; j < SEGS; j++) {
-      const a = i * (SEGS + 1) + j;
-      const b = a + SEGS + 1;
-      idx.push(a, b, a + 1, b, b + 1, a + 1);
-    }
-  }
-
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('aPosBulged', new THREE.Float32BufferAttribute(bulged, 3));
-  g.setAttribute('aField', new THREE.Float32BufferAttribute(field, 1));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  return g;
-}
-
 /* Daughter branches. A bifurcation is not decoration here: it is where
    saccular aneurysms arise and where the detector produces most of its false
    alarms, so it is the anatomy the whole project is about. */
-export function branchGeometry(): THREE.BufferGeometry {
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-1.2, 0.9, 1.4),
-    new THREE.Vector3(2.0, -3.4, 4.2),
-    new THREE.Vector3(4.6, -8.2, 7.4),
-    new THREE.Vector3(5.6, -13.6, 9.6),
-  ], false, 'catmullrom', 0.4), 90, 0.92, 28, false);
+const branchA = () => new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-0.4, 1.1, 1.5),
+  new THREE.Vector3(2.0, -3.4, 4.2),
+  new THREE.Vector3(4.6, -8.2, 7.4),
+  new THREE.Vector3(5.6, -13.6, 9.6),
+], false, 'catmullrom', 0.4);
+
+const branchB = () => new THREE.CatmullRomCurve3([
+  new THREE.Vector3(1.6, 1.2, 1.4),
+  new THREE.Vector3(5.6, 2.6, -3.2),
+  new THREE.Vector3(9.0, 3.2, -7.8),
+  new THREE.Vector3(11.4, 1.6, -12.0),
+], false, 'catmullrom', 0.4);
+
+/* ----------------------------------------------- one continuous surface
+ *
+ * The artery, its branches and the sac are one distance field: distance to
+ * each tube, and to a sphere on the wall, joined with a smooth minimum. The
+ * surface is where that field is zero. So the branches grow out of the
+ * parent with no seam at any camera angle, and the sac is round, with a
+ * narrower neck where it meets the artery.
+ *
+ * `m` is how far the sac has formed. At 0 the sphere has shrunk to nothing
+ * inside the artery, which leaves a healthy wall. */
+type Tube = { p: Float32Array; r: Float32Array; n: number };
+
+function tube(curve: THREE.Curve<THREE.Vector3>, n: number,
+              radius: (t: number) => number): Tube {
+  const p = new Float32Array(n * 3), r = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const v = curve.getPointAt(i / (n - 1));
+    p.set([v.x, v.y, v.z], i * 3);
+    r[i] = radius(i / (n - 1));
+  }
+  return { p, r, n };
 }
 
-export function branch2Geometry(): THREE.BufferGeometry {
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-    new THREE.Vector3(1.0, 0.8, 0.6),
-    new THREE.Vector3(5.2, 2.6, -3.2),
-    new THREE.Vector3(9.0, 3.2, -7.8),
-    new THREE.Vector3(11.4, 1.6, -12.0),
-  ], false, 'catmullrom', 0.4), 80, 0.78, 24, false);
+function tubeDistance(q: Tube, x: number, y: number, z: number) {
+  let best = 1e9;
+  for (let i = 0; i < q.n - 1; i++) {
+    const o = i * 3, p = q.p;
+    const ax = p[o], ay = p[o + 1], az = p[o + 2];
+    const bx = p[o + 3] - ax, by = p[o + 4] - ay, bz = p[o + 5] - az;
+    const h = Math.min(1, Math.max(0,
+      ((x - ax) * bx + (y - ay) * by + (z - az) * bz)
+      / (bx * bx + by * by + bz * bz)));
+    const d = Math.hypot(x - ax - bx * h, y - ay - by * h, z - az - bz * h)
+      - (q.r[i] + (q.r[i + 1] - q.r[i]) * h);
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+function smin(a: number, b: number, k: number) {
+  const h = Math.max(k - Math.abs(a - b), 0) / k;
+  return Math.min(a, b) - h * h * k * 0.25;
+}
+
+function sacCentre(m = 1) {
+  return centreline().getPointAt(T0)
+    .addScaledVector(BULGE_DIR, (radiusAt(T0) + SAC_LIFT) * m);
+}
+
+type Field = (x: number, y: number, z: number, m: number) => number;
+
+function vesselField(): Field {
+  const parent = tube(centreline(), 48, radiusAt);
+  const a = tube(branchA(), 20, () => 0.95);
+  const b = tube(branchB(), 20, () => 0.82);
+  const c0 = sacCentre(0), c1 = sacCentre(1);
+  return (x, y, z, m) => {
+    const wall = smin(smin(tubeDistance(parent, x, y, z),
+      tubeDistance(a, x, y, z), 1.1), tubeDistance(b, x, y, z), 1.1);
+    const sac = Math.hypot(
+      x - c0.x - (c1.x - c0.x) * m,
+      y - c0.y - (c1.y - c0.y) * m,
+      z - c0.z - (c1.z - c0.z) * m) - SAC_R * m;
+    return smin(wall, sac, 0.9);
+  };
+}
+
+/* Moves a point onto the surface and leaves the outward normal in `n`. */
+function settle(f: Field, v: THREE.Vector3, m: number, n: THREE.Vector3,
+                steps: number) {
+  const e = 0.02;
+  for (let s = 0; s <= steps; s++) {
+    n.set(f(v.x + e, v.y, v.z, m) - f(v.x - e, v.y, v.z, m),
+          f(v.x, v.y + e, v.z, m) - f(v.x, v.y - e, v.z, m),
+          f(v.x, v.y, v.z + e, m) - f(v.x, v.y, v.z - e, m)).normalize();
+    if (s < steps) v.addScaledVector(n, -f(v.x, v.y, v.z, m));
+  }
+}
+
+/* The surface, meshed once with the sac fully formed (surface nets). Each
+   vertex is then followed back as the sac shrinks, so the healthy artery is
+   the same mesh in a different position and the two can be blended. */
+export function vesselGeometry(): THREE.BufferGeometry {
+  const f = vesselField();
+  const H = 0.36, BLOCK = 6;
+  const lo = [-28.5, -15.6, -14], hi = [27.5, 9.6, 11.8];
+  const [nx, ny, nz] = lo.map((l, i) =>
+    Math.ceil((hi[i] - l) / H / BLOCK) * BLOCK + 1);
+  const at = (i: number, j: number, k: number) => i + nx * (j + ny * k);
+  const val = new Float32Array(nx * ny * nz).fill(1);
+
+  /* Most of the box is empty, so whole blocks far from the surface are
+     skipped on one sample at their centre. */
+  const reach = BLOCK * H * 0.87 + 0.6;
+  for (let K = 0; K < nz - 1; K += BLOCK)
+    for (let J = 0; J < ny - 1; J += BLOCK)
+      for (let I = 0; I < nx - 1; I += BLOCK) {
+        const half = BLOCK / 2;
+        const d = f(lo[0] + (I + half) * H, lo[1] + (J + half) * H,
+                    lo[2] + (K + half) * H, 1);
+        if (Math.abs(d) > reach) continue;
+        for (let k = K; k <= K + BLOCK; k++)
+          for (let j = J; j <= J + BLOCK; j++)
+            for (let i = I; i <= I + BLOCK; i++)
+              if (val[at(i, j, k)] === 1)
+                val[at(i, j, k)] =
+                  f(lo[0] + i * H, lo[1] + j * H, lo[2] + k * H, 1);
+      }
+
+  const cell = new Int32Array(nx * ny * nz).fill(-1);
+  const verts: THREE.Vector3[] = [];
+  const idx: number[] = [];
+  for (let k = 0; k < nz - 1; k++)
+    for (let j = 0; j < ny - 1; j++)
+      for (let i = 0; i < nx - 1; i++) {
+        let inside = 0;
+        for (let c = 0; c < 8; c++)
+          if (val[at(i + (c & 1), j + ((c >> 1) & 1), k + (c >> 2))] < 0)
+            inside++;
+        if (inside === 0 || inside === 8) continue;
+        cell[at(i, j, k)] = verts.length;
+        verts.push(new THREE.Vector3(lo[0] + (i + 0.5) * H,
+          lo[1] + (j + 0.5) * H, lo[2] + (k + 0.5) * H));
+      }
+  const quad = (a: number, b: number, c: number, d: number, flip: boolean) => {
+    if (a < 0 || b < 0 || c < 0 || d < 0) return;
+    if (flip) idx.push(a, c, b, a, d, c); else idx.push(a, b, c, a, c, d);
+  };
+  for (let k = 1; k < nz - 1; k++)
+    for (let j = 1; j < ny - 1; j++)
+      for (let i = 1; i < nx - 1; i++) {
+        const v = val[at(i, j, k)] < 0;
+        if (v !== val[at(i + 1, j, k)] < 0)
+          quad(cell[at(i, j - 1, k - 1)], cell[at(i, j, k - 1)],
+               cell[at(i, j, k)], cell[at(i, j - 1, k)], !v);
+        if (v !== val[at(i, j + 1, k)] < 0)
+          quad(cell[at(i - 1, j, k - 1)], cell[at(i - 1, j, k)],
+               cell[at(i, j, k)], cell[at(i, j, k - 1)], !v);
+        if (v !== val[at(i, j, k + 1)] < 0)
+          quad(cell[at(i - 1, j - 1, k)], cell[at(i, j - 1, k)],
+               cell[at(i, j, k)], cell[at(i - 1, j, k)], !v);
+      }
+
+  const N = verts.length;
+  const pos = new Float32Array(N * 3), nor = new Float32Array(N * 3);
+  const bulged = new Float32Array(N * 3), bulgedN = new Float32Array(N * 3);
+  const field = new Float32Array(N);
+  const n = new THREE.Vector3(), c = sacCentre(1), rel = new THREE.Vector3();
+  verts.forEach((v, i) => {
+    settle(f, v, 1, n, 3);
+    v.toArray(bulged, i * 3); n.toArray(bulgedN, i * 3);
+    /* 1 over the sac, falling to 0 across the neck. */
+    rel.copy(v).sub(c);
+    const up = rel.dot(BULGE_DIR);
+    const near = rel.length() < SAC_R + 1.3;
+    field[i] = near ? THREE.MathUtils.smoothstep(up, -SAC_LIFT - 0.5, -0.4) : 0;
+    if (rel.length() < SAC_R + 2.2)
+      for (let s = 11; s >= 0; s--) settle(f, v, s / 12, n, 2);
+    v.toArray(pos, i * 3); n.toArray(nor, i * 3);
+  });
+
+  const g = new THREE.BufferGeometry();
+  const put = (name: string, a: Float32Array, size: number) =>
+    g.setAttribute(name, new THREE.BufferAttribute(a, size));
+  put('position', pos, 3); put('normal', nor, 3);
+  put('aPosBulged', bulged, 3); put('aNorBulged', bulgedN, 3);
+  put('aField', field, 1);
+  g.setIndex(idx);
+  return g;
 }
 
 export interface Landmarks {
   apex: THREE.Vector3; neck: THREE.Vector3; parent: THREE.Vector3;
-  distal: THREE.Vector3; bifurcation: THREE.Vector3;
+  distal: THREE.Vector3; bifurcation: THREE.Vector3; sac: THREE.Vector3;
   domeHeight: number; parentDiameter: number;
 }
 
-/* Landmark positions derived from the same functions that build the surface,
+/* Landmark positions derived from the same numbers that build the surface,
    so a label can never drift away from the geometry it names. */
 export function landmarks(bulge = 1): Landmarks {
   const curve = centreline();
   const P = curve.getPointAt(T0);
   const r = radiusAt(T0);
-  const apex = P.clone().addScaledVector(BULGE_DIR, r + DOME_HEIGHT * bulge);
-  const tNeck = T0 + SIGMA_T * 1.05;
-  const Pn = curve.getPointAt(tNeck);
-  const neck = Pn.clone().addScaledVector(
-    BULGE_DIR, radiusAt(tNeck) + bulgeAt(tNeck, Math.PI * 0.5) * bulge);
+  const lift = SAC_LIFT + SAC_R;
+  const along = curve.getTangentAt(T0);
   return {
-    apex, neck,
-    parent: curve.getPointAt(0.16),
-    distal: curve.getPointAt(0.86),
+    apex: P.clone().addScaledVector(BULGE_DIR, r + lift * bulge),
+    sac: sacCentre(bulge),
+    neck: P.clone().addScaledVector(BULGE_DIR, r + 0.45)
+      .addScaledVector(along, -1.5),
+    parent: curve.getPointAt(0.3),
+    distal: curve.getPointAt(0.7),
     bifurcation: curve.getPointAt(0.50),
-    domeHeight: DOME_HEIGHT,
+    domeHeight: lift,
     parentDiameter: r * 2,
   };
 }

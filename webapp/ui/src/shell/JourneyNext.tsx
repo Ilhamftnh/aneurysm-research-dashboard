@@ -1,20 +1,18 @@
 import { PRIMARY_LINKS } from './routes';
 import { Icon } from './Icon';
+import { BloodFlow } from './BloodFlow';
 
+/* The way on, at the foot of every page in the navigation: one large target
+   rather than a paragraph with a button in it. */
 export function JourneyNext({ route }: { route: string }) {
   const index = PRIMARY_LINKS.findIndex(link => link.id === route);
-  if (index < 0 || index === PRIMARY_LINKS.length - 1) return null;
-  const next = PRIMARY_LINKS[index + 1];
-  const descriptions: Record<string, string> = {
-    aneurysms: 'See how the project addresses false positives in aneurysm detection.',
-    research: 'Examine false-positive reduction and the aneurysms retained after filtering.',
-    overview: 'Compare the models, configurations, and confusion matrices.',
-    comparison: 'Explore recorded candidates on an individual scan.',
-    studio: 'Review the datasets, evaluation methods, and supporting evidence.',
-  };
-  return <nav className="journey-next" aria-label="Continue through the research">
-    <div><p className="eyebrow">Next · {String(index + 2).padStart(2, '0')} of 06</p>
-      <h2>{next.title}</h2><p>{descriptions[route]}</p></div>
-    <a className="btn primary" href={`#${next.id}`}>Continue to {next.title.toLowerCase()} <Icon name="chevron" size={18} /></a>
-  </nav>;
+  const next = index < 0 ? undefined : PRIMARY_LINKS[index + 1];
+  if (!next) return null;
+  return (
+    <a className="next" href={`#${next.id}`}>
+      <span className="next-t"><span className="next-k">Next</span><strong>{next.title}</strong><span className="next-d">{next.next}</span></span>
+      <BloodFlow />
+      <i aria-hidden="true"><Icon name="chevron" size={20} /></i>
+    </a>
+  );
 }

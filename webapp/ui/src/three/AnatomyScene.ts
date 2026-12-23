@@ -25,8 +25,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
-  ANEURYSM_SITE, ARTERIES, arteryMesh, brainGeometry, branch2Geometry,
-  branchGeometry, cerebellumGeometry, centreline, landmarks, vesselGeometry,
+  ANEURYSM_SITE, ARTERIES, arteryMesh, brainGeometry,
+  cerebellumGeometry, centreline, landmarks, vesselGeometry,
 } from './vessel';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
@@ -37,7 +37,7 @@ import { RoomEnvironment }
 export type Stage = 'brain' | 'arteries' | 'vessel' | 'aneurysm'
                   | 'detection';
 
-/* What the detector did, on the same vessel. Three outcomes, and the whole
+/* What the 3D U-Net did, on the same vessel. Three outcomes, and the whole
    point of the scene is that they are told apart by what is present, not by
    a caption:
 
@@ -48,8 +48,8 @@ export type Stage = 'brain' | 'arteries' | 'vessel' | 'aneurysm'
      missed   a real aneurysm is there and the AI did not flag it
 
    The vessel itself morphs between its healthy and aneurysmal state, so a
-   false alarm is shown on an artery that genuinely has nothing wrong with
-   it. Drawing a false alarm on a vessel that still has a bulge would teach
+   false positive is shown on an artery that genuinely has nothing wrong with
+   it. Drawing a false positive on a vessel that still has a bulge would teach
    the opposite of the intended lesson. */
 export type Detection = 'none' | 'true' | 'false' | 'missed';
 export type Mode = 'normal' | 'unruptured' | 'rupture';
@@ -88,7 +88,6 @@ const C = {
   brain: 0xD9C3B4,
   brainDeep: 0xB99C8C,
   vessel: 0xA35B52,
-  vesselDeep: 0x7E443C,
   highlight: 0xBD8B55,
   neck: 0x0E5E73,
   blood: 0x8E3B30,
@@ -109,14 +108,14 @@ export const STAGES: StageInfo[] = [
           'circle of Willis to its first major division. Aneurysms form at ' +
           'these divisions, where flowing blood strikes the wall head-on.' },
   { stage: 'detection', title: 'What the AI sees',
-    body: 'The detector looks for bulges. A real aneurysm is one. So, at a ' +
+    body: 'The 3D U-Net looks for bulges. A real aneurysm is one. So, at a ' +
           'glance, is the outside wall of a healthy junction where two ' +
-          'arteries divide \u2014 which is why the same detector that finds ' +
+          'arteries divide \u2014 which is why the same 3D U-Net that finds ' +
           'aneurysms also flags places where there is nothing wrong.' },
   { stage: 'aneurysm', title: 'The aneurysm',
     body: 'A saccular aneurysm: a pouch of the artery’s own wall, ' +
           'about 5.6 mm across, joined to the vessel by a narrower neck. ' +
-          'Against a 165 mm brain, this is what the detector is looking ' +
+          'Against a 165 mm brain, this is what the 3D U-Net is looking ' +
           'for.' },
 ];
 
@@ -129,6 +128,8 @@ export interface AnatomyOptions {
      suppressed under prefers-reduced-motion, and stops for good the first
      time the viewer drags the model. */
   spin?: boolean;
+  /* Wheel zoom. Off where the model sits in a scrolling page. */
+  zoom?: boolean;
   /* Load the Z-Anatomy reference brain for the first two stages. Off for
      the compact hero, which never shows the whole head. */
   realBrain?: boolean;
@@ -175,7 +176,7 @@ export function createAnatomyScene(
   const renderer = new THREE.WebGLRenderer({
     antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setClearColor(0xDCCFC2, 1);
+  renderer.setClearColor(0x0E1D23, 1);
   /* Soft realism comes from two things, and neither is a bigger light rig.
      Filmic tone mapping rolls highlights off instead of clipping them to
      flat white, which is what makes a lit sphere read as plastic; and the
@@ -217,13 +218,11 @@ export function createAnatomyScene(
   {
     const g2 = sweep.getContext('2d')!;
     const grad = g2.createLinearGradient(0, 0, 0, 512);
-    /* Deeper than the page. A pale brain on a pale ground was the reason
-       the model read as a watermark; a warm mid-tone falling darker toward
-       the floor gives the tissue a silhouette and the arteries a ground
-       they read red against, without tinting either. */
-    grad.addColorStop(0.00, '#EEE6DD');
-    grad.addColorStop(0.50, '#DCCFC2');
-    grad.addColorStop(1.00, '#BFAD9C');
+    /* Deep ink, the same as every other imagery panel. The pale tissue and
+       the red arteries both read against it. */
+    grad.addColorStop(0.00, '#1D3640');
+    grad.addColorStop(0.55, '#11242B');
+    grad.addColorStop(1.00, '#0B171C');
     g2.fillStyle = grad; g2.fillRect(0, 0, 4, 512);
   }
   const sweepTex = new THREE.CanvasTexture(sweep);
@@ -234,6 +233,7 @@ export function createAnatomyScene(
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.075;
+  controls.enableZoom = opts.zoom ?? true;
   controls.minDistance = 8;
   controls.maxDistance = 420;
 
@@ -262,7 +262,7 @@ export function createAnatomyScene(
   /* Against ivory a rim light no longer separates the object from the
      ground - it blows the silhouette out. It is kept, faint, only to keep
      the far side of the dome from going muddy. */
-  const rim = new THREE.DirectionalLight(0xFFE9D8, 0.22);
+  const rim = new THREE.DirectionalLight(0xDDF1F2, 1.1);
   rim.position.set(-30, 50, -90); scene.add(rim);
 
   /* ------------------------------------------------------------ world */
@@ -474,7 +474,7 @@ export function createAnatomyScene(
       /* The vertex stage only passes the lesion field through. The morph
          itself is applied on the CPU, because an approximated normal on a
          curved dome shows immediately as banding across the one surface this
-         page is about, and computeVertexNormals does it exactly. */
+         page is about; vessel.ts supplies exact normals for both ends. */
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>',
           '#include <common>\nattribute float aField;\nvarying float vField;')
@@ -505,18 +505,14 @@ export function createAnatomyScene(
   const geo = vesselGeometry();
   const wallMat = wallMaterial();
   const wall = new THREE.Mesh(geo, wallMat);
-  const branchMat = new THREE.MeshStandardMaterial({
-    color: C.vesselDeep, roughness: 0.5, side: THREE.DoubleSide,
-    transparent: true, opacity: 1 });
-  detail.add(wall,
-    new THREE.Mesh(branchGeometry(), branchMat),
-    new THREE.Mesh(branch2Geometry(), branchMat));
+  detail.add(wall);
 
   /* Blood flow along the lumen. The only animated element in the normal
      state, because direction of flow is the one thing about a healthy artery
      a still image cannot show. */
   const flowCurve = centreline();
   const FLOW_N = 240;
+  let sway = 0;
   const flowSeed = new Float32Array(FLOW_N);
   for (let i = 0; i < FLOW_N; i++) flowSeed[i] = Math.random();
   const flowGeo = new THREE.BufferGeometry();
@@ -556,7 +552,7 @@ export function createAnatomyScene(
 
   /* ------------------------------------------------- detection markers */
 
-  /* A detector marker is four corner brackets on a plane that faces the
+  /* A 3D U-Net marker is four corner brackets on a plane that faces the
      camera — the way a detection box reads on an imaging workstation.
      
      The first attempt was a cube of 24 bars. Geometrically it was a cage,
@@ -581,8 +577,8 @@ export function createAnatomyScene(
     return { group: g, mat };
   }
 
-  const MARK_R = 2.3;
-  const aiMark = bracket(0xBD8B55, MARK_R);
+  const MARK_R = 3.7;
+  const aiMark = bracket(0xE58F88, MARK_R);
   const gtMark = new THREE.Mesh(
     new THREE.TorusGeometry(MARK_R * 1.0, MARK_R * 0.07, 10, 48),
     /* Ink, not white. The reference annotation used to be drawn white
@@ -590,15 +586,15 @@ export function createAnatomyScene(
        the one value that is legible on this ground and is neither arterial
        red nor any classification colour, so it cannot be misread as either
        tissue or a decision. */
-    new THREE.MeshBasicMaterial({ color: 0x2E2924, transparent: true,
+    new THREE.MeshBasicMaterial({ color: 0xF1F4F3, transparent: true,
       opacity: 0 }));
   gtMark.visible = false;
   detail.add(aiMark.group, gtMark);
 
   const MARK_AT: Record<string, () => THREE.Vector3> = {
-    dome: () => landmarks(1).apex,
+    dome: () => landmarks(1).sac,
     /* On the junction itself, where a healthy bifurcation bulges slightly
-       and where this detector's false alarms concentrate. The mark is a
+       and where this 3D U-Net's false positives concentrate. The mark is a
        billboarded square that frames the point, so it wants the point
        itself — an offset "just outside the wall" left it floating in space
        beside the vessel instead of on it. */
@@ -632,9 +628,9 @@ export function createAnatomyScene(
        disappeared against the dark canvas and the arteries floated in a
        void, which is the opposite of the point. */
     arteries: { brain: 0.26, tree: 1,    detail: 0 },
-    detection:{ brain: 0,    tree: 0.08, detail: 1 },
+    detection:{ brain: 0,    tree: 0,    detail: 1 },
     vessel:   { brain: 0.07, tree: 0.85, detail: 1 },
-    aneurysm: { brain: 0,    tree: 0.03, detail: 1 },
+    aneurysm: { brain: 0,    tree: 0,    detail: 1 },
   };
 
   /* ---------------------------------------------------------- camera */
@@ -684,7 +680,7 @@ export function createAnatomyScene(
         L1.apex.clone().lerp(L1.bifurcation, 0.8));
     } else if (stage === 'detection') {
       /* Midway between the two places being compared: the dome, and the
-         junction where the false alarm sits. */
+         junction where the false positive sits. */
       const a = landmarks(1).apex;
       const b = MARK_AT.bifurcation();
       target = detail.localToWorld(
@@ -733,13 +729,19 @@ export function createAnatomyScene(
   const bulgePos = Float32Array.from(
     geo.attributes.aPosBulged.array as Float32Array);
 
+  const baseNor = Float32Array.from(
+    geo.attributes.normal.array as Float32Array);
+  const bulgeNor = geo.attributes.aNorBulged.array as Float32Array;
+
   function refreshNormals(m: number) {
     const a = geo.attributes.position.array as Float32Array;
+    const n = geo.attributes.normal.array as Float32Array;
     for (let i = 0; i < a.length; i++) {
       a[i] = basePos[i] + (bulgePos[i] - basePos[i]) * m;
+      n[i] = baseNor[i] + (bulgeNor[i] - baseNor[i]) * m;
     }
     geo.attributes.position.needsUpdate = true;
-    geo.computeVertexNormals();
+    geo.attributes.normal.needsUpdate = true;
   }
   refreshNormals(1);
 
@@ -919,7 +921,6 @@ export function createAnatomyScene(
     }
     const detailTarget = state.transparent ? want.detail * 0.34 : want.detail;
     approach(wallMat, detailTarget, dt);
-    approach(branchMat, detailTarget, dt);
 
     if (!dv) {
       approach(sub.material as THREE.MeshStandardMaterial,
@@ -961,7 +962,10 @@ export function createAnatomyScene(
     }
 
     if (state.spin && !userMoved && camT >= 1) {
-      const a = dt * 0.1, c = Math.cos(a), s = Math.sin(a);
+      /* A slow sway, not a full turn: from behind or end-on the sac hides
+         and the picture stops explaining anything. */
+      sway += dt * 0.24;
+      const a = dt * 0.24 * 0.6 * Math.cos(sway), c = Math.cos(a), s = Math.sin(a);
       const o = camera.position.clone().sub(controls.target);
       camera.position.set(
         controls.target.x + o.x * c - o.z * s,
@@ -1121,16 +1125,16 @@ export function createAnatomyScene(
 
     setDetection(d) {
       state.detection = d;
-      /* A false alarm is shown on a HEALTHY artery. The morph carries that:
+      /* A false positive is shown on a HEALTHY artery. The morph carries that:
          there is no bulge to point at, and the marker sits on a normal
          junction instead. */
       state.morphTarget = d === 'false' ? 0 : 1;
       const aiAt = d === 'false' ? MARK_AT.bifurcation() : MARK_AT.dome();
       aiMark.group.position.copy(aiAt);
-      aiMark.mat.color.set(d === 'false' ? 0xBD8B55 : 0x1E6B3C);
+      aiMark.mat.color.set(d === 'false' ? 0xE58F88 : 0xB5D3E3);
       gtMark.position.copy(MARK_AT.dome());
       (gtMark.material as THREE.MeshBasicMaterial).color.set(
-        d === 'missed' ? 0xA32A1E : 0x2E2924);
+        d === 'missed' ? 0xB3A2DC : 0xF1F4F3);
     },
 
     setMode(m) {
@@ -1143,8 +1147,7 @@ export function createAnatomyScene(
       (state as unknown as Record<string, boolean>)[k] = v;
       if (k === 'section') {
         wallMat.clippingPlanes = v ? [clipPlane] : null;
-        branchMat.clippingPlanes = v ? [clipPlane] : null;
-        wallMat.needsUpdate = branchMat.needsUpdate = true;
+        wallMat.needsUpdate = true;
       }
       if (k === 'spin' && v) userMoved = false;
     },

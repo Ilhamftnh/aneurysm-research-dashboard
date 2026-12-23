@@ -11,23 +11,23 @@ export function ReductionChart({ row, total }:
   { row: MatrixRow; total: number }) {
   const c = row.candidate;
   const parts = [
-    { k: 'True kept', v: c.tp, cls: 'tp-keep',
-      note: 'real aneurysm candidates retained' },
-    { k: 'False kept', v: c.fp, cls: 'fp-keep',
-      note: 'false alarms that still reach the reader' },
-    { k: 'False rejected', v: c.tn ?? 0, cls: 'fp-drop',
-      note: 'the gain — false alarms removed' },
-    { k: 'True rejected', v: c.fn, cls: 'tp-drop',
-      note: 'the cost — real aneurysm candidates discarded' },
+    { k: 'Aneurysms kept', v: c.tp, cls: 'tp-keep',
+      note: 'correct' },
+    { k: 'False positives kept', v: c.fp, cls: 'fp-keep',
+      note: 'still marked after the filter' },
+    { k: 'False positives removed', v: c.tn ?? 0, cls: 'fp-drop',
+      note: 'correct' },
+    { k: 'Aneurysms removed', v: c.fn, cls: 'tp-drop',
+      note: 'removed by mistake' },
   ];
 
   return (
     <div className="reduction">
       <div className="red-bar" role="img"
            aria-label={
-             `Of ${int(total)} candidate regions: ${int(c.tp)} true kept, ` +
-             `${int(c.fp)} false kept, ${int(c.tn ?? 0)} false rejected, ` +
-             `${int(c.fn)} true rejected.`}>
+             `Of ${int(total)} candidates: ${int(c.tp)} aneurysms kept, ` +
+             `${int(c.fp)} false positives kept, ${int(c.tn ?? 0)} false positives removed, ` +
+             `${int(c.fn)} aneurysms removed.`}>
         {parts.map(p => p.v > 0 && (
           <span key={p.k} className={`seg-${p.cls}`}
                 style={{ width: `${(p.v / total) * 100}%` }}

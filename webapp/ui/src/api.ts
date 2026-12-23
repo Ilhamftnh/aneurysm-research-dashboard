@@ -10,6 +10,8 @@
  * Nothing here holds a research figure. Every number on screen is fetched.
  */
 
+import { systemName } from './naming';
+
 export type Maybe<T> = ({ available: true } & T) | { available: false; reason: string };
 
 const cache = new Map<string, Promise<unknown>>();
@@ -212,6 +214,18 @@ export interface ScanReview {
   annotation_reason: string | null;
 }
 
+/** One candidate's recorded scores and decisions, from /api/candidates. */
+export interface FieldMark {
+  candidate_id: string; subject_id: string; label: 'TP' | 'FP';
+  rf_score: number; svm_score: number;
+  rf_keep_conservative: number; rf_keep_primary: number; rf_keep_aggressive: number;
+  svm_keep_conservative: number; svm_keep_primary: number; svm_keep_aggressive: number;
+}
+export interface StatRow {
+  Cohort: string; Test: string; Comparison: string; Metric: string;
+  Value: number | null; CI_low: number | null; CI_high: number | null; p_value: number | null;
+}
+
 export interface ScanRow {
   subject_id: string; patient: string; aneurysms: number; candidates: number;
   true_positives: number; false_positives: number; missed: number;
@@ -239,7 +253,9 @@ export interface Readiness {
 export const api = {
   meta: () => get<Meta>('/api/meta'),
   summary: (d: Dataset) => get<Summary>(`/api/summary?dataset=${d}`),
-  matrix: (d: Dataset) => get<Matrix>(`/api/matrix?dataset=${d}`),
+  /* Rows are renamed here, once, so no page can show the API's own keys. */
+  matrix: (d: Dataset) => get<Matrix>(`/api/matrix?dataset=${d}`).then(r => r.available
+    ? { ...r, rows: r.rows.map(row => ({ ...row, label: systemName(row) })) } : r),
   gainLoss: (q: { dataset: Dataset; clf: Clf; setting: Setting;
                   seconds_per_candidate?: number }) =>
     get<GainLoss>('/api/gain-loss?' + qs(q)),
@@ -248,6 +264,8 @@ export const api = {
     live<GainLoss>('/api/gain-loss?' + qs(q)),
   scans: (d: Dataset) => get<{ rows: ScanRow[]; with_volume: number }>(
     `/api/scans?dataset=${d}`),
+  fieldMarks: (d: Dataset) => get<{ rows: FieldMark[] }>(
+    `/api/candidates?dataset=${d}&limit=5000`),
   review: (id: string) => get<ScanReview>(`/api/scan/${encodeURIComponent(id)}/review`),
   geometry: (id: string) => get<Geometry>(
     `/api/scan/${encodeURIComponent(id)}/geometry`),

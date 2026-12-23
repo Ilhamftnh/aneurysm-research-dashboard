@@ -21,6 +21,7 @@ Two decisions worth stating.
 from __future__ import annotations
 
 import functools
+import gzip
 import io
 from pathlib import Path
 
@@ -150,6 +151,17 @@ def review_mask(subject_id: str, shape: list[int], affine: np.ndarray | None) ->
     return mask
 
 
+def _slab(arr: np.ndarray, axis: int, index: int, half: int) -> np.ndarray:
+    """Brightest value through `half` slices either side of `index`.
+
+    A maximum intensity projection over a thin slab is how MRA is normally
+    read: an artery that leaves one slice and enters the next stays in view,
+    where a single 1 mm slice shows it as a dot. No voxel is altered.
+    """
+    lo, hi = max(0, index - half), min(arr.shape[axis], index + half + 1)
+    return np.take(arr, range(lo, hi), axis=axis).max(axis=axis, keepdims=True)
+
+
 def _take(arr: np.ndarray, plane: str, index: int) -> np.ndarray:
     """One plane out of the volume, oriented for display.
 
@@ -191,7 +203,8 @@ def _window(s: np.ndarray, lo_pct: float, hi_pct: float) -> np.ndarray:
 
 def slice_png(subject_id: str, plane: str = "axial", index: int | None = None,
               lo_pct: float = 1.0, hi_pct: float = 99.5,
-              zoom: int = 1) -> tuple[bytes, dict]:
+              zoom: int = 1, slab: int = 0,
+              gamma: float = 1.0) -> tuple[bytes, dict]:
     """PNG bytes for one slice, plus the metadata the viewer needs.
 
     Returns (png, meta). The metadata carries the clamped index and the slice
@@ -207,7 +220,14 @@ def slice_png(subject_id: str, plane: str = "axial", index: int | None = None,
     idx = n // 2 if index is None else int(index)
     idx = max(0, min(n - 1, idx))
 
-    img8 = _window(_take(arr, plane, idx), lo_pct, hi_pct)
+    if slab > 0:
+        img8 = _window(_take(_slab(arr, axis, idx, slab), plane, 0), lo_pct, hi_pct)
+    else:
+        img8 = _window(_take(arr, plane, idx), lo_pct, hi_pct)
+    if gamma != 1.0:
+        # A darker mid-tone: brain tissue drops back and arteries stand out.
+        # The order of brightness is unchanged.
+        img8 = ((img8 / 255.0) ** gamma * 255.0).astype(np.uint8)
 
     try:
         from PIL import Image
@@ -285,3 +305,55 @@ def candidate_overlays(subject_id: str, plane: str, index: int,
             },
         })
     return sorted(out, key=lambda c: c["distance"])
+
+
+# ------------------------------------------------ arteries for the 3D view
+
+ARTERIES = store.PREPROCESSED.parent.parent / "results" / "dashboard" / "arteries"
+
+
+def artery_volume(subject_id: str) -> bytes:
+    """The scan with its tube-shaped bright structures made brighter.
+
+    One gzip-compressed byte per voxel, first axis varying fastest, which is
+    the order a WebGL 3D texture expects. Each voxel is the scan's own local
+    brightness multiplied by how tube-like its neighbourhood is (the two
+    strongest curvatures of the image, both negative along an artery). Nothing
+    is drawn in: a voxel that is dark in the scan stays dark here. For display
+    only. No result in the dashboard is computed from it.
+    """
+    path = ARTERIES / f"{subject_id}.v1.bin.gz"
+    if path.exists():
+        return path.read_bytes()
+    from scipy import ndimage as nd
+
+    a = _load(str(volume_path(subject_id)))
+    top = float(np.percentile(a[a > 0], 99.9)) if (a > 0).any() else 1.0
+    a = np.clip(a / top, 0, 1.5)
+    head = nd.gaussian_filter((a > .05).astype(np.float32), 2) > .5
+    head = nd.binary_erosion(nd.binary_fill_holes(head), iterations=3)
+    bright = np.clip(nd.gaussian_filter(a, .6) - nd.gaussian_filter(a, 5), 0, None)
+
+    tube = np.zeros(a.shape, np.float32)
+    for s in (.9, 1.7):
+        def d(*order):
+            return nd.gaussian_filter(a, s, order=order) * s * s
+        h = {"xx": d(2, 0, 0), "yy": d(0, 2, 0), "zz": d(0, 0, 2),
+             "xy": d(1, 1, 0), "xz": d(1, 0, 1), "yz": d(0, 1, 1)}
+        for x in range(a.shape[0]):             # one plane at a time: low memory
+            m = np.stack([h["xx"][x], h["xy"][x], h["xz"][x],
+                          h["xy"][x], h["yy"][x], h["yz"][x],
+                          h["xz"][x], h["yz"][x], h["zz"][x]], -1)
+            w = np.linalg.eigvalsh(m.reshape(*m.shape[:-1], 3, 3))
+            t = np.where(w[..., 1] < 0, np.sqrt(np.abs(w[..., 0] * w[..., 1])), 0)
+            np.maximum(tube[x], t, out=tube[x])
+
+    def scale(v):
+        v = v * head
+        on = v[v > 0]
+        return np.clip(v / (np.percentile(on, 99.6) if on.size else 1), 0, 1)
+    v = np.sqrt(scale(tube) * scale(bright))
+    out = gzip.compress((v * 255).astype(np.uint8).tobytes(order="F"), 6)
+    ARTERIES.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(out)
+    return out

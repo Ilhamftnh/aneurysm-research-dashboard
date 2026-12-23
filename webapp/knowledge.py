@@ -70,7 +70,7 @@ MEDICAL_FACTS = [
         "value": "1 of 41",
         "ci": None,
         "headline": "aneurysms in this project's test set was never proposed "
-                    "by the detector at any threshold",
+                    "by the 3D U-Net at any threshold",
         "population": "Held-out test cohort, Lausanne TOF-MRA aneurysm cohort "
                       "(OpenNeuro ds003949): 59 scans, 41 annotated aneurysms",
         "denominator": "41 expert-annotated aneurysms",
@@ -82,7 +82,7 @@ MEDICAL_FACTS = [
                        "voxels at 1 mm isotropic resolution. One lesion is "
                        "absent from the candidate set entirely, so no "
                        "second-stage filter can recover it. Raising system "
-                       "sensitivity past 97.56% needs a better detector, not "
+                       "sensitivity past 97.56% needs a better 3D U-Net, not "
                        "a better filter.",
         "caveat": "A measurement on one cohort of 41 lesions, not a general "
                   "claim about detectability. This scan is inspectable in the "
@@ -91,7 +91,7 @@ MEDICAL_FACTS = [
     {
         "value": "31.56",
         "ci": "95% CI 29.85 – 33.24",
-        "headline": "false alarms per scan produced by the unfiltered detector",
+        "headline": "false positives per scan produced by the 3D U-Net without a filter",
         "population": "Held-out test cohort: 59 scans, 1,902 candidate regions, "
                       "40 true-positive candidates",
         "denominator": "1,862 false-positive candidates over 59 scans",
@@ -99,7 +99,7 @@ MEDICAL_FACTS = [
                   "(bootstrap, Baseline)",
         "year": 2026,
         "url": None,
-        "explanation": "A high-sensitivity detector flags normal vessel "
+        "explanation": "The 3D U-Net marks normal vessel "
                        "bifurcations, arterial loops and imaging artefacts "
                        "alongside real lesions. At thirty-odd flags per scan "
                        "the reader is doing the filtering, which is the "
@@ -127,7 +127,7 @@ GLOSSARY = [
      "Faster and more available than MRA, but it uses ionising radiation. "
      "Not used in this project."},
     {"term": "Candidate region", "plain":
-     "A spot the first-stage detector thinks might be an aneurysm. Most are "
+     "A spot the 3D U-Net thinks might be an aneurysm. Most are "
      "not. The whole point of the second stage is to sort them."},
     {"term": "False positive", "plain":
      "A flagged region that is not an aneurysm. Each one costs a radiologist "
@@ -189,11 +189,11 @@ EXAMINER = [
  {"section": "Problem and motivation", "support": "directly",
   "q": "What clinical problem does this project address?",
   "a": "High-sensitivity aneurysm detectors on TOF-MRA flag far more regions "
-       "than they should. This project's own unfiltered detector produces "
+       "than they should. This project's own 3D U-Net without a filter produces "
        "31.56 false positives per scan on held-out test data (95% CI "
        "29.85–33.24) against 97.56% lesion sensitivity. The reader, not the "
        "model, is doing the filtering. The work adds a second stage that "
-       "removes 82.49% of those false alarms while keeping 92.68% of lesions.",
+       "removes 82.49% of those false positives while keeping 92.68% of lesions.",
   "evidence": ["results/tables/FINAL_test_results.md",
                "results/tables/statistics_test.json"],
   "goto": "overview"},
@@ -202,7 +202,7 @@ EXAMINER = [
   "a": "Dismissal is not free. At 31.56 flags per scan the flags carry almost "
        "no information: precision is 2.10%, so 49 of every 50 are wrong. A "
        "prompt that is wrong 98% of the time is one a reader learns to "
-       "ignore, which removes whatever benefit the detector offered. After "
+       "ignore, which removes whatever benefit the 3D U-Net offered. After "
        "filtering, precision is 10.44% and the flag count falls to 5.53 per "
        "scan — a 5.7-fold reduction in regions to review.",
   "evidence": ["results/tables/FINAL_test_results.md"],
@@ -295,13 +295,13 @@ EXAMINER = [
 
  # --- methodology
  {"section": "Methodology", "support": "directly",
-  "q": "Why a cascade rather than simply lowering the detector's threshold?",
+  "q": "Why a cascade rather than simply lowering the 3D U-Net's threshold?",
   "a": "Because the threshold sweep shows the trade is bad. Moving Stage 1 "
        "from 0.15 to 0.50 cuts FP/scan from 34.65 to 19.33 — a 44% reduction "
        "— but sensitivity falls from 70.00% to 53.33%. The radiomic filter "
        "reaches an 82.49% reduction for 4.88 points of sensitivity. The "
-       "threshold moves one knob on the detector's own probability; the "
-       "filter brings in shape and texture evidence the detector never used.",
+       "threshold moves one knob on the 3D U-Net's own probability; the "
+       "filter brings in shape and texture evidence the 3D U-Net never used.",
   "evidence": ["RESULTS.md §1.2", "results/tables/FINAL_test_results.md"],
   "goto": "comparison"},
  {"section": "Methodology", "support": "directly",
@@ -355,7 +355,7 @@ EXAMINER = [
  {"section": "Evaluation", "support": "directly",
   "q": "Is the false-positive reduction statistically robust?",
   "a": "Yes, on the internal cohort. Wilcoxon signed-rank on per-scan false "
-       "positive counts, Baseline vs Hybrid-RF: p = 2.34 × 10⁻¹¹, "
+       "positive counts, 3D U-Net only and Random Forest filter: p = 2.34 × 10⁻¹¹, "
        "rank-biserial r = 1.00, median 22 fewer false positives per scan. "
        "Every one of 59 scans improved, which is what r = 1.00 means.",
   "evidence": ["results/tables/statistics_test.json"],
@@ -363,11 +363,11 @@ EXAMINER = [
  {"section": "Evaluation", "support": "directly",
   "q": "What happens when a genuine aneurysm is filtered out?",
   "a": "On internal test, two of the forty detected lesions are discarded by "
-       "Hybrid-RF at the aggressive point — 40/41 becomes 38/41. McNemar on "
+       "the Random Forest filter at Aggressive — 40/41 becomes 38/41. McNemar on "
        "discordant lesions gives p = 0.50 with 2 discordant, so the loss is "
        "not statistically significant; with 41 lesions the test has little "
        "power to detect a small loss, so 'not significant' is not 'no loss'. "
-       "Two patients' lesions were given up for 82.49% fewer false alarms. "
+       "Two patients' lesions were given up for 82.49% fewer false positives. "
        "Whether that is acceptable is a clinical judgement, not a statistical "
        "one, and the project does not claim to settle it.",
   "evidence": ["results/tables/statistics_test.json",
@@ -382,7 +382,7 @@ EXAMINER = [
        "3.96. Sensitivity did not: 63.86% → 45.78% for RF aggressive, and "
        "unlike internally this loss IS significant (McNemar p = 0.016 for RF, "
        "p = 0.001 for SVM). Under domain shift the filter removes true "
-       "aneurysms along with false alarms.",
+       "aneurysms along with false positives.",
   "evidence": ["results/tables/EXTERNAL_brisbane_results.md",
                "results/tables/statistics_brisbane.json"],
   "goto": "external"},

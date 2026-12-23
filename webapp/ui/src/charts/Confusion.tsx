@@ -28,17 +28,17 @@ export function ConfusionMatrix({ cells, unit, note, specificity }: {
           a screen reader needs rows and cells to read a matrix, and a flat
           grid gives it neither. The CSS lays the table out on a grid. */}
       <table className="cm-grid">
-        <caption className="vh">Confusion matrix at {unit} level</caption>
+        <caption className="vh">Confusion matrix, counting each {unit === 'lesion' ? 'aneurysm' : unit}</caption>
         <thead>
           <tr>
             <td className="cm-corner" />
-            <th scope="col" className="cm-h">Actually positive</th>
-            <th scope="col" className="cm-h">Actually negative</th>
+            <th scope="col" className="cm-h">{unit === 'scan' || unit === 'patient' ? 'Has an aneurysm' : 'Real aneurysm'}</th>
+            <th scope="col" className="cm-h">{unit === 'scan' || unit === 'patient' ? 'Healthy' : 'Not an aneurysm'}</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th scope="row" className="cm-rh">Flagged</th>
+            <th scope="row" className="cm-rh">{unit === 'candidate' ? 'Kept' : 'Marked'}</th>
             <td className="cm-cell tp">
               <b className="num">{int(tp)}</b><em>true positive</em>
             </td>
@@ -47,7 +47,7 @@ export function ConfusionMatrix({ cells, unit, note, specificity }: {
             </td>
           </tr>
           <tr>
-            <th scope="row" className="cm-rh">Not flagged</th>
+            <th scope="row" className="cm-rh">{unit === 'candidate' ? 'Removed' : 'Not marked'}</th>
             <td className="cm-cell fn">
               <b className="num">{int(fn)}</b><em>false negative</em>
             </td>
@@ -58,7 +58,7 @@ export function ConfusionMatrix({ cells, unit, note, specificity }: {
             ) : (
               <td className="cm-cell undef">
                 <b aria-hidden="true">—</b>
-                <em>undefined at this level</em>
+                <em>cannot be counted</em>
               </td>
             )}
           </tr>
@@ -72,10 +72,10 @@ export function ConfusionMatrix({ cells, unit, note, specificity }: {
           <dt>Specificity</dt>
           <dd className="num">
             {tn_defined ? pct(specificity ?? null, 2)
-              : <span className="na">undefined</span>}
+              : <span className="na">not available</span>}
           </dd>
         </div>
-        <div><dt>Total {unit}s</dt>
+        <div><dt>Total {unit === 'lesion' ? 'aneurysms' : unit + 's'}</dt>
           <dd className="num">{tn_defined ? int(total)
             : int(tp + fn)}</dd></div>
       </dl>

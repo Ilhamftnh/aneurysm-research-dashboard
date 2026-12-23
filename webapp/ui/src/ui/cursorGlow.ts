@@ -32,13 +32,8 @@ const PANELS = [
   '.note',
   '.disclosure',
   '.evidence-card',
-  /* .ro-k is deliberately absent: the two big result cards do a whole-card
-     reveal of their own in research-overview.css, and running a cursor
-     light over that was two effects arguing. */
-  '.ro-next-card',
-  '.ro-kpis > li',
-  '.ro-why-grid article',
-  '.ro-cmp',
+  '.evidence-next-card',
+  '.panel-dark',
   '.mc-kpis li',
 ].join(',');
 

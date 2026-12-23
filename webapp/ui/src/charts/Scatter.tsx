@@ -1,8 +1,8 @@
-/* Sensitivity against false alarms per scan.
+/* Sensitivity against false positives per scan.
  *
  * Points are NOT joined. A line between them would read as an FROC curve,
  * which is a claim about a continuous threshold sweep. Only three locked
- * operating points exist per classifier, so the curve would be an
+ * settings exist per classifier, so the curve would be an
  * interpolation presented as a measurement.
  *
  * Every point is labelled on the chart. Eight unlabelled dots are only
@@ -10,7 +10,7 @@
  * anyone reading with a keyboard, and it made the family colours the sole
  * carrier of meaning.
  *
- * Operating points that landed on identical numbers are drawn as ONE marker
+ * Settings that landed on identical numbers are drawn as ONE marker
  * naming both, not as two markers nudged apart. Hybrid-RF conservative
  * rejects nothing, so it sits exactly on the baseline: jittering them would
  * invent a difference the data does not contain, and stacking them hid one
@@ -22,9 +22,9 @@ import { seriesColour } from './series';
 
 /* Short enough to sit beside a point, plain enough to read cold. */
 function shortName(r: MatrixRow): string {
-  if (r.family === 'baseline') return 'Detector alone';
-  if (r.family === 'prior-art') return 'Volume threshold';
-  return `${r.model.replace('Hybrid-', '')} ${r.setting}`;
+  if (r.family === 'baseline') return '3D U-Net only';
+  if (r.family === 'prior-art') return 'Size rule';
+  return `${r.family === 'rf' ? 'Random Forest' : 'SVM'} ${r.setting}`;
 }
 
 /* A marker that stands for more than one configuration is split into a
@@ -57,7 +57,7 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
   const LBL_PX = 15;
   const LBL_CH = LBL_PX * 0.56;   /* this face's average advance width */
   const LBL_H = LBL_PX;
-  const PAD = { l: 58, r: 26, t: 30, b: 50 };
+  const PAD = { l: 82, r: 26, t: 30, b: 50 };
   const xs = rows.map(r => r.fp_per_scan ?? 0);
   const ys = rows.map(r => r.sensitivity_pct ?? 0);
   const xMax = Math.ceil(Math.max(...xs, 1) / 5) * 5;
@@ -158,8 +158,8 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
       <svg viewBox={`0 0 ${W} ${H}`} className="scatter"
            role="group"
            aria-label={
-             'Scatter plot of lesion sensitivity against false alarms per ' +
-             'scan for each recorded operating point, every point labelled. ' +
+             'Scatter plot of lesion sensitivity against false positives per ' +
+             'scan for each recorded setting, every point labelled. ' +
              'The points are not joined, because only three locked ' +
              'thresholds exist per classifier and a curve through them would ' +
              'imply a measured threshold sweep that was not performed. The ' +
@@ -181,7 +181,7 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
           </g>
         ))}
 
-        {/* The reference the whole page is about: what the detector found
+        {/* The reference the whole page is about: what the 3D U-Net found
             before any filtering. Every point below this line is an aneurysm
             cost paid for the move left. */}
         {base && base.sensitivity_pct != null ? (
@@ -194,8 +194,7 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
                 point sitting near the baseline to put its own label. */}
             <text x={PAD.l + 4} y={Y(base.sensitivity_pct) - 7}
                   className="ref-l">
-              detector alone, {pct(base.sensitivity_pct)} — below it the
-              filter has cost aneurysms
+              3D U-Net only, {pct(base.sensitivity_pct)}
             </text>
           </g>
         ) : null}
@@ -203,13 +202,13 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
         <line x1={PAD.l} x2={W - PAD.r} y1={H - PAD.b} y2={H - PAD.b}
               className="axis" />
         <text x={(W + PAD.l) / 2} y={H - 12} className="axis-label mid">
-          False alarms per scan →
+          False positives per scan →
         </text>
         <text transform={`rotate(-90 16 ${H / 2})`} x={16} y={H / 2}
               className="axis-label mid">Aneurysms found →</text>
 
         <text x={PAD.l + 4} y={PAD.t - 12} className="hint">
-          ← better: fewer false alarms, more aneurysms found
+          ← better: fewer false positives, more aneurysms found
         </text>
 
         {marks.map(mk => {
@@ -225,7 +224,7 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
                tabIndex={0} role="button"
                aria-label={
                  `${mk.text}: ${pct(r0.sensitivity_pct)} of aneurysms found `
-                 + `at ${fmt(r0.fp_per_scan, 2)} false alarms per scan`
+                 + `at ${fmt(r0.fp_per_scan, 2)} false positives per scan`
                  + (mk.rows.length > 1
                    ? '. These settings produced identical results.' : '')}
                onMouseEnter={() => setHover(mk.rows)}
@@ -239,15 +238,15 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
                  }
                }}>
               {mk.rows.length === 1 ? (
-                <circle cx={mk.x} cy={mk.y} r={on || hot ? 9 : 6}
-                        fill={seriesColour(r0)} />
+                <circle cx={mk.x} cy={mk.y} r={on || hot ? 11 : 8}
+                        fill={seriesColour(on)} />
               ) : mk.rows.map((r, i) => (
                 <path key={r.label}
-                      d={wedge(mk.x, mk.y, on || hot ? 9 : 6, i,
+                      d={wedge(mk.x, mk.y, on || hot ? 11 : 8, i,
                                mk.rows.length)}
-                      fill={seriesColour(r)} />
+                      fill={seriesColour(on && r.label === selected)} />
               ))}
-              <circle cx={mk.x} cy={mk.y} r={on || hot ? 9 : 6}
+              <circle cx={mk.x} cy={mk.y} r={on || hot ? 11 : 8}
                       className="ring" />
               <text x={mk.lx} y={mk.ly}
                     className={'pt-l' + (on ? ' on' : '')}
@@ -268,9 +267,9 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
               {hover[0].lesion.tp} of {hover[0].lesion.annotated}</b>
             <span>Sensitivity</span>
             <b className="num">{pct(hover[0].sensitivity_pct)}</b>
-            <span>False alarms / scan</span>
+            <span>False positives / scan</span>
             <b className="num">{fmt(hover[0].fp_per_scan, 2)}</b>
-            <span>False alarms removed</span>
+            <span>False positives removed</span>
             <b className="num">
               {hover[0].fp_rejected_pct == null ? 'n/a'
                 : pct(hover[0].fp_rejected_pct)}</b>
@@ -279,11 +278,8 @@ export function SensitivityScatter({ rows, selected, onSelect }: {
       )}
 
       <p className="chart-cap">
-        Each point is one version of the system; the dashed line is what the
-        detector found on its own.{' '}
-        <strong>The points are deliberately not joined:</strong> only three
-        locked thresholds exist per classifier, so a curve drawn through them
-        would imply a threshold sweep that was never measured.
+        Each point is one system. The dashed line is the sensitivity of the
+        3D U-Net only.
       </p>
     </div>
   );

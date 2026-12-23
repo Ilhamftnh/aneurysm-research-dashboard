@@ -146,7 +146,7 @@ export function Atlas() {
     <>
       <section className="atlas">
         <div className="atlas-text">
-          <h2>The arteries this project looks at</h2>
+          <h2>Map of the brain arteries</h2>
           <p className="prose">
             Blood reaches the brain through a handful of large arteries that
             meet in a ring underneath it. The ring is called the circle of

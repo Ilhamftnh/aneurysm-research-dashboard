@@ -11,7 +11,7 @@ const UNITS: { value: Unit; label: string }[] = [
   { value: 'patients', label: 'Patients' },
   { value: 'scans', label: 'Scans' },
   { value: 'lesions', label: 'Aneurysms' },
-  { value: 'candidates', label: 'Flags' },
+  { value: 'candidates', label: 'Candidates' },
 ];
 
 interface DatasetEvidence {
@@ -26,40 +26,40 @@ interface DatasetEvidence {
 type EvLink = { href: string; title: string; desc: string };
 
 const EVIDENCE_LINKS: EvLink[] = [
-  { href: '#limitations', title: 'Full limitations',
-    desc: 'What these results do not support, and the three findings that block clinical use.' },
-  { href: '#protocol', title: 'Evaluation protocol',
-    desc: 'How each figure is defined and counted, so one page cannot disagree with another.' },
-  { href: '#performance', title: 'Full results matrix',
-    desc: 'Every recorded figure and column, at flag, aneurysm, scan and patient level.' },
-  { href: '#exports', title: 'Exports and references',
-    desc: 'The CSV tables every page here is read from, and the sources cited.' },
+  { href: '#limitations', title: 'Limits of this study',
+    desc: 'What the results do not show, and why the system is not ready for clinics.' },
+  { href: '#protocol', title: 'How each number is counted',
+    desc: 'The definition of every measure on this dashboard.' },
+  { href: '#performance', title: 'Full results table',
+    desc: 'Every result, counted by candidate, aneurysm, scan and patient.' },
+  { href: '#exports', title: 'Data files and references',
+    desc: 'Download the result tables and see the sources.' },
 ];
 
 const BUILD_LINKS: EvLink[] = [
-  { href: '#pipeline', title: 'Research pipeline',
-    desc: 'Each stage, the file that implements it, and the output that proves it ran.' },
-  { href: '#features', title: 'Feature analysis',
-    desc: 'The 110 quantities PyRadiomics extracts, and the eleven LASSO kept.' },
-  { href: '#training', title: 'Training and experiments',
-    desc: 'Five-fold patient-grouped cross-validation, about 22 hours on one Apple M4.' },
-  { href: '#comparison', title: 'Model comparison',
-    desc: 'All eight systems and settings side by side, on both cohorts.' },
-  { href: '#candidates', title: 'Candidate explorer',
-    desc: 'Every flagged region in the cohort, one row each, filterable by model and setting.' },
+  { href: '#pipeline', title: 'Steps of the project',
+    desc: 'Each step, its code file and its output.' },
+  { href: '#features', title: 'All radiomics measurements',
+    desc: 'The 110 measurements that were taken, and the 11 that were kept.' },
+  { href: '#training', title: 'How the models were trained',
+    desc: 'Five training rounds, about 22 hours on one Apple M4 computer.' },
+  { href: '#comparison', title: 'Model comparison details',
+    desc: 'All 8 systems, at both hospitals.' },
+  { href: '#candidates', title: 'List of all candidates',
+    desc: 'Every spot the 3D U-Net marked, one row each.' },
   { href: '#examiner', title: 'Examiner questions',
-    desc: '25 questions a sceptical examiner would ask, answered from the frozen results.' },
+    desc: '25 questions an examiner may ask, with answers.' },
 ];
 
 const LEARN_LINKS: EvLink[] = [
   { href: '#scan-guide', title: 'How to read the brain scan',
     desc: 'The three views of one scan, and what the marks on them mean.' },
-  { href: '#aneurysms/brain', title: 'Understanding aneurysms',
-    desc: 'Seven illustrated steps, from where the arteries run to what this detector looks for.' },
-  { href: '#atlas', title: 'Artery atlas',
-    desc: 'The circle of Willis and the vessels around it, where almost every aneurysm here sits.' },
-  { href: '#rupture', title: 'What rupture is',
-    desc: 'A healthy artery wall, a bulge in one, and what happens when it gives way.' },
+  { href: '#aneurysms/brain', title: 'What is an aneurysm?',
+    desc: 'Seven steps with a 3D model.' },
+  { href: '#atlas', title: 'Map of the brain arteries',
+    desc: 'The main brain arteries, where aneurysms form.' },
+  { href: '#rupture', title: 'How an aneurysm bursts',
+    desc: 'What happens when the artery wall breaks.' },
 ];
 
 function LinkCards({ links, label }: { links: EvLink[]; label: string }) {
@@ -82,23 +82,23 @@ function composition(counts: Counts, matrix: Maybe<Matrix>, unit: Unit): DistSli
   switch (unit) {
     case 'patients':
       return baseline ? [
-        { label: 'With an aneurysm marked in the dataset', value: baseline.patient.positive, cls: 'has' },
-        { label: 'No aneurysm marked in the dataset', value: baseline.patient.control, cls: 'mute' },
+        { label: 'With an aneurysm', value: baseline.patient.positive, cls: 'has' },
+        { label: 'Healthy, no aneurysm', value: baseline.patient.control, cls: 'mute' },
       ] : null;
     case 'scans':
       return [
-        { label: 'With an aneurysm marked in the dataset', value: counts.scans_with_aneurysm, cls: 'has' },
-        { label: 'No aneurysm marked in the dataset', value: counts.control_scans, cls: 'mute' },
+        { label: 'With an aneurysm', value: counts.scans_with_aneurysm, cls: 'has' },
+        { label: 'Healthy, no aneurysm', value: counts.control_scans, cls: 'mute' },
       ];
     case 'lesions':
       return [
-        { label: 'Found by the first model', value: counts.aneurysms - counts.missed_lesions, cls: 'found' },
-        { label: 'Missed by the first model', value: counts.missed_lesions, cls: 'lost' },
+        { label: 'Found by the 3D U-Net', value: counts.aneurysms - counts.missed_lesions, cls: 'found' },
+        { label: 'Missed by the 3D U-Net', value: counts.missed_lesions, cls: 'lost' },
       ];
     case 'candidates':
       return [
-        { label: 'Flags that matched a dataset mark', value: counts.true_positives, cls: 'found' },
-        { label: 'False alarms', value: counts.false_positives, cls: 'mute' },
+        { label: 'Real aneurysm', value: counts.true_positives, cls: 'found' },
+        { label: 'False positives', value: counts.false_positives, cls: 'mute' },
       ];
   }
 }
@@ -117,17 +117,17 @@ function DatasetCard({ item, evidence }: { item: (typeof DATASETS)[number]; evid
           <dl className="evidence-counts">
             <div><dt>Patients</dt><dd>{int(counts.patients)}</dd></div>
             <div><dt>Scans</dt><dd>{int(counts.scans)}</dd></div>
-            <div><dt>Marked aneurysms</dt><dd>{int(counts.aneurysms)}</dd></div>
+            <div><dt>Aneurysms</dt><dd>{int(counts.aneurysms)}</dd></div>
           </dl>
           <p>
-            {int(counts.scans_with_aneurysm)} scans with a marked aneurysm · {int(counts.control_scans)} with none marked
+            {int(counts.scans_with_aneurysm)} scans with an aneurysm, {int(counts.control_scans)} healthy scans
           </p>
           <p>
             {counts.control_scans === 0
-              ? 'Every scan contains an annotated aneurysm, so scan-level specificity cannot be calculated.'
+              ? 'Every scan here has an aneurysm. There are no healthy scans, so specificity cannot be calculated.'
               : aggressive?.scan.specificity_pct != null
-                ? `With Hybrid-RF at the Aggressive setting, ${int(aggressive.scan.tn)} of ${int(counts.control_scans)} control scans had no flagged region (scan-level specificity ${pct(aggressive.scan.specificity_pct, 1)}).`
-                : 'Scan-level specificity is unavailable.'}
+                ? `With the Random Forest filter at Aggressive, ${int(aggressive.scan.tn)} of ${int(counts.control_scans)} healthy scans had no marks left (specificity ${pct(aggressive.scan.specificity_pct, 1)}).`
+                : 'Specificity is not available.'}
           </p>
           <p className="evidence-accession">OpenNeuro <code>{counts.accession}</code></p>
         </>
@@ -171,35 +171,35 @@ export function DatasetPage({ sub }: { sub?: string | null }) {
     : null;
   const compositionError = selected && !selected.summary.available ? selected.summary.reason
     : selected && !selected.matrix.available ? selected.matrix.reason
-    : 'Baseline patient counts are unavailable.';
+    : 'Patient counts are not available.';
   const development = evidence?.internal.summary.available ? evidence.internal.summary.development
     : evidence?.external.summary.available ? evidence.external.summary.development
     : null;
 
   return (
     <div className="evidence-page">
-      <header className="evidence-title">
-        <h1>Datasets and evidence</h1>
-        <p>See which scans were evaluated, how results were calculated, and where the evidence is limited.</p>
+      <header className="page-head">
+        <h1>Data and methods</h1>
+        <p>The scans used to test the system, how the tests were done, and the limits of the results.</p>
       </header>
 
       <RevealSection aria-labelledby="evidence-datasets-heading">
-        <h2 id="evidence-datasets-heading">The two test datasets</h2>
+        <h2 id="evidence-datasets-heading">Test scans from two hospitals</h2>
         {evidence ? (
           <div className="evidence-cards">
             {DATASETS.map(item => <DatasetCard key={item.key} item={item} evidence={evidence[item.key]} />)}
           </div>
         ) : <Loading what="the test datasets" />}
         <Note kind="info">
-          These datasets contain a high share of people with aneurysms. If the software were tested in a general screening population, the share of flags that are correct could differ.
+          Many people in these test sets have an aneurysm. In the general population far fewer do, so a smaller share of the marked spots would be real aneurysms.
         </Note>
       </RevealSection>
 
       <RevealSection aria-labelledby="evidence-composition-heading">
-        <h2 id="evidence-composition-heading">What’s in each dataset?</h2>
+        <h2 id="evidence-composition-heading">Number of patients, scans, aneurysms and candidates</h2>
         <div className="evidence-controls">
           <label className="evidence-dataset">
-            <span>Dataset</span>
+            <span>Test set</span>
             <select value={compositionDataset} onChange={event => setCompositionDataset(event.target.value as Dataset)}>
               {DATASETS.map(item => <option key={item.key} value={item.key}>{item.name}</option>)}
             </select>
@@ -208,38 +208,38 @@ export function DatasetPage({ sub }: { sub?: string | null }) {
         </div>
         {!selected && <Loading what="the dataset breakdown" />}
         {selected && !slices && <Unavailable reason={compositionError} />}
-        {slices && <Distribution slices={slices} unit={unit === 'lesions' ? 'aneurysms' : unit === 'candidates' ? 'flags' : unit} caption={selectedDataset.name} />}
+        {slices && <Distribution slices={slices} unit={unit === 'lesions' ? 'aneurysms' : unit === 'candidates' ? 'candidates' : unit} caption={selectedDataset.name} />}
       </RevealSection>
 
       <RevealSection aria-labelledby="evidence-method-heading">
-        <h2 id="evidence-method-heading">Methods and limitations</h2>
-        <Disclosure summary="Development and patient-level split">
+        <h2 id="evidence-method-heading">How the tests were done</h2>
+        <Disclosure summary="Training scans were kept separate from test scans">
           <p className="prose">
-            The researchers trained the detector and chose the filters and their settings using the
-            {development ? <> development dataset of {int(development.patients)} patients and {int(development.scans)} scans.</>
-              : ' development dataset.'}
-            {' '}They kept all scans from the same person together when splitting examples for training and testing.
+            The 3D U-Net and the filters were trained, and the settings were chosen, on a separate set:
+            {development ? <> {int(development.patients)} patients and {int(development.scans)} scans.</>
+              : ' the training scans.'}
+            {' '}All scans from one person were kept together, so nobody was in both training and testing.
           </p>
         </Disclosure>
-        <Disclosure summary="Evaluation provenance">
+        <Disclosure summary="An earlier analysis was corrected">
           <p className="prose">
-            The first analysis used predictions from scans the model had already trained on to choose filter settings. Its results were withdrawn. The corrected analysis used predictions on examples held out from training, then applied the same fixed settings to both test datasets.
+            The first analysis chose the filter settings using scans that the model had already seen in training. Those results were withdrawn. The corrected analysis used scans that the model had not seen, then used the same fixed settings on both test sets.
           </p>
         </Disclosure>
-        <Disclosure summary="Reference annotations and exclusions">
+        <Disclosure summary="How aneurysms were marked, and which scans were left out">
           <ul className="prose">
-            <li>In some Lausanne scans, the source dataset marked the aneurysm with an approximate sphere.</li>
-            <li>The Brisbane markings had to be aligned with the scans before comparison.</li>
-            <li>Brisbane contributed 50 of 61 scans with markings. Some scans were excluded because the images and markings did not line up or had different numbers of slices.</li>
+            <li>In some Lausanne scans, the aneurysm was marked with a simple sphere, not its exact shape.</li>
+            <li>The Royal Brisbane marks had to be lined up with the scans first.</li>
+            <li>50 of the 61 marked Royal Brisbane scans were used. The others were left out because the images and marks did not line up, or had different numbers of slices.</li>
           </ul>
         </Disclosure>
         <LinkCards links={EVIDENCE_LINKS} label="The evidence behind these pages" />
       </RevealSection>
 
       <RevealSection aria-labelledby="evidence-reference-heading">
-        <h2 id="evidence-reference-heading">Reference material</h2>
-        <h3 className="evidence-sub">How the system was built and checked</h3>
-        <LinkCards links={BUILD_LINKS} label="How the system was built and checked" />
+        <h2 id="evidence-reference-heading">More pages</h2>
+        <h3 className="evidence-sub">How the system was built</h3>
+        <LinkCards links={BUILD_LINKS} label="How the system was built" />
         <h3 className="evidence-sub">Background on aneurysms</h3>
         <LinkCards links={LEARN_LINKS} label="Background on aneurysms" />
       </RevealSection>
